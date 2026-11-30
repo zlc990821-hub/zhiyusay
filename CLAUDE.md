@@ -20,7 +20,7 @@
 - 宪法：不知道，所以继续探索。
 
 ## 方法手册
-做选题、脚本、分镜、画面、剪辑、复盘之前，先读 `.claude/skills/ip-video-director/SKILL.md`（总编导手册）。如果 Remotion、video-shotcraft、watch-video 插件已启用，涉及代码动画和参考视频分析时一并使用。
+做选题、脚本、分镜、画面、剪辑、复盘之前，先读 `.claude/skills/ip-video-director/SKILL.md`（总编导手册）。选题和复盘按「抄评论 + 认识自己」的循环做（`docs/方法_抄评论与认识自己.md`，2026-11-30 用户采纳）：评论区是选题主要来源；用户的经历和判断是护城河，只能来自用户本人。如果 Remotion、video-shotcraft、watch-video 插件已启用，涉及代码动画和参考视频分析时一并使用。
 
 ## 分工
 - 用户：定主题与思想方向；录音（或出镜）；拍板命题、画面、稿子三个节点；验收与发布。
