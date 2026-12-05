@@ -53,9 +53,9 @@ type Card = { id: string; src: string; cx: number; cy: number; w: number; aspect
 const CARDS: Card[] = [
   { id: "desc", src: "descartes_pineal.gif", cx: CX, cy: 520, w: 470, aspect: 609 / 493, develop: T.desc + 0.3, out: T.regress - 0.2, credit: "笛卡尔《论人》插图（1664）· 公有领域", fallback: "brain" },
   { id: "tux", src: "tuxen_coffee.jpg", cx: CX, cy: 520, w: 520, aspect: 8766 / 7088, develop: T.lm + 0.2, out: T.pour, credit: "示意：L. 图克森《倒早晨的咖啡》· 公有领域" },
-  { id: "mil", src: "milinda_nagasena.jpg", cx: CX, cy: 530, w: 900, aspect: 1353 / 1827, develop: T.sutra + 0.2, out: T.cart - 0.1, credit: "弥兰陀王问那先 · H. van Ruith 绘 · 公有领域" },
+  { id: "mil", src: "milinda_nagasena.jpg", cx: CX, cy: 530, w: 900, aspect: 905 / 1215, develop: T.sutra + 0.2, out: T.cart - 0.1, credit: "弥兰陀王问那先 · H. van Ruith 绘 · 公有领域" },
   { id: "hume", src: "hume_ramsay.jpg", cx: 620, cy: 540, w: 480, aspect: 4001 / 3365, develop: T.hume + 0.3, out: T.brainNo - 0.1, credit: "休谟 · Allan Ramsay 绘（1766）· 公有领域" },
-  { id: "chal", src: "chalmers_2011.jpg", cx: 600, cy: 540, w: 440, aspect: 1872 / 1459, develop: T.hard + 0.1, out: T.whyFeel - 0.1, credit: "大卫·查尔默斯 · HerbertErwin · CC BY-SA 3.0" },
+  { id: "chal", src: "chalmers_2011.jpg", cx: 600, cy: 540, w: 440, aspect: 1558 / 1212, develop: T.hard + 0.1, out: T.whyFeel - 0.1, credit: "大卫·查尔默斯 · HerbertErwin · CC BY-SA 3.0" },
   { id: "zz", src: "zhuangzi_huazuli.jpg", cx: CX, cy: 540, w: 440, aspect: 1200 / 834, develop: T.zz + 0.1, out: T.hao, credit: "庄子像 · 华祖立（1326）· 公有领域" },
   { id: "fish", src: "badashanren_fish.jpg", cx: 1180, cy: 540, w: 400, aspect: 2400 / 1406, develop: T.hao + 0.3, out: T.so - 0.1, credit: "八大山人《鱼石图》（1699）· 大都会艺术博物馆 · 公有领域", push: { zoom: 2.4, fx: 0.46, fy: 0.75 } },
   { id: "wang", src: "wang_yangming.jpg", cx: CX, cy: 540, w: 460, aspect: 836 / 698, develop: T.wang + 0.2, out: T.wangSay - 0.1, credit: "王阳明像 · 公有领域" },
