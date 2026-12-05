@@ -1,8 +1,10 @@
-// EP04 style test — "一滴墨": a real (toy) fluid simulation of an ink drop forming a vortex ring,
-// rendered as 3D particles with per-particle depth of field, HDR bloom, filmic tone mapping,
-// and a "gold → ink-on-paper" grade. Purpose: judge the upgraded look before building the episode.
+// EP04 style test v2 — "一滴墨".
+// The ink is a real 2D fluid simulation (tools/ink_sim.py: stable fluids + vorticity confinement + ink
+// buoyancy), streamed in as frames and lit as HDR "gold smoke". On top: a 3D dust volume with per-particle
+// depth of field, bloom, filmic tone mapping, light shafts, grain, and a gold → ink-on-paper grade.
+// Playing the simulation backwards is exact (same frames), which is the point of the episode.
 import React, { useEffect, useMemo } from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -14,104 +16,45 @@ const W = 1920, H = 1080, FPS = 30;
 export const INKTEST_FRAMES = 16 * FPS;
 
 // ---------------- timeline (seconds) ----------------
-const T_IMPACT = 1.6;      // drop hits the water
-const SIM_LEN = 6.4;       // forward diffusion shown 1.6 → 8.0
-const T_REV0 = 8.2, T_REV1 = 10.8; // played backwards
-const T_RIV0 = 11.2, T_RIV1 = 13.4; // drop → river of time
+const T_IMPACT = 1.4;               // drop reaches the water: simulation frame 0
+const T_FWD1 = 8.2;                 // forward playback ends
+const T_REV0 = 8.4, T_REV1 = 10.8;  // played backwards to frame 0
+const T_RIV0 = 11.2, T_RIV1 = 13.4; // the drop releases a river of time
 const T_INK0 = 12.6, T_INK1 = 14.2; // gold-on-dark → ink-on-paper
-const SURF_Y = 0.6;
-
-// ---------------- simulation ----------------
-const N = 50000;            // ink particles
-const ND = 3500;            // background dust (depth layers)
-const NR = 2600;            // surface ripple ring
-const SIM_FRAMES = Math.round(SIM_LEN * FPS);
-const SNAP_EVERY = 2;
-
-type Sim = { snaps: Float32Array[]; seed: Float32Array; drop: Float32Array };
-let SIM: Sim | null = null;
+const SIM_FRAMES = 270;
+const SIM_SRC: [number, number] = [0.5, 0.13]; // drop entry point in simulation uv (y down)
+const DROP_V = 0.3;                 // where the entry point sits on screen (from top)
 
 const hash = (n: number) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 
-function simulate(): Sim {
-  const r = rng(7);
-  const seed = new Float32Array(N), drop = new Float32Array(N * 3);
-  const p = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) {
-    seed[i] = r();
-    // point in a sphere, radius 0.11 (denser core)
-    let x, y, z; do { x = r() * 2 - 1; y = r() * 2 - 1; z = r() * 2 - 1; } while (x * x + y * y + z * z > 1);
-    const rad = 0.11 * Math.pow(x * x + y * y + z * z, 0.15);
-    const n = Math.hypot(x, y, z) || 1;
-    drop[i * 3] = (x / n) * rad; drop[i * 3 + 1] = (y / n) * rad; drop[i * 3 + 2] = (z / n) * rad;
-    p[i * 3] = drop[i * 3]; p[i * 3 + 1] = SURF_Y + drop[i * 3 + 1]; p[i * 3 + 2] = drop[i * 3 + 2];
-  }
-  const snaps: Float32Array[] = [p.slice()];
-  const dt = 1 / FPS;
-  for (let f = 1; f <= SIM_FRAMES; f++) {
-    const tau = f * dt;
-    // primary vortex ring: descends and widens, decelerating
-    const yc = SURF_Y - 0.15 - 1.55 * (1 - Math.exp(-tau / 1.9));
-    const vyc = -1.55 / 1.9 * Math.exp(-tau / 1.9);
-    const R0 = 0.12 + 0.42 * (1 - Math.exp(-tau / 1.4));
-    const G = 1.25 * Math.exp(-tau / 3.2) + 0.15;
-    const lobe = 0.22 * clamp((tau - 1.2) / 2.0);       // azimuthal instability → fingers
-    const turb = 0.05 + 0.32 * clamp((tau - 0.8) / 4.5);  // turbulence grows
-    const diff = 0.004 + 0.022 * clamp((tau - 2.5) / 3.9); // molecular-ish diffusion grows at the end
-    const ph = tau * 0.35;
-    for (let i = 0; i < N; i++) {
-      const k = i * 3;
-      let x = p[k], y = p[k + 1], z = p[k + 2];
-      const rr = Math.hypot(x, z) + 1e-6;
-      const cx = x / rr, cz = z / rr;
-      // lobes: 6 fingers, rotated per particle seed band
-      const s6 = Math.sin(6 * Math.atan2(z, x) + seed[i] * 0.6);
-      const R = R0 * (1 + lobe * s6);
-      const dr = rr - R, dy = y - yc;
-      const d2 = dr * dr + dy * dy + 0.004;
-      const kk = G / (2 * Math.PI * d2);
-      let vr = -dy * kk, vy = dr * kk;
-      // carry the ink bundle with the ring
-      const carry = Math.exp(-d2 / (2 * (R * 0.9) * (R * 0.9)));
-      vy += vyc * carry * (1 + 0.25 * s6);
-      // ABC turbulence (divergence-free), two octaves
-      const a = 2.3, b = 4.7;
-      const tx = Math.sin(a * z + ph) + Math.cos(a * y - ph * 0.7) + 0.5 * (Math.sin(b * z - ph) + Math.cos(b * y + ph));
-      const ty = Math.sin(a * x - ph * 0.5) + Math.cos(a * z + ph) + 0.5 * (Math.sin(b * x + ph) + Math.cos(b * z - ph * 1.3));
-      const tz = Math.sin(a * y + ph * 0.8) + Math.cos(a * x - ph) + 0.5 * (Math.sin(b * y - ph) + Math.cos(b * x + ph * 0.6));
-      let vx = vr * cx + turb * 0.5 * tx;
-      let vz = vr * cz + turb * 0.5 * tz;
-      vy += turb * 0.5 * ty - 0.03;
-      // diffusion: deterministic pseudo-random walk
-      const h1 = hash(i * 1.37 + f * 91.1) - 0.5, h2 = hash(i * 2.11 + f * 53.7) - 0.5, h3 = hash(i * 0.73 + f * 17.3) - 0.5;
-      x += vx * dt + diff * h1 * 2;
-      y += vy * dt + diff * h2 * 2;
-      z += vz * dt + diff * h3 * 2;
-      if (y > SURF_Y - 0.02) y = SURF_Y - 0.02 - (y - SURF_Y + 0.02) * 0.5; // stay under the surface
-      p[k] = x; p[k + 1] = y; p[k + 2] = z;
-    }
-    if (f % SNAP_EVERY === 0) snaps.push(p.slice());
-  }
-  return { snaps, seed, drop };
-}
+/** Which simulation frame (float) is on screen at film time t. */
+const SF0 = 14; // first shown simulation frame (the injected dye before this is a featureless blob)
+const simFrame = (t: number) => {
+  if (t < T_IMPACT) return SF0;
+  const fwdEnd = SF0 + (T_FWD1 - T_IMPACT) * FPS;
+  if (t < T_REV0) return Math.min(SF0 + (t - T_IMPACT) * FPS, fwdEnd);
+  if (t < T_REV1) return SF0 + (fwdEnd - SF0) * (1 - easeInOut((t - T_REV0) / (T_REV1 - T_REV0)));
+  return SF0;
+};
+/** Window zoom about the entry point: the ink blooms out of the drop, and shrinks back into it. */
+const inkZoom = (t: number) => {
+  if (t < T_IMPACT) return 12;
+  if (t < T_IMPACT + 0.5) return 1 + 11 * Math.pow(1 - easeOut((t - T_IMPACT) / 0.5), 2);
+  if (t < T_REV1) return 1;
+  return 1 + 11 * easeInOut(clamp((t - T_REV1) / 0.45));
+};
 
-const getSim = () => (SIM ??= simulate());
-
-/** Ink positions at simulation time tau (seconds since impact). */
-function inkAt(tau: number, out: Float32Array) {
-  const s = getSim();
-  const fl = clamp(tau, 0, SIM_LEN) * FPS / SNAP_EVERY;
-  const a = Math.min(Math.floor(fl), s.snaps.length - 1), b = Math.min(a + 1, s.snaps.length - 1), e = fl - a;
-  const A = s.snaps[a], B = s.snaps[b];
-  for (let k = 0; k < N * 3; k++) out[k] = A[k] + (B[k] - A[k]) * e;
-}
-
-/** Map film time → simulation time (forward, then played backwards). */
-const simTime = (t: number) => {
-  if (t < T_IMPACT) return 0;
-  if (t < T_REV0) return Math.min(t - T_IMPACT, SIM_LEN);
-  if (t < T_REV1) return SIM_LEN * (1 - easeInOut((t - T_REV0) / (T_REV1 - T_REV0)));
-  return 0;
+/** Camera window onto the simulation (uv, y down): follows the ink down and widens as it grows. */
+const WIN_KEYS: [number, number, number][] = [ // [sim frame, window height, entry-point screen v]
+  [0, 0.40, DROP_V], [30, 0.48, 0.25], [60, 0.60, 0.15], [120, 0.74, 0.02], [204, 0.84, -0.10], [270, 0.88, -0.12],
+];
+const simWin = (sf: number, z = 1) => {
+  let k = 0; while (k < WIN_KEYS.length - 2 && sf > WIN_KEYS[k + 1][0]) k++;
+  const [f0, h0, v0] = WIN_KEYS[k], [f1, h1, v1] = WIN_KEYS[k + 1];
+  const e = easeInOut(clamp((sf - f0) / (f1 - f0)));
+  const h = (h0 + (h1 - h0) * e) * z, v = v0 + (v1 - v0) * e;
+  const w = h * (W / H);
+  return { x0: SIM_SRC[0] - w / 2, y0: SIM_SRC[1] - v * h, w, h };
 };
 
 // ---------------- shaders ----------------
@@ -140,26 +83,6 @@ const frag = /* glsl */ `
     float disk = smoothstep(1.0, 0.82, d) * (0.75 + 0.25 * d); // out-of-focus: bokeh disk with rim
     float a = mix(g, disk, vSoft);
     gl_FragColor = vec4(vC * a, 1.0);
-  }`;
-
-// background: deep water with soft light shafts from the surface
-const bgVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
-const bgFrag = /* glsl */ `
-  varying vec2 vUv; uniform float uT, uOn;
-  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-  float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
-    return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
-  void main(){
-    vec2 uv = vUv;
-    vec3 deep = vec3(0.006, 0.010, 0.022), top = vec3(0.018, 0.034, 0.060);
-    vec3 c = mix(deep, top, smoothstep(0.0, 1.0, uv.y));
-    // rays fan out from above the frame
-    vec2 src = vec2(0.5, 1.35);
-    vec2 d = uv - src; float ang = atan(d.x, -d.y);
-    float rays = n(vec2(ang * 9.0, uT * 0.15)) * n(vec2(ang * 23.0 + 4.0, uT * 0.22 + 2.0));
-    rays = pow(rays, 2.2) * smoothstep(0.0, 1.0, uv.y) * smoothstep(0.75, 0.0, abs(ang));
-    c += vec3(0.10, 0.16, 0.22) * rays * 0.55 * uOn;
-    gl_FragColor = vec4(c, 1.0);
   }`;
 
 // final grade: chromatic aberration, gold→ink-on-paper, paper fibre, vignette, grain
@@ -204,13 +127,53 @@ class GradeEffect extends Effect {
   }
 }
 
+
+// the simulated ink + the falling drop + the water surface, drawn as one full-screen HDR layer
+const dyeVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
+const dyeFrag = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D uDye; uniform vec4 uWin; uniform float uEarly, uT, uDye_on, uDropY, uDropA, uSurfY, uSurfA, uGlow;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+    return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+  void main(){
+    vec2 sp = vec2(vUv.x, 1.0 - vUv.y);                  // screen, y down
+    // deep water + light shafts from the surface
+    vec3 deep = vec3(0.004, 0.008, 0.018), top = vec3(0.016, 0.030, 0.054);
+    vec3 c = mix(top, deep, smoothstep(0.0, 1.0, sp.y));
+    vec2 d = sp - vec2(0.5, -0.35); float ang = atan(d.x, d.y);
+    float rays = n(vec2(ang * 9.0, uT * 0.15)) * n(vec2(ang * 23.0 + 4.0, uT * 0.22 + 2.0));
+    c += vec3(0.08, 0.13, 0.19) * pow(rays, 2.2) * smoothstep(1.0, 0.0, sp.y) * smoothstep(0.8, 0.0, abs(ang)) * 0.6;
+    // ink
+    vec2 su = uWin.xy + sp * uWin.zw;
+    float ink = 0.0;
+    if (su.x > 0.0 && su.x < 1.0 && su.y > 0.0 && su.y < 1.0) ink = texture2D(uDye, vec2(su.x, 1.0 - su.y)).r;
+    ink *= uDye_on;
+    vec3 thin = vec3(0.42, 0.58, 0.78), gold = vec3(1.0, 0.68, 0.30);
+    vec3 ic = mix(thin, gold, smoothstep(0.04, 0.45, ink));
+    c += ic * pow(ink, 1.35) * (0.75 + 0.9 * uGlow);
+    // falling drop (teardrop, stretched by speed)
+    vec2 q = (sp - vec2(0.5, uDropY)) * vec2(16.0 / 9.0, 1.0);
+    float tear = exp(-(q.x * q.x) / 0.00012 - (q.y * q.y) / (q.y < 0.0 ? 0.0011 : 0.00016));
+    c += gold * tear * 6.0 * uDropA;
+    // water surface: a thin shimmering line, brightest at the impact
+    float sl = exp(-pow((sp.y - uSurfY) / 0.0018, 2.0)) * (0.35 + 0.65 * n(vec2(sp.x * 60.0, uT * 2.0)));
+    float spread = exp(-pow((sp.x - 0.5) / (0.06 + 0.5 * uSurfA), 2.0));
+    c += vec3(0.6, 0.75, 0.95) * sl * (0.12 + 1.2 * spread * (1.0 - uSurfA)) * step(0.0, uSurfA) * 0.35;
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+
 // ---------------- scene ----------------
+const NP = 60000, ND = 3500;
 const GOLD: [number, number, number] = [1.0, 0.70, 0.30];
+const FOV = 34, CAM_Z = 6;
+const HALF_H = CAM_Z * Math.tan((FOV * Math.PI) / 360), HALF_W = HALF_H * (W / H);
+const DROP_WORLD: [number, number] = [0, (0.5 - DROP_V) * 2 * HALF_H];
 
 const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
-  const { gl, scene, camera, size } = useThree();
+  const { gl, scene, camera, size, advance } = useThree();
 
-  const { geom, mat, dust, ring, bg } = useMemo(() => {
+  const { pts, dust, mat, dyeMesh, dyeMat } = useMemo(() => {
     const mk = (n: number, seedBase: number) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
@@ -224,32 +187,28 @@ const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
     const m = new THREE.ShaderMaterial({
       vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, depthTest: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uSize: { value: 0.016 }, uFocus: { value: 6 }, uAperture: { value: 0.022 }, uPx: { value: 1080 } },
+      uniforms: { uSize: { value: 0.02 }, uFocus: { value: CAM_Z }, uAperture: { value: 0.03 }, uPx: { value: 1080 } },
     });
-    const g = mk(N, 42), d = mk(ND, 9), rg = mk(NR, 5);
-    // colours
+    const p = mk(NP, 42), d = mk(ND, 9);
     const r = rng(3);
-    const col = g.attributes.aCol.array as Float32Array;
-    for (let i = 0; i < N; i++) {
-      const cool = r() < 0.08;
-      const c = cool ? [0.55, 0.72, 1.0] : [GOLD[0], GOLD[1] * (0.9 + 0.2 * r()), GOLD[2] * (0.8 + 0.5 * r())];
-      col.set(c, i * 3);
-    }
+    const pc = p.attributes.aCol.array as Float32Array;
+    for (let i = 0; i < NP; i++) pc.set(r() < 0.08 ? [0.55, 0.72, 1.0] : [GOLD[0], GOLD[1] * (0.9 + 0.2 * r()), GOLD[2] * (0.8 + 0.5 * r())], i * 3);
     const dc = d.attributes.aCol.array as Float32Array;
     for (let i = 0; i < ND; i++) dc.set(r() < 0.7 ? [0.45, 0.62, 0.85] : [0.9, 0.75, 0.5], i * 3);
-    const rc = rg.attributes.aCol.array as Float32Array;
-    for (let i = 0; i < NR; i++) rc.set([0.75, 0.85, 1.0], i * 3);
-    const bgm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      vertexShader: bgVert, fragmentShader: bgFrag, depthTest: false, depthWrite: false, uniforms: { uT: { value: 0 }, uOn: { value: 1 } },
-    }));
-    bgm.frustumCulled = false; bgm.renderOrder = -1;
-    return { geom: g, mat: m, dust: d, ring: rg, bg: bgm };
+    const dm = new THREE.ShaderMaterial({
+      vertexShader: dyeVert, fragmentShader: dyeFrag, depthTest: false, depthWrite: false,
+      uniforms: { uDye: { value: null }, uEarly: { value: 1 }, uWin: { value: new THREE.Vector4(0, 0, 1, 1) }, uT: { value: 0 }, uDye_on: { value: 0 },
+        uDropY: { value: -1 }, uDropA: { value: 0 }, uSurfY: { value: DROP_V }, uSurfA: { value: -1 }, uGlow: { value: 0 } },
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dm);
+    mesh.frustumCulled = false; mesh.renderOrder = -1;
+    return { pts: p, dust: d, mat: m, dyeMesh: mesh, dyeMat: dm };
   }, []);
 
   const { composer, grade } = useMemo(() => {
     const c = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
     c.addPass(new RenderPass(scene, camera));
-    const bloom = new BloomEffect({ intensity: 1.35, luminanceThreshold: 0.22, luminanceSmoothing: 0.35, mipmapBlur: true, radius: 0.78 });
+    const bloom = new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.28, luminanceSmoothing: 0.35, mipmapBlur: true, radius: 0.75 });
     const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
     c.addPass(new EffectPass(camera, bloom, tone));
     const gr = new GradeEffect();
@@ -258,114 +217,100 @@ const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   }, [gl, scene, camera]);
   useEffect(() => { composer.setSize(size.width, size.height); }, [composer, size]);
 
-  // ---------- per-frame state ----------
-  const sim = getSim();
-  const pos = geom.attributes.position.array as Float32Array;
-  const br = geom.attributes.aB.array as Float32Array;
-  const seed = sim.seed;
+  // ---------- simulation frame (texture streamed per frame) ----------
+  const sf = simFrame(t);
+  const sfi = Math.min(SIM_FRAMES - 1, Math.round(sf));
+  useEffect(() => {
+    const handle = delayRender(`ink frame ${sfi}`);
+    const url = staticFile(`EP04_时间/sim/ink/d${String(sfi).padStart(4, "0")}.png`);
+    new THREE.TextureLoader().load(url, (tex) => {
+      tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+      const old = dyeMat.uniforms.uDye.value as THREE.Texture | null;
+      dyeMat.uniforms.uDye.value = tex; old?.dispose();
+      advance(performance.now());
+      continueRender(handle);
+    }, undefined, () => continueRender(handle));
+  }, [sfi, dyeMat, advance]);
 
-  if (t < T_IMPACT) {
-    // falling drop: gravity ease-in, stretched into a teardrop
-    const u = t / T_IMPACT;
-    const yc = 2.7 - (2.7 - SURF_Y) * u * u;
-    const stretch = 1 + 1.4 * u * u;
-    for (let i = 0; i < N; i++) {
-      const k = i * 3;
-      const dy = sim.drop[k + 1];
-      pos[k] = sim.drop[k] * (1 - 0.25 * u);
-      pos[k + 1] = yc + (dy > 0 ? dy * stretch * 1.6 : dy * 0.9);
-      pos[k + 2] = sim.drop[k + 2] * (1 - 0.25 * u);
-    }
-  } else {
-    inkAt(simTime(t), pos);
-    if (t > T_REV1) {
-      // drop → river of time, particles released one by one (staggered by seed)
-      const riv = clamp((t - T_RIV0) / (T_RIV1 - T_RIV0));
-      for (let i = 0; i < N; i++) {
-        const k = i * 3, s = seed[i];
-        const e = easeInOut(clamp(riv * 1.6 - s * 0.6));
-        if (e <= 0) continue;
-        const u = hash(i * 0.917 + 3.1);
-        const flow = t * 0.32;
-        const xr = -6 + 12 * ((u + flow + s * 0.03) % 1);
-        const lane = hash(i * 1.733) - 0.5, lane2 = hash(i * 2.91) - 0.5;
-        const yr = -0.55 + 0.11 * Math.sin(xr * 0.9 + t * 1.1) + lane * 0.22 + 0.05 * Math.sin(xr * 3.1 - t * 2.0 + s * 6);
-        const zr = lane2 * 1.6;
-        pos[k] += (xr - pos[k]) * e;
-        pos[k + 1] += (yr - pos[k + 1]) * e;
-        pos[k + 2] += (zr - pos[k + 2]) * e;
-      }
-    }
+  const win = simWin(sf, inkZoom(t));
+  dyeMat.uniforms.uWin.value.set(win.x0, win.y0, win.w, win.h);
+  dyeMat.uniforms.uT.value = t;
+  dyeMat.uniforms.uEarly.value = 1 - clamp(sf / 20);
+  dyeMat.uniforms.uDye_on.value = t < T_IMPACT ? 0 : t < T_RIV0 ? 1 : 1 - clamp((t - T_RIV0) / 0.5);
+  // drop: falls into the entry point; reappears (gathered) at the end of the reversal
+  const fall = clamp(t / T_IMPACT);
+  dyeMat.uniforms.uDropY.value = -0.08 + (DROP_V + 0.01 + 0.08) * fall * fall;
+  // the drop: falling; then, after the reversal, the ink gathered back into one bright drop
+  const gathered = t > T_REV1 ? clamp((t - T_REV1 - 0.15) / 0.3) * (1 - clamp((t - T_RIV0 - 0.3) / 1.2)) : 0;
+  dyeMat.uniforms.uDropA.value = t < T_IMPACT ? 1 : t < T_IMPACT + 0.12 ? 1 - (t - T_IMPACT) / 0.12 : gathered;
+  if (t > T_REV1) dyeMat.uniforms.uDropY.value = DROP_V + 0.01;
+  // the surface line scrolls up with the camera window
+  const surfV = (SIM_SRC[1] - 0.004 - win.y0) / win.h;
+  dyeMat.uniforms.uSurfY.value = surfV;
+  dyeMat.uniforms.uSurfA.value = t < T_IMPACT ? 0 : clamp((t - T_IMPACT) / 2.5);
+  const revGlow = t > T_REV1 - 0.5 && t < T_RIV0 + 0.4 ? Math.sin(Math.PI * clamp((t - T_REV1 + 0.5) / 1.3)) : 0;
+  dyeMat.uniforms.uGlow.value = 0.8 * revGlow + (t > T_IMPACT ? 0.6 * Math.exp(-(t - T_IMPACT) * 5) : 0);
+
+  // ---------- river particles: released from the gathered drop ----------
+  const pos = pts.attributes.position.array as Float32Array;
+  const br = pts.attributes.aB.array as Float32Array;
+  const seed = pts.attributes.aSeed.array as Float32Array;
+  const riv = clamp((t - T_RIV0) / (T_RIV1 - T_RIV0));
+  for (let i = 0; i < NP; i++) {
+    const k = i * 3, s = seed[i];
+    const u = hash(i * 0.917 + 3.1);
+    const xr = -HALF_W * 1.6 + HALF_W * 3.2 * ((u + t * 0.05 + s * 0.03) % 1);
+    // the thread grows outward from the drop: near particles leave first
+    const e = easeInOut(clamp(riv * 2.2 - (Math.abs(xr) / (HALF_W * 1.6)) * 1.2 - s * 0.15));
+    const gx = hash(i * 1.13) - 0.5, gy = (hash(i * 2.71) + hash(i * 3.97) + hash(i * 5.3) - 1.5) * 0.8, gz = (hash(i * 4.41) + hash(i * 6.1) - 1) * 1.2;
+    const sx = DROP_WORLD[0] + gx * 0.08, sy = DROP_WORLD[1] + gy * 0.08, sz = gz * 0.08;
+    const yr = -0.55 + 0.11 * Math.sin(xr * 0.9 + t * 1.1) + gy * 0.07 * (1 + 0.6 * Math.sin(xr * 1.7 + 1)) + 0.03 * Math.sin(xr * 3.1 - t * 2.0 + s * 6);
+    const zr = gz * 0.3;
+    pos[k] = sx + (xr - sx) * e; pos[k + 1] = sy + (yr - sy) * e; pos[k + 2] = sz + (zr - sz) * e;
+    br[i] = t < T_RIV0 ? 0 : 0.26 * clamp(e * 3);
   }
-  const impactFlash = t > T_IMPACT ? Math.exp(-(t - T_IMPACT) * 3.5) : 0;
-  const revGlow = t > T_REV1 - 0.4 && t < T_RIV0 + 0.3 ? Math.sin(Math.PI * clamp((t - T_REV1 + 0.4) / 1.1)) : 0;
-  for (let i = 0; i < N; i++) br[i] = 0.17 * (1 + 2.5 * impactFlash + 1.2 * revGlow);
-  geom.attributes.position.needsUpdate = true; geom.attributes.aB.needsUpdate = true;
+  pts.attributes.position.needsUpdate = true; pts.attributes.aB.needsUpdate = true;
 
-  // dust: slow drift through a deep volume (gives the eye depth layers + bokeh)
+  // ---------- dust: slow drift through a deep volume (depth layers + bokeh) ----------
   const dp = dust.attributes.position.array as Float32Array, db = dust.attributes.aB.array as Float32Array;
   const ds = dust.attributes.aSeed.array as Float32Array;
   for (let i = 0; i < ND; i++) {
     const s = ds[i], s2 = hash(i * 3.3), s3 = hash(i * 7.7);
     dp[i * 3] = (s - 0.5) * 16 + 0.15 * Math.sin(t * 0.3 + s * 40);
-    dp[i * 3 + 1] = ((s2 * 9 + t * 0.05 * (0.5 + s3)) % 9) - 5.5;
+    dp[i * 3 + 1] = ((s2 * 9 + t * 0.05 * (0.5 + s3)) % 9) - 4.5;
     dp[i * 3 + 2] = -10 + s3 * 14.5;
     db[i] = 0.05 + 0.08 * hash(i * 5.1);
   }
   dust.attributes.position.needsUpdate = true; dust.attributes.aB.needsUpdate = true;
 
-  // impact ripple on the surface plane
-  const rp = ring.attributes.position.array as Float32Array, rb = ring.attributes.aB.array as Float32Array;
-  const rt = t - T_IMPACT;
-  for (let i = 0; i < NR; i++) {
-    const a = (i / NR) * Math.PI * 2, wave = Math.floor(hash(i * 1.1) * 3);
-    const rr = rt > 0 ? 0.05 + (0.9 + wave * 0.35) * Math.sqrt(rt) * (1 - wave * 0.18) : 0;
-    rp[i * 3] = Math.cos(a) * rr; rp[i * 3 + 1] = SURF_Y + 0.002 * Math.sin(i); rp[i * 3 + 2] = Math.sin(a) * rr;
-    rb[i] = rt > 0 && t < T_REV0 ? 0.5 * Math.exp(-rt * 0.9) * Math.exp(-wave * 0.8) : 0;
-  }
-  ring.attributes.position.needsUpdate = true; ring.attributes.aB.needsUpdate = true;
-
-  // ---------- camera ----------
+  // ---------- camera: fixed, with a slow breathing dolly ----------
   const cam = camera as THREE.PerspectiveCamera;
-  const st = simTime(t);
-  let tx = 0, ty: number, dist: number, yaw: number, pitch: number;
-  if (t < T_IMPACT) { const u = t / T_IMPACT; ty = 2.0 - 1.4 * u * u; dist = 4.6; yaw = 0; pitch = 0.05; }
-  else if (t < T_REV1 + 0.2) { // follows the sim (so the camera also runs backwards during the reversal)
-    const u = st / SIM_LEN;
-    ty = SURF_Y - 1.25 * easeOut(u); dist = 4.6 + 2.6 * easeOut(u); yaw = 0.42 * Math.sin(u * 1.6); pitch = 0.05 + 0.12 * u;
-  } else {
-    const u = easeInOut(clamp((t - T_REV1 - 0.2) / 2.4));
-    ty = SURF_Y + (-0.15 - SURF_Y) * u; dist = 4.6 + (6.2 - 4.6) * u; yaw = 0; pitch = 0.05 * (1 - u);
-  }
-  cam.fov = 34; cam.near = 0.05; cam.far = 100; cam.aspect = W / H;
-  cam.position.set(tx + Math.sin(yaw) * dist, ty + Math.sin(pitch) * dist, Math.cos(yaw) * dist);
-  cam.lookAt(tx, ty, 0);
-  cam.updateProjectionMatrix();
-  mat.uniforms.uFocus.value = dist;
-  mat.uniforms.uPx.value = size.height / (2 * Math.tan((cam.fov * Math.PI) / 360));
+  cam.fov = FOV; cam.near = 0.05; cam.far = 100; cam.aspect = W / H;
+  cam.position.set(0, 0, CAM_Z); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+  mat.uniforms.uFocus.value = CAM_Z;
+  mat.uniforms.uPx.value = size.height / (2 * Math.tan((FOV * Math.PI) / 360));
 
-  (bg.material as THREE.ShaderMaterial).uniforms.uT.value = t;
   const ink = easeInOut(clamp((t - T_INK0) / (T_INK1 - T_INK0)));
   (grade.uniforms.get("uInk") as THREE.Uniform).value = ink;
   (grade.uniforms.get("uFrame") as THREE.Uniform).value = frame;
+  (grade.uniforms.get("uRiverY") as THREE.Uniform).value = (-0.55 + HALF_H) / (2 * HALF_H);
 
   useFrame(() => { composer.render(); }, 1);
 
   return (
     <>
-      <primitive object={bg} />
+      <primitive object={dyeMesh} />
       <points geometry={dust} material={mat} frustumCulled={false} />
-      <points geometry={ring} material={mat} frustumCulled={false} />
-      <points geometry={geom} material={mat} frustumCulled={false} />
+      <points geometry={pts} material={mat} frustumCulled={false} />
     </>
   );
 };
 
 // ---------------- overlay (screen-space UI) ----------------
 const SUBS: [number, number, string][] = [
-  [2.3, 5.0, "墨水在水里散开，"],
-  [5.0, 8.0, "从少数的整齐，走向多数的混乱。"],
-  [8.3, 10.9, "倒过来放：它不违反任何定律，只是几乎不可能。"],
+  [2.3, 5.2, "墨水在水里散开，"],
+  [5.2, 8.2, "从少数的整齐，走向多数的混乱。"],
+  [8.5, 10.9, "倒过来放：它不违反任何定律，只是几乎不可能。"],
 ];
 
 export const InkTest: React.FC = () => {

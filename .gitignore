@@ -9,3 +9,5 @@ episodes/*/assets/NONFREE_*
 episodes/*/audio/vo_16k.wav
 episodes/*/audio/vo_raw.wav
 episodes/*/audio/vo_edit16k.wav
+# regenerable fluid-sim frames (tools/ink_sim.py)
+episodes/*/sim/
