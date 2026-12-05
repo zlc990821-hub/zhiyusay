@@ -128,12 +128,19 @@ def split_group(grp):
         m = w0 + int(np.argmin(db[w0:w1]))
         after = np.median(db[m + 3: m + 33])
         d0 = next((k for k in range(w0, m + 1) if db[k] < after - 15), m)   # 谷从哪一帧开始
-        if d0 - v0 < 18 and after - db[m] > 18:
+        # 只在这段短音不是稿子第一个字时切：识别出的第一个字落在谷之前，说明那是真字（如「这不太像」的「这」）
+        if d0 - v0 < 18 and after - db[m] > 18 and st[0] >= (m - 2) / 100 - 0.06:
             a0 = max(a0, m - 2); line_note = f"  （切掉开头 {(m - v0) / 100:.2f}s 残音）"
         else: line_note = ""
     else: line_note = ""
+    blocks = sm.get_matching_blocks()
+    if not line_note and blocks and blocks[0][0] == 0 and blocks[0][1] > 0:
+        # 识别出稿子第一个字前面还有字（多出来的音）：在多出的字和第一个字之间最安静处下刀
+        b = blocks[0][1]; lo = int((at[b - 1][0] + at[b - 1][1]) / 2 * 100); hi = max(lo + 2, int(at[b][0] * 100) + 4)
+        m = lo + int(np.argmin(r[lo:hi])); a0 = max(a0, m - 1)
+        line_note = f"  （识别出开头多了「{''.join(ac[:b])}」，切到 {m / 100:.2f}s）"
     for j in range(len(sents) - 1):
-        lo = int(max(0, en[last(j)] - 0.2) * 100); hi = int(min(len(r) - 1, st[first(j + 1)] * 100 + 20))
+        lo = int(max(0, en[last(j)] - 0.2) * 100); hi = int(min(len(r) - 1, st[first(j + 1)] * 100 + (2 if j + 1 == len(sents) - 1 else 20)))
         if hi <= lo: hi = lo + 1
         win = ~voiced[lo:hi]; best, run, bs = (0, lo, lo), 0, lo
         for k, q in enumerate(win):
