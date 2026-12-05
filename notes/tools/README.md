@@ -4,7 +4,7 @@
 云端机器被回收后登录态会丢失，需要账号主人重新扫码一次。
 
 1. 登录：`XHS_PROFILE=... node login.js`，把生成的 `xhs-login-qr.png` 发给账号主人，用小红书 App「扫一扫」扫码（二维码 1 分钟内有效，过期会自动刷新）。
-2. 定时发布：`node publish_note.js <编号> <YYYY-MM-DD> [--dry]`，读取 `../batch1/notes.json`，每天 `time` 字段的时间发。
+2. 定时发布：`BATCH=batch2 node publish_note.js <编号> <YYYY-MM-DD> [--dry]`，读取 `../<BATCH>/notes.json`（默认 batch1），按 `time` 字段的时间定时。
    - 先 `--dry` 试跑：只填表、截图、校验，不发布。
    - 发布时如果弹出「扫码验证」，脚本会把二维码存到 `qr_live.png`，等账号主人扫码后自动继续。
 3. 发布后到「笔记管理」核对定时条目。

@@ -1,8 +1,11 @@
 // 用法：node publish_note.js <id> <YYYY-MM-DD> [--dry]
+// 批次目录用环境变量 BATCH 指定（默认 batch1），如：BATCH=batch2 node publish_note.js 08 2026-12-13
 const { connect } = require('./lib');
 const fs = require('fs');
-const DATA = JSON.parse(fs.readFileSync('/home/user/zhiyusay/notes/batch1/notes.json', 'utf8'));
-const IMG = '/home/user/zhiyusay/notes/batch1/img/';
+const path = require('path');
+const BATCH_DIR = path.join(__dirname, '..', process.env.BATCH || 'batch1');
+const DATA = JSON.parse(fs.readFileSync(path.join(BATCH_DIR, 'notes.json'), 'utf8'));
+const IMG = path.join(BATCH_DIR, 'img') + '/';
 const TOOL = '测测你的生年四化';
 const [id, date, flag] = process.argv.slice(2);
 const dry = flag === '--dry';
