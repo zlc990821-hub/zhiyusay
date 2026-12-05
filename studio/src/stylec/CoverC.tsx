@@ -92,3 +92,31 @@ const SilCover2: React.FC = () => {
     </CoverLayout>
   );
 };
+
+export const EP03_COVER_C: CoverText = {
+  badge: "天元纪元 · 第3期",
+  titleWide: ["谁在看？"],
+  titleTall: ["谁在看？"],
+  sub: "一半的人，没看见那只大猩猩",
+};
+loadFonts(EP03_COVER_C.badge + EP03_COVER_C.titleTall.join("") + EP03_COVER_C.sub);
+
+/** EP03: a person (particles + gold outline) with a tiny screen-and-viewer inside the head — the homunculus. */
+export const CoverC3: React.FC = () => {
+  const { width, height } = useVideoConfig();
+  const p = placeFor(width, height);
+  const hx = p.cx, hy = p.cy - p.size / 2 + (110 / 600) * p.size, k = p.size / 600;
+  return (
+    <AbsoluteFill>
+      <SilCover text={EP03_COVER_C} sil="human" col={[1, 0.85, 0.58]} />
+      <svg width={width} height={height} style={{ position: "absolute" }}>
+        <g transform={`translate(${hx},${hy}) scale(${k * 0.33})`}>
+          <rect x={-95} y={-95} width={190} height={110} rx={6} fill="rgba(5,6,10,0.85)" stroke="#9fc4ff" strokeWidth={6} />
+          <circle cx={0} cy={-40} r={22} fill="#e23b3b" />
+          <circle cx={0} cy={44} r={16} fill="#05060a" stroke="#f2c94c" strokeWidth={6} />
+          <path d="M -34 100 Q -36 66 0 64 Q 36 66 34 100 Z" fill="#05060a" stroke="#f2c94c" strokeWidth={6} />
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};

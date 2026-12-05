@@ -70,7 +70,20 @@ export const SIL: Record<string, string> = {
     <circle cx="300" cy="270" r="62"/>
     <path d="M 300 330 C 296 420 306 500 300 590" fill="none" stroke-width="16"/>
     <path d="M 302 470 C 350 430 410 430 440 450 C 400 480 350 490 302 480 Z"/>`),
-
+  // EP03
+  gorilla: g(`
+    <ellipse cx="300" cy="150" rx="58" ry="62"/>
+    <path d="M 300 200 C 220 200 175 225 160 280 L 140 420 C 136 446 170 452 178 428 L 200 330 L 205 430 L 195 560 C 194 580 236 582 238 560 L 270 450 L 330 450 L 362 560 C 364 582 406 580 405 560 L 395 430 L 400 330 L 422 428 C 430 452 464 446 460 420 L 440 280 C 425 225 380 200 300 200 Z"/>`),
+  wheel: g(`
+    <circle cx="300" cy="300" r="200" fill="none" stroke-width="34"/>
+    <circle cx="300" cy="300" r="36"/>
+    ${Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * Math.PI;
+      return `<line x1="${300 + Math.cos(a) * 196}" y1="${300 + Math.sin(a) * 196}" x2="${300 - Math.cos(a) * 196}" y2="${300 - Math.sin(a) * 196}" stroke-width="16"/>`;
+    }).join("")}`),
+  axle: g(`<rect x="40" y="282" width="520" height="36" rx="18"/>`),
+  carbox: g(`<path d="M 110 200 L 490 200 L 470 420 L 130 420 Z" fill="none" stroke-width="30"/><rect x="110" y="380" width="380" height="40"/>`),
+  cup: g(`<path d="M 170 300 L 430 300 L 410 540 C 405 565 390 575 370 575 L 230 575 C 210 575 195 565 190 540 Z"/><path d="M 425 350 C 520 350 520 470 412 470" fill="none" stroke-width="26"/>`),
 };
 
 /** Where each silhouette sits on screen (pixel centre + box size). */

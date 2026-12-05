@@ -82,6 +82,12 @@ if "ticks" in cues:
         add(t, np.sin(2 * np.pi * 2400 * tt) * np.exp(-tt * 260), (k % 2) * 0.4 - 0.2, 0.06)
         k += 1; p = (t - t0) / (t1 - t0); t += 0.11 - 0.07 * p
 
+# blips: soft wooden "tok" for countable events (e.g. a bouncing dot); alternate pan so each is distinct
+for k, t in enumerate(cues.get("blips", [])):
+    n = int(0.12 * SR); tt = np.arange(n) / SR
+    s = np.sin(2 * np.pi * 880 * tt) * np.exp(-tt * 45) + 0.4 * np.sin(2 * np.pi * 1320 * tt) * np.exp(-tt * 70)
+    add(t, s, (k % 2) * 0.5 - 0.25, 0.10)
+
 for t0, t1 in cues.get("riser", []):
     n = int((t1 - t0) * SR); tt = np.arange(n) / SR; p = tt / tt[-1]
     s = np.sin(2 * np.pi * np.cumsum(220 + 440 * p ** 2) / SR) * 0.3 + bp_fast(rng.standard_normal(n), 2000, 9000) * 0.5

@@ -6,3 +6,6 @@ episodes/*/audio/bgm_src.*
 episodes/*/audio/bgm.wav
 deliver/
 episodes/*/assets/NONFREE_*
+episodes/*/audio/vo_16k.wav
+episodes/*/audio/vo_raw.wav
+episodes/*/audio/vo_edit16k.wav
