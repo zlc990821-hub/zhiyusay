@@ -140,7 +140,17 @@ def split_group(grp):
         m = lo + int(np.argmin(r[lo:hi])); a0 = max(a0, m - 1)
         line_note = f"  （识别出开头多了「{''.join(ac[:b])}」，切到 {m / 100:.2f}s）"
     for j in range(len(sents) - 1):
-        lo = int(max(0, en[last(j)] - 0.2) * 100); hi = int(min(len(r) - 1, st[first(j + 1)] * 100 + (2 if j + 1 == len(sents) - 1 else 20)))
+        if j + 1 == len(sents) - 1 and len(vi):
+            # 和垫句「就这样」之间：识别的时间有时早有时晚，不可靠。垫句固定三个字，
+            # 就在有声部分结束前 0.4~0.9 秒里找最安静的地方下刀（平滑后取最低点，再退到这段安静的开头）
+            le = int(vi[-1]); lo2, hi2 = max(a0 + 1, le - 90), max(a0 + 2, le - 40)
+            rs = np.convolve(r, np.ones(3) / 3, "same"); m = lo2 + int(np.argmin(rs[lo2:hi2]))
+            k = m
+            while k > lo2 and not voiced[k - 1]: k -= 1
+            cut = min(m, k + 6) if not voiced[m] else m
+            out.append(resample_poly(x24[a0 * 240: (cut + 1) * 240], 2, 1).astype(np.float32))
+            continue
+        lo = int(max(0, en[last(j)] - 0.2) * 100); hi = int(min(len(r) - 1, st[first(j + 1)] * 100 + 20))
         if hi <= lo: hi = lo + 1
         win = ~voiced[lo:hi]; best, run, bs = (0, lo, lo), 0, lo
         for k, q in enumerate(win):
