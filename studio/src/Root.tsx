@@ -10,11 +10,13 @@ import { CoverC, CoverC2, CoverC3 } from "./stylec/CoverC";
 import { ImgTest } from "./stylec/ImgTest";
 import { EP02, EP02_DURATION } from "./stylec/EP02";
 import { EP03, EP03_DURATION } from "./stylec/EP03";
+import { InkTest, INKTEST_FRAMES } from "./ep04/InkTest";
 import tl01 from "../../episodes/EP01_存在/timeline.json";
 import timeline from "../../episodes/EP00_人类/timeline.json";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="EP04-StyleTest" component={InkTest} durationInFrames={INKTEST_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="EP00" component={EP00} durationInFrames={Math.round(timeline.duration * timeline.fps)} fps={timeline.fps} width={1920} height={1080} />
     <Composition id="EP01" component={EP01} durationInFrames={Math.round(tl01.duration * tl01.fps)} fps={tl01.fps} width={1920} height={1080} />
     <Composition id="EP00-Cover-16x9" component={Cover} durationInFrames={1} fps={30} width={1920} height={1080} />
