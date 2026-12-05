@@ -18,6 +18,7 @@ import { Seg09, SEG09_FRAMES, Ep01Outro, OUTRO_FRAMES } from "./ep01/Seg09";
 import { Ep02, EP02_FRAMES } from "./ep02/Ep02";
 import { Look, LOOK_FRAMES } from "./ep02/look/Look";
 import { Ep02V, EP02V_FRAMES } from "./ep02/Ep02V";
+import { Ep02Tex } from "./ep02/look/Tex";
 
 export const Root: React.FC = () => (
   <>
@@ -40,6 +41,7 @@ export const Root: React.FC = () => (
     <Composition id="HandTest" component={HandTest} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="Ep01Opening" component={Opening} durationInFrames={OPENING_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Ep01Glass" component={GlassRoot} durationInFrames={GLASS_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="Ep02Tex" component={Ep02Tex} durationInFrames={8} fps={30} width={1080} height={1920} />
     <Composition id="Ep02V" component={Ep02V} durationInFrames={EP02V_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Ep02Look" component={Look} durationInFrames={LOOK_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Ep02" component={Ep02} durationInFrames={EP02_FRAMES} fps={30} width={1920} height={1080} />

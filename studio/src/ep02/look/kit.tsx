@@ -17,19 +17,22 @@ export const F = {
   note: "LXGW WenKai", // 文楷：小注
 };
 
-// 胶片颗粒：每帧换种子，避免「贴一张静态噪点」的假
+// 胶片颗粒：每帧换种子，避免「贴一张静态噪点」的假。
+// 软件渲染算 feTurbulence 很慢（每帧要几秒），所以 7 种颗粒先渲成透明 PNG（合成 Ep02Tex → public/ep02/tex/），成片里只贴图。
+export const GrainRaw: React.FC<{ seed: number }> = ({ seed }) => (
+  <svg width={W} height={H}>
+    <filter id={`gr${seed}`}>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={seed} />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width={W} height={H} filter={`url(#gr${seed})`} />
+  </svg>
+);
 export const Grain: React.FC<{ opacity?: number }> = ({ opacity = 0.09 }) => {
   const f = useCurrentFrame();
-  const id = `g${f % 7}`;
   return (
     <AbsoluteFill style={{ mixBlendMode: "overlay", opacity, pointerEvents: "none" }}>
-      <svg width={W} height={H}>
-        <filter id={id}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={f % 7} />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width={W} height={H} filter={`url(#${id})`} />
-      </svg>
+      <Img src={staticFile(`ep02/tex/grain_${f % 7}.png`)} style={{ width: W, height: H }} />
     </AbsoluteFill>
   );
 };
@@ -57,8 +60,8 @@ export const Footage: React.FC<{ src: string; scale?: number; x?: number; y?: nu
   </AbsoluteFill>
 );
 
-// 宣纸：低频起伏＋细纤维，偏暖
-export const Paper: React.FC<{ tone?: string }> = ({ tone = PAPER }) => (
+// 宣纸：低频起伏＋细纤维，偏暖（原样渲成 public/ep02/tex/paper.jpg，成片里贴图）
+export const PaperRaw: React.FC<{ tone?: string }> = ({ tone = PAPER }) => (
   <AbsoluteFill style={{ backgroundColor: tone }}>
     <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: 0.5, mixBlendMode: "multiply" }}>
       <filter id="paperA">
@@ -76,6 +79,13 @@ export const Paper: React.FC<{ tone?: string }> = ({ tone = PAPER }) => (
     </svg>
   </AbsoluteFill>
 );
+
+export const Paper: React.FC<{ tone?: string }> = ({ tone = PAPER }) =>
+  tone === PAPER ? (
+    <AbsoluteFill><Img src={staticFile("ep02/tex/paper.jpg")} style={{ width: W, height: H }} /></AbsoluteFill>
+  ) : (
+    <PaperRaw tone={tone} />
+  );
 
 // 竖排文字
 export const VText: React.FC<{

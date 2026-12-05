@@ -50,6 +50,7 @@
 - 剪辑工具（setup.sh 会安装）：PySceneDetect（镜头切分）与 `studio/tools/shot_sheet.py`（镜头表）、ffmpeg-normalize（响度）、auto-editor、OpenTimelineIO、pyJianYingDraft（导出剪映草稿）。不要装 MoviePy，它会把 Pillow 降级。
 - 素材抓取工具（setup.sh 会安装）：yt-dlp（YouTube、B 站、互联网档案馆等上千个网站）、internetarchive 的 `ia` 命令（搜索下载普林格档案等公有领域老片，实测可用）、gallery-dl（批量图片）、you-get（国内网站）；Openverse 接口（开放授权图片，无需账号）；维基共享资源 API 查授权。
 - 已知坑：无显卡软件渲染时，Canvas 被清成全透明后这一层可能不刷新，连续渲染会残留上一帧（单帧截图看不出来）。`studio/src/ep01/common.tsx` 的 Canvas 已画一个看不见的像素强制刷新；只在需要的时间段挂载画布。检查要看成片截帧，不能只看单帧截图。
+- 已知坑（2026-12-05）：软件渲染里 SVG `feTurbulence`（胶片颗粒、宣纸纹理）每帧现算非常慢，第 02 期竖屏整片曾要 3 小时以上。现在颗粒和宣纸先用 `node tools/ep02_tex.mjs` 渲成贴图（`public/ep02/tex/`，不入库，新会话要重跑），成片里只贴图，画面逐像素一致。新做的纹理同样先预渲染。
 - 素材时长表 `studio/src/ep01/clipdur.ts`：素材不够长时 Clip 会自动放慢，不会播完定格；增删素材后运行 `studio/tools/gen_clipdur.sh`。
 - 分段交付：`studio/tools/split_parts.py`（按句间停顿切、每段 ≤8MB）。渲染时不要同时跑别的重任务（内存 15GB，曾被系统杀进程）。
 - 已知坑：Remotion 每次打包（渲染、截帧）都会在 /tmp 复制一份 `studio/public`，几百 MB 一份，积累几次就会把磁盘写满。`render_seg.sh`、`stills.mjs` 已在用完后删除；渲染用不到的大文件（录音、素材原片）放 `studio/media_src/`，不要放进 public。
