@@ -108,11 +108,56 @@ const log = (...a) => console.log(`[${id}]`, ...a);
     log('按钮区域', JSON.stringify(bb));
     if (!bb || Math.round(bb.width) !== 680 || Math.round(bb.height) !== 90) throw new Error('发布按钮位置与预期不符，停止');
     await pb.screenshot({ path: `pubshot_${id}_btn.png` });
-    await pb.click({ position: { x: 412, y: 45 } });
+    const fsx = require('fs');
+    const clickPublish = () => pb.click({ position: { x: 412, y: 45 } });
+    const grabQR = async (tag) => {
+      const dlg = page.locator('text=扫码验证').first();
+      const box = page.locator('img').filter({ has: page.locator('xpath=.') }).last();
+      const q = page.locator('[class*="qrcode"] img, [class*="qr"] img, [class*="qrcode"] canvas, [class*="qr"] canvas').first();
+      const out = `qr_live.png`;
+      const tip = page.getByText(/二维码.*失效/).first();
+      const tb = (await tip.count()) ? await tip.boundingBox() : null;
+      const clip = tb ? { x: tb.x + tb.width / 2 - 105, y: tb.y - 225, width: 210, height: 210 } : { x: 535, y: 391, width: 210, height: 210 };
+      await page.screenshot({ path: out, clip });
+      await page.screenshot({ path: 'qr_full.png' });
+      fsx.writeFileSync('qr_status.txt', tag + ' ' + Date.now());
+      log(tag);
+    };
+    await clickPublish();
+    const t0 = Date.now();
+    let verified = false, published = false;
+    await page.waitForTimeout(3000);
+    if (await page.getByText('扫码验证', { exact: true }).count()) {
+      await grabQR('QR_READY');
+      while (Date.now() - t0 < 240000) {
+        await page.waitForTimeout(2000);
+        const txt = await page.evaluate(() => document.body.innerText);
+        if (!txt.includes('扫码验证')) { verified = true; break; }
+        if (/失效|过期|刷新/.test(txt.split('扫码验证')[1] || '')) {
+          const r = page.getByText(/刷新|点击刷新|重新获取/).first();
+          if (await r.count()) await r.click().catch(() => {}); else { await page.locator('[class*="qr"]').first().click().catch(() => {}); }
+          await page.waitForTimeout(2000);
+          await grabQR('QR_REFRESHED');
+        }
+      }
+      log(verified ? '验证弹窗已关闭' : '等待验证超时');
+      fsx.writeFileSync('qr_status.txt', (verified ? 'VERIFIED ' : 'TIMEOUT ') + Date.now());
+      if (!verified) throw new Error('未完成扫码验证');
+      await page.waitForTimeout(4000);
+      if (/publish\/publish/.test(page.url()) && await page.locator('xhs-publish-btn').count()) {
+        log('验证后再次点击定时发布');
+        await page.screenshot({ path: `pubshot_${id}_beforeRetry.png` });
+        await clickPublish();
+      }
+    }
     await page.waitForTimeout(6000);
     const after = await page.evaluate(() => location.href + ' | ' + document.body.innerText.slice(0, 300).replace(/\n/g, ' '));
     log('发布后', after);
     await page.screenshot({ path: `pubshot_${id}_done.png` });
+    if (await page.getByText('扫码验证', { exact: true }).count()) throw new Error('再次要求扫码验证');
+  } catch (e) {
+    await page.screenshot({ path: `pubshot_${id}_err.png` }).catch(() => {});
+    throw e;
   } finally {
     await browser.close();
   }
