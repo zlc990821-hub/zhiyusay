@@ -382,6 +382,10 @@ const SHOTS: Shot[] = [
   { t: 0, vid: { v: "temple", from: 0, rate: 1, z: [1.0, 1.03], c: [0.5, 0.42] } },
   { t: A("家里又要"), vid: { v: "temple", from: 3.3, rate: 0.5, z: [1.04, 1.1], c: [0.5, 0.45] } },
   { t: A("我问我妈"), vid: { v: "temple", from: 5.2, rate: 0.35, z: [1.55, 1.65], c: [0.33, 0.7] } },
+  // 妈妈的回答（用户 12-05 亲口讲的）：供桌、红烛
+  { t: A("她说我是傻瓜"), vid: { v: "temple", from: 7.6, rate: 0.35, z: [1.3, 1.36], c: [0.5, 0.62] } },
+  { t: A("在他们眼里"), vid: { v: "incense_pot", from: 8, rate: 0.5, z: [1.1, 1.18], c: [0.5, 0.45], dim: 0.1 } },
+  { t: A("她还说过"), vid: { v: "temple", from: 8.4, rate: 0.3, z: [1.6, 1.7], c: [0.86, 0.55] } },
   { t: A("可我去查"), vid: { v: "temple", from: 0.2, rate: 0.45, z: [1.6, 1.7], c: [0.72, 0.3] } },
   { t: A("是菩萨她自己"), vid: { v: "temple", from: 6.5, rate: 0.3, z: [1.9, 2.0], c: [0.27, 0.52], blur: 2, dim: 0.15 } },
   { t: TITLECARD.at, vid: { v: "temple", from: 7.2, rate: 0.3, z: [2.0, 2.06], c: [0.27, 0.52], blur: 11, dim: 0.5 }, Ov: TitleOv, nosub: true },

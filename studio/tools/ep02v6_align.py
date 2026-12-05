@@ -82,7 +82,7 @@ def split_group(grp):
         good = np.where(~clip)[0]; yv = CubicSpline(good, x24[good])(np.where(clip)[0])
         x24[clip] = np.sign(x24[clip]) * np.clip(np.abs(yv), 1.0, 1.15)
     x24 = x24.astype(np.float32)
-    sents = [plan["items"][j]["say"] for j in grp["idx"]] + [grp["tail"]]
+    sents = [plan["items"][j]["say"] for j in grp["ids"]] + [grp["tail"]]
     segs, _ = model.transcribe(resample_poly(x24, 2, 3).astype(np.float32), language="zh", word_timestamps=True, beam_size=5,
                                condition_on_previous_text=False, initial_prompt="以下是普通话的句子。")
     ac, at = [], []
@@ -151,10 +151,13 @@ def split_group(grp):
 
 
 # 1. 切好每一句
+IDX = {it["say"]: j for j, it in enumerate(plan["items"]) if "say" in it}
+for grp in groups:                                # 按文字认句子（稿子增删过句子，序号会变）
+    grp["ids"] = [IDX[x] for x in grp["says"]] if "says" in grp else grp["idx"]
 lines, report = {}, []
 for grp in groups:
     segs, rep = split_group(grp); report.append(rep); print(rep, flush=True)
-    for j, seg in zip(grp["idx"], segs): lines[j] = seg
+    for j, seg in zip(grp["ids"], segs): lines[j] = seg
 real_rms = []
 for j, it in enumerate(plan["items"]):
     if it.get("src") == "real":
