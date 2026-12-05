@@ -1,9 +1,18 @@
-<html><body style="margin:0">
-<div style="width:512px;height:512px;background:linear-gradient(160deg,#FAF4EA,#EFE3CF);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif CJK SC',serif">
-  <div style="display:grid;grid-template-columns:180px 180px;grid-gap:22px">
-    <div style="width:180px;height:180px;border-radius:50%;background:#3E7D5A;color:#fff;font-size:110px;font-weight:900;display:flex;align-items:center;justify-content:center">禄</div>
-    <div style="width:180px;height:180px;border-radius:50%;background:#B3412F;color:#fff;font-size:110px;font-weight:900;display:flex;align-items:center;justify-content:center">权</div>
-    <div style="width:180px;height:180px;border-radius:50%;background:#2F6690;color:#fff;font-size:110px;font-weight:900;display:flex;align-items:center;justify-content:center">科</div>
-    <div style="width:180px;height:180px;border-radius:50%;background:#4A3F55;color:#fff;font-size:110px;font-weight:900;display:flex;align-items:center;justify-content:center">忌</div>
-  </div>
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:512px;height:512px;font-family:"Noto Serif CJK SC",serif;font-weight:900}
+.bg{position:relative;width:512px;height:512px;overflow:hidden;
+  background:radial-gradient(circle at 50% 46%,#2C3446 0,#1A2030 58%,#121722 100%)}
+.ring{position:absolute;left:96px;top:96px;width:320px;height:320px;border-radius:50%;border:3px solid rgba(201,161,91,.55)}
+.ring2{position:absolute;left:150px;top:150px;width:212px;height:212px;border-radius:50%;border:2px dashed rgba(201,161,91,.35)}
+.m{position:absolute;width:150px;height:150px;border-radius:50%;color:#FBF2E4;font-size:92px;line-height:150px;text-align:center;
+  box-shadow:0 0 0 6px #1A2030,0 0 0 9px rgba(201,161,91,.55)}
+.lu{background:#3B7558;left:181px;top:28px}.quan{background:#A8382B;left:334px;top:181px}
+.ke{background:#2D5B83;left:181px;top:334px}.ji{background:#3F3550;left:28px;top:181px}
+.star{position:absolute;left:226px;top:226px;width:60px;height:60px}
+</style></head><body><div class="bg">
+<div class="ring"></div><div class="ring2"></div>
+<svg class="star" viewBox="0 0 60 60"><path d="M30 0 L36 24 L60 30 L36 36 L30 60 L24 36 L0 30 L24 24 Z" fill="#E3BC6E"/></svg>
+<div class="m lu">禄</div><div class="m quan">权</div><div class="m ke">科</div><div class="m ji">忌</div>
 </div></body></html>

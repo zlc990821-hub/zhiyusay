@@ -36,6 +36,20 @@ const common = {
 await build({ ...common, entryPoints: [path.join(root, 'src/app.js')], outfile: path.join(dist, 'app.js') });
 await build({ ...common, entryPoints: [path.join(root, 'src/engine.js')], outfile: path.join(dist, 'engine.js'), banner: { js: licenseBanner } });
 for (const f of ['index.html', 'style.css']) fs.copyFileSync(path.join(root, 'public', f), path.join(dist, f));
+fs.cpSync(path.join(root, 'public', 'static'), path.join(dist, 'static'), { recursive: true });
+
+// ---- 字体子集覆盖检查：源码里出现的字必须都在 zyserif.woff2 里 ----
+{
+  const have = new Set(fs.readFileSync(path.join(root, 'scripts', 'font-chars.txt'), 'utf8'));
+  const srcFiles = fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js')).map(f => path.join(root, 'src', f));
+  srcFiles.push(path.join(root, 'public', 'index.html'));
+  const missing = new Set();
+  for (const f of srcFiles) for (const ch of fs.readFileSync(f, 'utf8')) if (ch.codePointAt(0) >= 0x2000 && !have.has(ch)) missing.add(ch);
+  if (missing.size) {
+    console.error('字体子集缺字（请运行 python3 scripts/subset_font.py）：' + [...missing].join(''));
+    process.exit(1);
+  }
+}
 
 // ---- 合规扫描（对照在线文档 §2.6 / §4） ----
 const problems = [];
@@ -45,6 +59,7 @@ for (const f of files) {
   if (!ALLOWED.has(path.extname(f).toLowerCase())) problems.push(`不允许的文件类型: ${f}`);
 }
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+if (/xmlns\s*=/.test(html)) problems.push('index.html 含 xmlns（内联 SVG 不需要）');
 if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) problems.push('index.html 含内联 <script>');
 if (/\son[a-z]+\s*=/i.test(html)) problems.push('index.html 含行内事件 on*=');
 if (/type\s*=\s*["']module["']/i.test(html)) problems.push('index.html 含 module 脚本');
