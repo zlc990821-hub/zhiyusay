@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>测测你的生年四化 · 知予说</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      background: #F5EEE2;
+      color: #2B2622;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  </style>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="page" id="page">
+    <!-- 首屏：JS 执行前即可见 -->
+    <section class="view view-form" id="viewForm">
+      <header class="brand">知予说 · 紫微斗数</header>
+
+      <div class="hero">
+        <h1 class="hero-title">测测你的生年四化</h1>
+        <p class="hero-sub">化禄、化权、化科、化忌落在哪个宫，<br />就是你这一生最用力的方向。</p>
+        <div class="hero-chips" aria-hidden="true">
+          <span class="chip chip-lu">禄</span><span class="chip chip-quan">权</span><span class="chip chip-ke">科</span><span class="chip chip-ji">忌</span>
+        </div>
+      </div>
+
+      <form class="card form" id="birthForm" autocomplete="off">
+        <div class="field">
+          <span class="label">历法</span>
+          <div class="seg" id="segCalendar" role="radiogroup">
+            <button type="button" class="seg-btn is-on" data-value="solar">公历</button>
+            <button type="button" class="seg-btn" data-value="lunar">农历</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">出生日期</span>
+          <div class="date-row">
+            <select id="selYear" aria-label="年"></select>
+            <select id="selMonth" aria-label="月"></select>
+            <select id="selDay" aria-label="日"></select>
+          </div>
+          <label class="leap" id="leapWrap" hidden>
+            <input type="checkbox" id="chkLeap" /> 这个月是闰月
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="label">出生时辰</span>
+          <select id="selTime" aria-label="时辰" class="full"></select>
+          <p class="hint">时辰决定宫位排布，不确定的话先问问家人哦</p>
+        </div>
+
+        <div class="field">
+          <span class="label">性别</span>
+          <div class="seg" id="segGender" role="radiogroup">
+            <button type="button" class="seg-btn is-on" data-value="女">女</button>
+            <button type="button" class="seg-btn" data-value="男">男</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btnCompute">开始排盘</button>
+      </form>
+
+      <p class="disclaimer">本工具仅作传统文化与性格倾向参考，不作吉凶判断。<br />底色为参考，选择定归。</p>
+    </section>
+
+    <!-- 结果页：由 JS 填充 -->
+    <section class="view view-result" id="viewResult" hidden>
+      <div class="result-top">
+        <button type="button" class="btn-link" id="btnBack">← 重新排盘</button>
+        <span class="brand-sm">知予说</span>
+      </div>
+      <h2 class="result-title">你的生年四化</h2>
+      <p class="result-meta" id="resultMeta"></p>
+
+      <div id="mutagenCards"></div>
+
+      <div class="card soul-card" id="soulCard"></div>
+
+      <h3 class="section-title">你的命盘</h3>
+      <div class="chart" id="chart"></div>
+      <p class="legend">
+        <span class="mk mk-lu">禄</span><span class="mk mk-quan">权</span><span class="mk mk-ke">科</span><span class="mk mk-ji">忌</span>
+        为生年四化 · 红框为命宫
+      </p>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="btnPost">晒到笔记</button>
+        <div class="actions-row">
+          <button type="button" class="btn-ghost" id="btnSave">保存结果图</button>
+          <button type="button" class="btn-ghost" id="btnShare">分享给朋友</button>
+        </div>
+      </div>
+
+      <p class="follow-tip">想看每个宫位的完整解读，点右上角「···」关注 @知予说</p>
+      <p class="disclaimer">本工具仅作传统文化与性格倾向参考，不作吉凶判断。<br />排盘算法基于开源项目 iztro（MIT）。</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="./app.js"></script>
+  <script src="./engine.js"></script>
+</body>
+</html>

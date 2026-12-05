@@ -1,0 +1,204 @@
+/* 知予说 · 生年四化  —— 基线兼容 Chrome 61：不用 flex gap / aspect-ratio / :is 等新特性 */
+[hidden] { display: none !important; }
+
+:root {
+  --paper: #F5EEE2;
+  --card: #FFFBF4;
+  --ink: #2B2622;
+  --ink-2: #6B6158;
+  --ink-3: #9C9186;
+  --line: #E6DCCB;
+  --accent: #B3412F;
+  --gold: #B8893B;
+  --lu: #3E7D5A;
+  --quan: #B3412F;
+  --ke: #2F6690;
+  --ji: #4A3F55;
+  --content-top: 12px;
+}
+
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(180deg, #F8F2E8 0%, #F3EADB 100%);
+}
+
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 18px 32px;
+  padding-top: var(--content-top);
+}
+
+.serif, .hero-title, .result-title, .section-title, .m-headline {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+}
+
+.brand {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--ink-3);
+  padding: 6px 110px 0 0; /* 给右上角胶囊留位置 */
+}
+
+/* ---------- 首屏 ---------- */
+.hero { text-align: center; padding: 22px 0 18px; }
+.hero-title { font-size: 31px; font-weight: 700; letter-spacing: 2px; }
+.hero-sub { margin-top: 10px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.hero-chips { margin-top: 14px; }
+.chip {
+  display: inline-block; width: 32px; height: 32px; line-height: 32px;
+  margin: 0 5px; border-radius: 50%;
+  color: #fff; font-size: 15px; font-weight: 700;
+  font-family: "Songti SC", "STSong", serif;
+}
+.chip-lu { background: var(--lu); }
+.chip-quan { background: var(--quan); }
+.chip-ke { background: var(--ke); }
+.chip-ji { background: var(--ji); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(120, 90, 50, 0.08);
+}
+
+.form { padding: 18px 16px 20px; }
+.field { margin-bottom: 16px; }
+.label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.hint { margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+
+.seg { display: flex; background: #EFE6D6; border-radius: 10px; padding: 3px; }
+.seg-btn {
+  flex: 1; height: 36px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ink-2); font-size: 15px;
+}
+.seg-btn.is-on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+select {
+  -webkit-appearance: none; appearance: none;
+  height: 42px; padding: 0 26px 0 12px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background-color: #fff;
+  background-image: linear-gradient(45deg, transparent 50%, #9C9186 50%), linear-gradient(135deg, #9C9186 50%, transparent 50%);
+  background-position: calc(100% - 15px) 18px, calc(100% - 10px) 18px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--ink); font-size: 15px;
+}
+.date-row { display: flex; }
+.date-row select { flex: 1; min-width: 0; margin-right: 8px; }
+.date-row select:last-child { margin-right: 0; }
+.date-row select:first-child { flex: 1.3; }
+select.full { width: 100%; }
+
+.leap { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.leap input { vertical-align: middle; margin-right: 4px; }
+
+.btn-primary {
+  display: block; width: 100%; height: 48px; border: 0; border-radius: 24px;
+  background: var(--accent); color: #fff; font-size: 17px; font-weight: 600; letter-spacing: 2px;
+  box-shadow: 0 6px 14px rgba(179, 65, 47, 0.25);
+}
+.btn-primary:active { opacity: 0.85; }
+.btn-primary[disabled] { opacity: 0.6; }
+
+.btn-ghost {
+  flex: 1; height: 42px; border: 1px solid var(--line); border-radius: 21px;
+  background: #fff; color: var(--ink); font-size: 15px;
+}
+.btn-ghost:active { background: #F3EBDD; }
+
+.btn-link { border: 0; background: transparent; color: var(--ink-2); font-size: 14px; padding: 6px 0; }
+
+.disclaimer { margin-top: 18px; text-align: center; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+
+/* ---------- 结果页 ---------- */
+.result-top { display: flex; justify-content: space-between; align-items: center; padding-right: 110px; }
+.brand-sm { font-size: 12px; color: var(--ink-3); letter-spacing: 2px; }
+.result-title { margin-top: 10px; font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+.result-meta { margin: 6px 0 14px; font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+
+.m-card {
+  position: relative; display: flex;
+  padding: 14px 14px 14px 12px; margin-bottom: 12px;
+}
+.m-icon {
+  flex: none; width: 44px; height: 44px; line-height: 44px; margin-right: 12px;
+  border-radius: 50%; text-align: center; color: #fff;
+  font-size: 22px; font-weight: 700; font-family: "Songti SC", "STSong", serif;
+}
+.m-body { flex: 1; min-width: 0; }
+.m-where { font-size: 13px; color: var(--ink-2); }
+.m-where b { color: var(--ink); font-size: 15px; }
+.m-headline { margin-top: 4px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.m-text { margin-top: 6px; font-size: 14px; line-height: 1.7; color: #4A423B; }
+.m-intro { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+
+.soul-card { padding: 14px 16px; margin-bottom: 4px; }
+.soul-card .s-title { font-size: 13px; color: var(--ink-2); }
+.soul-card .s-stars { margin-top: 4px; font-size: 18px; font-weight: 700; font-family: "Songti SC", "STSong", serif; }
+.soul-card .s-text { margin-top: 6px; font-size: 14px; line-height: 1.7; color: #4A423B; }
+
+.section-title { margin: 22px 0 10px; font-size: 20px; font-weight: 700; }
+
+/* 命盘 4x4 */
+.chart {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(96px, auto);
+  grid-gap: 3px;
+  background: var(--line);
+  border: 3px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.cell { background: #FFFDF8; padding: 4px 4px 3px; position: relative; font-size: 11px; line-height: 1.35; min-width: 0; }
+.cell.is-soul { box-shadow: inset 0 0 0 2px var(--accent); }
+.cell .c-stars { min-height: 30px; }
+.cell .c-major { display: block; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.cell .c-bright { font-size: 9px; font-weight: 400; color: var(--ink-3); margin-left: 1px; }
+.cell .c-minor { font-size: 10px; color: var(--ink-2); word-break: break-all; }
+.cell .c-foot { position: absolute; left: 4px; right: 4px; bottom: 3px; display: flex; justify-content: space-between; align-items: flex-end; }
+.cell .c-name { font-size: 11px; font-weight: 700; color: var(--accent); }
+.cell .c-gz { font-size: 10px; color: var(--ink-3); }
+.cell .c-body { font-size: 9px; color: #fff; background: var(--gold); border-radius: 3px; padding: 0 2px; margin-left: 2px; }
+.cell .c-stars-wrap { padding-bottom: 16px; }
+
+.mk {
+  display: inline-block; min-width: 15px; height: 15px; line-height: 15px; padding: 0 2px; margin-left: 2px;
+  border-radius: 3px; color: #fff; font-size: 10px; font-weight: 700; text-align: center; vertical-align: 1px;
+}
+.mk-lu { background: var(--lu); }
+.mk-quan { background: var(--quan); }
+.mk-ke { background: var(--ke); }
+.mk-ji { background: var(--ji); }
+
+.center {
+  grid-column: 2 / span 2; grid-row: 2 / span 2;
+  background: #FBF5EA; padding: 10px 8px; text-align: center;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.center .ct-brand { font-size: 12px; letter-spacing: 3px; color: var(--gold); }
+.center .ct-title { margin: 4px 0 6px; font-size: 16px; font-weight: 700; font-family: "Songti SC", "STSong", serif; }
+.center .ct-line { font-size: 11px; line-height: 1.6; color: var(--ink-2); }
+
+.legend { margin-top: 8px; font-size: 11px; color: var(--ink-3); text-align: center; }
+.legend .mk { margin: 0 1px; }
+
+.actions { margin-top: 22px; }
+.actions-row { display: flex; margin-top: 10px; }
+.actions-row .btn-ghost:first-child { margin-right: 10px; }
+
+.follow-tip { margin-top: 16px; text-align: center; font-size: 13px; color: var(--ink-2); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 80px; z-index: 10;
+  max-width: 80%; padding: 10px 16px; border-radius: 10px;
+  background: rgba(43, 38, 34, 0.88); color: #fff; font-size: 14px; line-height: 1.5; text-align: center;
+  -webkit-transform: translateX(-50%); transform: translateX(-50%);
+}
+
+@supports (padding: max(0px)) {
+  .page { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+}
