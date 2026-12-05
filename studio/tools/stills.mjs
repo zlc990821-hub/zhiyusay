@@ -12,7 +12,7 @@ const browserExecutable = "/opt/pw-browsers/chromium_headless_shell-1243/chrome-
 const chromiumOptions = { gl: "swangle" };
 const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
 for (const f of frames.split(",").map(Number)) {
-  await renderStill({ composition, serveUrl, frame: f, output: path.join(outDir, `${id}_${String(f).padStart(5, "0")}.jpg`), imageFormat: "jpeg", browserExecutable, chromiumOptions, scale: 0.5 });
+  await renderStill({ composition, serveUrl, frame: f, output: path.join(outDir, `${id}_${String(f).padStart(5, "0")}.jpg`), imageFormat: "jpeg", browserExecutable, chromiumOptions, scale: Number(process.env.SCALE || 0.5) });
   console.log("ok", f);
 }
 fs.rmSync(serveUrl, { recursive: true, force: true });

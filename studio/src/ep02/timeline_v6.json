@@ -1,0 +1,452 @@
+{
+ "duration": 261.868,
+ "voice": "临时估算",
+ "items": [
+  {
+   "type": "section",
+   "at": 0.3,
+   "title": "开场",
+   "no": 0
+  },
+  {
+   "type": "gap",
+   "at": 0.3,
+   "len": 3.2,
+   "hint": "鼓词原声：鼓一响，先生开唱"
+  },
+  {
+   "type": "line",
+   "start": 3.5,
+   "end": 7.75,
+   "text": "家里又要请一位先生，对着菩萨，唱一整天的词。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 8.35,
+   "end": 11.55,
+   "text": "我问我妈：你怎么确定，请来的是佛祖？",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 11.95,
+   "end": 15.75,
+   "text": "我妈说：管它是不是佛祖，能保佑就行。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 16.15,
+   "end": 20.05,
+   "text": "她说，上次请过一回，生意真的好了很多。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 20.95,
+   "end": 26.671,
+   "text": "可我去查了才发现，先生对着菩萨唱的，不是经，也不是求什么。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 27.471,
+   "end": 29.694,
+   "text": "是菩萨她自己的一生。",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 30.694,
+   "end": 33.44,
+   "text": "给神，讲她自己的故事。为什么？",
+   "src": "clone",
+   "ref": "ask"
+  },
+  {
+   "type": "gap",
+   "at": 33.84,
+   "len": 3.4,
+   "hint": "片头：鼓词"
+  },
+  {
+   "type": "section",
+   "at": 37.24,
+   "title": "先欠着，成了再还",
+   "no": 1
+  },
+  {
+   "type": "line",
+   "start": 39.84,
+   "end": 44.188,
+   "text": "这叫鼓词。在浙南，温州、青田一带，本地人叫它唱词。",
+   "src": "clone",
+   "ref": "light"
+  },
+  {
+   "type": "line",
+   "start": 44.788,
+   "end": 51.744,
+   "text": "过去，人这一辈子的大事，都要请先生来唱。孩子满月唱，周岁唱，结婚唱，出殡也唱。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 52.444,
+   "end": 58.531,
+   "text": "连邻里吵了架，理亏的一方，都要出钱请先生唱一场，赔礼。这叫罚唱词。",
+   "src": "clone",
+   "ref": "light"
+  },
+  {
+   "type": "line",
+   "start": 59.331,
+   "end": 61.222,
+   "text": "一场词，就是一份礼。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 62.122,
+   "end": 69.73,
+   "text": "对菩萨，也一样。遇到难事，先在菩萨面前许下一本词；事情成了，再请先生来唱。这叫还愿。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 70.53,
+   "end": 72.185,
+   "text": "先欠着，成了再还。",
+   "src": "clone",
+   "ref": "light"
+  },
+  {
+   "type": "line",
+   "start": 72.885,
+   "end": 75.173,
+   "text": "这不太像拜神，倒像人情。",
+   "src": "clone",
+   "ref": "light"
+  },
+  {
+   "type": "section",
+   "at": 75.573,
+   "title": "唱她的一生",
+   "no": 2
+  },
+  {
+   "type": "line",
+   "start": 78.173,
+   "end": 81.605,
+   "text": "唱得最多的，是一位叫陈十四的娘娘。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 82.205,
+   "end": 88.244,
+   "text": "传说她本来是个普通女人，怀着孩子去求雨，二十四岁就死了。",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 88.844,
+   "end": 92.505,
+   "text": "后来被人供起来，专门保佑女人和孩子。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 93.505,
+   "end": 104.261,
+   "text": "一百年前，瑞安一个读书人在日记里写：村里搭台，雇一个盲人唱陈十四。台下男男女女，不下一千人，一直听到五更天。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 105.361,
+   "end": 110.548,
+   "text": "一千多个人，听一个盲人，唱一个一千多年前的女人。",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 111.648,
+   "end": 119.429,
+   "text": "唱给她听，也唱给台下的人听。唱一遍，全村人就再记住一遍：她是谁，她为什么在那里。",
+   "src": "clone",
+   "ref": "sincere"
+  },
+  {
+   "type": "section",
+   "at": 119.829,
+   "title": "台下还有人么",
+   "no": 3
+  },
+  {
+   "type": "line",
+   "start": 122.429,
+   "end": 125.175,
+   "text": "你可能没注意：唱的人，看不见。",
+   "src": "clone",
+   "ref": "ask"
+  },
+  {
+   "type": "line",
+   "start": 125.975,
+   "end": 131.192,
+   "text": "过去唱词的先生，大多是盲人，所以这门手艺也叫瞽词、盲词。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 131.892,
+   "end": 138.615,
+   "text": "温州作家刘文起回忆，小时候有一位盲人先生，唱着唱着，会停下来问一句：",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 139.315,
+   "end": 140.906,
+   "text": "台下还有人么？",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 141.906,
+   "end": 144.732,
+   "text": "台下就一起喊：人多险！人多着呢。",
+   "src": "clone",
+   "ref": "light"
+  },
+  {
+   "type": "line",
+   "start": 145.332,
+   "end": 149.245,
+   "text": "喊声大，他就唱得有劲；喊声小，他就唱得没劲。",
+   "src": "clone",
+   "ref": "light"
+  },
+  {
+   "type": "line",
+   "start": 150.245,
+   "end": 155.444,
+   "text": "一个看不见台下的人，要靠一声回应，才知道有人在听。",
+   "src": "clone",
+   "ref": "sincere"
+  },
+  {
+   "type": "line",
+   "start": 156.444,
+   "end": 159.043,
+   "text": "可台下的人，也看不见菩萨。",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 159.743,
+   "end": 164.32,
+   "text": "他们也在等一声回应：病好了，孩子来了，生意好了。",
+   "src": "clone",
+   "ref": "sincere"
+  },
+  {
+   "type": "line",
+   "start": 165.22,
+   "end": 169.419,
+   "text": "求神，也许就是在问那一句：台下还有人么？",
+   "src": "clone",
+   "ref": "sincere"
+  },
+  {
+   "type": "section",
+   "at": 169.819,
+   "title": "那到底是谁帮的",
+   "no": 4
+  },
+  {
+   "type": "line",
+   "start": 172.419,
+   "end": 174.639,
+   "text": "那生意，到底是谁帮的？",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 175.539,
+   "end": 179.729,
+   "text": "哈佛商学院的心理学家布鲁克斯，做过一个实验。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 180.179,
+   "end": 188.889,
+   "text": "让人上台唱歌之前，先做几个怪动作：画下自己的心情，撒点盐，数到五，把纸揉成一团扔掉。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 189.389,
+   "end": 191.669,
+   "text": "她告诉一组人：这是仪式。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 192.019,
+   "end": 194.279,
+   "text": "告诉另一组人：随便做做。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 194.729,
+   "end": 196.189,
+   "text": "动作，一模一样。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 196.689,
+   "end": 203.249,
+   "text": "结果，相信这是仪式的那组，心跳降了下来，唱得也更好。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 204.049,
+   "end": 207.024,
+   "text": "心定了，人就敢拼。这是一种说法。",
+   "src": "clone",
+   "ref": "narr"
+  },
+  {
+   "type": "line",
+   "start": 208.424,
+   "end": 210.598,
+   "text": "我愿意再往前想一步。",
+   "src": "clone",
+   "ref": "sincere"
+  },
+  {
+   "type": "line",
+   "start": 211.398,
+   "end": 216.558,
+   "text": "几百年来，无数人对着同一尊菩萨烧香、说话、唱词。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 217.058,
+   "end": 223.202,
+   "text": "这些声音，也许没有散掉，而是聚在了一起。唱的人越多，她就越真。",
+   "src": "clone",
+   "ref": "sincere"
+  },
+  {
+   "type": "line",
+   "start": 224.202,
+   "end": 227.052,
+   "text": "人用香火和唱词，养着菩萨。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 227.452,
+   "end": 230.572,
+   "text": "菩萨用一颗定下来的心，养着人。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "line",
+   "start": 231.272,
+   "end": 232.072,
+   "text": "互相。",
+   "src": "real",
+   "ref": ""
+  },
+  {
+   "type": "section",
+   "at": 232.472,
+   "title": "尾声",
+   "no": 5
+  },
+  {
+   "type": "line",
+   "start": 235.072,
+   "end": 240.792,
+   "text": "只是现在，唱词的先生越来越少了。温州一个区，只剩一二十位。",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 241.492,
+   "end": 246.984,
+   "text": "来听的，大多是老人，坐着免费公交，从一个村赶到另一个村。",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 248.084,
+   "end": 251.543,
+   "text": "等有一天，再也没有人唱她的一生，",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "line",
+   "start": 252.043,
+   "end": 255.368,
+   "text": "她会不会也在问：台下还有人么？",
+   "src": "clone",
+   "ref": "low"
+  },
+  {
+   "type": "gap",
+   "at": 255.768,
+   "len": 2.2,
+   "hint": "黑底"
+  },
+  {
+   "type": "line",
+   "start": 257.968,
+   "end": 260.968,
+   "text": "你家，有没有灵过的事？",
+   "src": "real",
+   "ref": ""
+  }
+ ]
+}
