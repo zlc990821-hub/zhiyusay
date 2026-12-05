@@ -53,6 +53,7 @@
 - 素材时长表 `studio/src/ep01/clipdur.ts`：素材不够长时 Clip 会自动放慢，不会播完定格；增删素材后运行 `studio/tools/gen_clipdur.sh`。
 - 分段交付：`studio/tools/split_parts.py`（按句间停顿切、每段 ≤8MB）。渲染时不要同时跑别的重任务（内存 15GB，曾被系统杀进程）。
 - 已知坑：Remotion 每次打包（渲染、截帧）都会在 /tmp 复制一份 `studio/public`，几百 MB 一份，积累几次就会把磁盘写满。`render_seg.sh`、`stills.mjs` 已在用完后删除；渲染用不到的大文件（录音、素材原片）放 `studio/media_src/`，不要放进 public。
+- 抖音兴趣卡（2026-12-05 起）：官方 CLI `@open-dy/interest-card-cli`，安装命令、登录方式和平台禁区见 `docs/兴趣卡.md`。新会话要重新安装、重新请用户点授权链接；送审发布必须先得到用户同意。
 - 已知限制：这台服务器的 IP 被 YouTube 要求人机验证，YouTube 视频下载不了；维基共享资源下载会被限速（429）。这两类素材请用户下载后发来。互联网档案馆下载正常。
 
 ## 每期的文件规范（参考 docs 里的制作总纲）
