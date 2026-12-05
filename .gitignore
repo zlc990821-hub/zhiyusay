@@ -3,3 +3,6 @@
 
 # 每期下载的素材文件不入库（体积大，来源链接记录在各期的 素材清单.md）
 episodes/*/素材/
+
+# 兴趣卡工程：平台装的技能和 .dycard 由 interest-card-cli pull 重新生成，不入库
+cards/*/.claude/

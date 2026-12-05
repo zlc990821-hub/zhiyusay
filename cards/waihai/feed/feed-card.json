@@ -1,0 +1,25 @@
+{
+  "AppID": "ttb26ec4d32c1e3bb301",
+  "CardAppID": "tt9268e4d50c181bb322",
+  "PlanName": "信息流推荐 - 你的外海在哪里投放计划",
+  "TemplateType": 5,
+  "TemplateStyleType": 6,
+  "DataFetchMode": "dynamic",
+  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7715652900906699555_ext/9fe4dc79d26c.png",
+  "BgMusicUrl": "https://lf-aihub.douyinvod.com/obj/developer/card_7715652900906699555_ext/ed4274a84b53.mp3",
+  "Button": "测我的外海",
+  "RecommendReasonPrefix": "测测你的",
+  "RecommendReasonSuffix": "外海在哪里",
+  "PrimaryColor": "#021934",
+  "ContentInfoList": [
+    {
+      "PageIndex": "pages/index/index",
+      "PageURL": "https://m.zjbyte.net/share/douyin/?token=RjY4NzI3REJFMjg1NzZqdmFlYWgy&share_channel=copy"
+    }
+  ],
+  "BgmConfig": {
+    "auto_play": true,
+    "landing_behavior": "pause",
+    "bgm_ducking_volume": 0.2
+  }
+}
