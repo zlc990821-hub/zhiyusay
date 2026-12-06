@@ -14,7 +14,7 @@ fs.mkdirSync(dist, { recursive: true });
 fs.mkdirSync(release, { recursive: true });
 
 const licenseBanner = [
-  '/*! 知予说 · 生年四化小工具 v' + pkg.version,
+  '/*! 知予说 · 紫微命盘小工具 v' + pkg.version,
   ' * 排盘算法：iztro (MIT, (c) 2023 All Contributors)、lunar-lite (MIT, (c) 2023 Sylar)、',
   ' * lunar-typescript (MIT, (c) 2020 6tail)、dayjs (MIT, (c) 2018-present iamkun)、i18next (MIT, (c) i18next)。',
   ' * MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software',
@@ -85,7 +85,7 @@ if (problems.length) {
 }
 
 // ---- 打包：压缩 dist 目录"内容"，index.html 位于 zip 根 ----
-const zipName = `zhiyusay-sihua-v${pkg.version}.zip`;
+const zipName = `zhiyusay-ziwei-v${pkg.version}.zip`;
 const zipPath = path.join(release, zipName);
 fs.rmSync(zipPath, { force: true });
 execFileSync('zip', ['-r', '-X', zipPath, '.', '-x', '*.DS_Store'], { cwd: dist, stdio: 'ignore' });

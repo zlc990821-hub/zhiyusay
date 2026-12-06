@@ -49,7 +49,8 @@ function compute(input) {
       isOrigin: !!p.isOriginalPalace,
       decadal: p.decadal && p.decadal.range ? [p.decadal.range[0], p.decadal.range[1]] : null,
       major: p.majorStars.map(simplifyStar),
-      minor: p.minorStars.map(simplifyStar)
+      minor: p.minorStars.map(simplifyStar),
+      adj: p.adjectiveStars.map(function (s) { return s.name; })
     };
   });
 
@@ -98,7 +99,8 @@ function compute(input) {
     bodyPalace: bodyPalace ? { name: bodyPalace.name, stem: bodyPalace.stem, branch: bodyPalace.branch } : null,
     originPalace: originPalace ? { name: originPalace.name, stem: originPalace.stem, branch: originPalace.branch } : null,
     soulStars: soulStars,
-    soulBorrowed: borrowed
+    soulBorrowed: borrowed,
+    lunarYear: a.rawDates && a.rawDates.lunarDate ? a.rawDates.lunarDate.lunarYear : null
   };
 }
 

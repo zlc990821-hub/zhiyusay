@@ -1,5 +1,7 @@
 // 知予说 · 生年四化小工具 —— 页面逻辑（ES2017，经典脚本，事件均用 addEventListener 绑定）
 import './knowledge.js';
+import './palace.js';
+import './stats.js';
 import './timefix.js';
 import './cities.js';
 
@@ -7,6 +9,8 @@ import './cities.js';
   'use strict';
 
   var K = window.ZYKnowledge;
+  var P = window.ZYPalace;
+  var S = window.ZYStats;
   var T = window.ZYTime;
   var CITIES = window.ZYCities;
   var $ = function (id) { return document.getElementById(id); };
@@ -188,6 +192,34 @@ import './cities.js';
     $('btnPost').addEventListener('click', onPost);
     $('btnSave').addEventListener('click', onSave);
     $('btnShare').addEventListener('click', onShare);
+    $('btnExpandAll').addEventListener('click', toggleAll);
+    $('secNav').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button') : e.target;
+      var id = btn && btn.getAttribute('data-target');
+      if (!id) return;
+      if (id === 'schoolBox') $('schoolBox').open = true;
+      scrollToEl($(id));
+    });
+    $('palaceList').addEventListener('click', function (e) {
+      var head = e.target.closest ? e.target.closest('.pc-head') : null;
+      if (head) { togglePalace(head.parentNode); return; }
+      var jump = e.target.closest ? e.target.closest('[data-jump]') : null;
+      if (jump) openPalace(jump.getAttribute('data-jump'));
+    });
+    $('summary').addEventListener('click', function (e) {
+      var row = e.target.closest ? e.target.closest('[data-jump]') : null;
+      if (row) openPalace(row.getAttribute('data-jump'));
+    });
+    $('chart').addEventListener('click', function (e) {
+      var cell = e.target.closest ? e.target.closest('.cell') : null;
+      if (cell && cell.getAttribute('data-palace')) openPalace(cell.getAttribute('data-palace'));
+    });
+  }
+
+  function scrollToEl(node) {
+    if (!node) return;
+    var top = node.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 12;
+    try { window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, top); }
   }
 
   function bindSeg(id, onChange) {
@@ -304,10 +336,11 @@ import './cities.js';
   function renderResult(r) {
     renderHead(r);
     renderTimeNote(r);
+    renderSummary(r);
+    renderPalaces(r);
     renderOverview(r);
     renderCards(r);
     renderOrigin(r);
-    renderSoul(r);
     renderChart(r);
     renderSchool(r);
   }
@@ -439,20 +472,286 @@ import './cities.js';
     box.appendChild(el('p', 'oc-foot', '来因宫是宫干与生年天干（' + r.yearStem + '）相同的宫位（子、丑两宫不取），代表此生因缘所系，四化派尤其看重。'));
   }
 
-  function renderSoul(r) {
-    var box = $('soulCard');
-    box.innerHTML = '';
-    box.appendChild(el('div', 'oc-lb', r.soulBorrowed ? '命宫无主星 · 借迁移宫主星' : '命宫主星'));
-    var t = el('div', 'oc-title', r.soulStars.join(' · ') || '—');
-    t.appendChild(el('small', null, '命宫 ' + r.soulPalace.stem + r.soulPalace.branch));
-    box.appendChild(t);
-    var desc = r.soulStars.map(function (s) { return K.SOUL_STAR[s] || ''; }).filter(Boolean).join('');
-    if (r.soulBorrowed) desc = '命宫没有主星的人，性格更有弹性，常随环境与身边人调整。' + desc;
-    box.appendChild(el('p', 'oc-text', desc));
-    if (r.bodyPalace) {
-      box.appendChild(el('p', 'oc-foot', '身宫在' + r.bodyPalace.name + '（' + r.bodyPalace.stem + r.bodyPalace.branch +
-        '）：身宫看后天的着力点，中年以后影响渐显。'));
+  // ---------------- v2：一眼看懂 + 十二宫逐宫解读 ----------------
+  var BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+
+  function palaceOf(r, name) {
+    for (var i = 0; i < r.palaces.length; i++) if (r.palaces[i].name === name) return r.palaces[i];
+    return null;
+  }
+  function palaceAt(r, branch) {
+    for (var i = 0; i < r.palaces.length; i++) if (r.palaces[i].branch === branch) return r.palaces[i];
+    return null;
+  }
+  function related(r, p) {
+    var i = BRANCHES.indexOf(p.branch);
+    return {
+      opp: palaceAt(r, BRANCHES.charAt((i + 6) % 12)),
+      tri: [palaceAt(r, BRANCHES.charAt((i + 4) % 12)), palaceAt(r, BRANCHES.charAt((i + 8) % 12))]
+    };
+  }
+  function majorNames(p) { return p.major.map(function (s) { return s.name; }); }
+  function starsLabel(p) { return p.major.length ? majorNames(p).join('') : '空宫'; }
+
+  function currentAge(r) {
+    if (!r.lunarYear) return null;
+    var age = new Date().getFullYear() - r.lunarYear + 1;
+    return age > 0 && age < 130 ? age : null;
+  }
+  function currentDecadal(r) {
+    var age = currentAge(r);
+    if (age === null) return null;
+    for (var i = 0; i < r.palaces.length; i++) {
+      var d = r.palaces[i].decadal;
+      if (d && age >= d[0] && age <= d[1]) return { palace: r.palaces[i], age: age };
     }
+    return { palace: null, age: age };
+  }
+
+  // 一宫的主要读法：有主星读本宫，空宫借对宫
+  function palaceStars(r, p) {
+    if (p.major.length) return { borrowed: false, from: p, stars: p.major };
+    var opp = related(r, p).opp;
+    return { borrowed: true, from: opp, stars: opp ? opp.major : [] };
+  }
+  function palaceHeadline(r, p) {
+    var ps = palaceStars(r, p);
+    var heads = ps.stars.map(function (s) { var m = P.major(s.name, p.name); return m ? m.headline : ''; }).filter(Boolean);
+    if (!heads.length) return '';
+    var line = heads[0];
+    if (heads.length > 1 && (heads[0] + heads[1]).length <= 14) line = heads[0] + '，' + heads[1];
+    return line;
+  }
+
+  function sumRow(label, main, sub, jump) {
+    var row = el('div', 'sm-row');
+    if (jump) { row.setAttribute('data-jump', jump); row.className += ' is-link'; }
+    row.appendChild(el('span', 'sm-lb', label));
+    var body = el('div', 'sm-body');
+    body.appendChild(el('div', 'sm-main', main));
+    if (sub) body.appendChild(el('div', 'sm-sub', sub));
+    row.appendChild(body);
+    return row;
+  }
+
+  function renderSummary(r) {
+    var box = $('summary');
+    box.innerHTML = '';
+    var head = el('div', 'sm-title');
+    head.appendChild(el('span', null, '一眼看懂'));
+    head.appendChild(el('small', null, '点任意一行，跳到对应宫位'));
+    box.appendChild(head);
+
+    var soul = palaceOf(r, '命宫');
+    var soulMain = r.soulBorrowed ? '空宫 · 借迁移宫 ' + r.soulStars.join('·') : r.soulStars.join(' · ');
+    var soulSub = palaceHeadline(r, soul);
+    var key = soul && soul.major.length ? P.comboKey(majorNames(soul)) : '空宫';
+    var pct = S && S.soul ? S.soul[key] : null;
+    if (pct) soulSub += (soulSub ? '。' : '') + '在 ' + S.total + ' 张命盘里，约 ' + pct + '% 是这个组合';
+    var soulRow = sumRow('命宫', soulMain, soulSub, '命宫');
+    soulRow.className += ' is-soul';
+    box.appendChild(soulRow);
+
+    if (r.bodyPalace) {
+      var bodyText = P.BODY[r.bodyPalace.name] || '';
+      box.appendChild(sumRow('身宫', r.bodyPalace.name, bodyText.split('：').slice(1).join('：').split('。')[0] + '。', r.bodyPalace.name));
+    }
+    if (r.originPalace) {
+      box.appendChild(sumRow('来因', r.originPalace.name, (K.ORIGIN[r.originPalace.name] || '').split('。')[0], r.originPalace.name));
+    }
+    var cd = currentDecadal(r);
+    if (cd && cd.palace) {
+      box.appendChild(sumRow('大限', '现在走' + cd.palace.name + '（' + cd.palace.decadal[0] + '–' + cd.palace.decadal[1] + ' 岁）',
+        '这十年的重心多在「' + (P.PALACE_THEME[cd.palace.name] || '') + '」上', cd.palace.name));
+    }
+    var mrow = el('div', 'sm-row sm-mut');
+    mrow.appendChild(el('span', 'sm-lb', '四化'));
+    var chips = el('div', 'sm-body sm-chips');
+    K.ORDER.forEach(function (k) {
+      var m = r.mutagens[k];
+      var chip = el('span', 'sm-chip');
+      chip.setAttribute('data-jump', m.palace);
+      chip.appendChild(el('i', 'mk ' + MK_CLASS[k], k));
+      chip.appendChild(document.createTextNode(m.star + ' · ' + m.palace.replace(/宫$/, '')));
+      chips.appendChild(chip);
+    });
+    mrow.appendChild(chips);
+    box.appendChild(mrow);
+  }
+
+  function brightTag(b) {
+    var info = P.BRIGHT[b];
+    if (!info) return null;
+    return el('span', 'bt bt-' + ({ '庙': 'a', '旺': 'a', '得': 'b', '利': 'b', '平': 'c', '不': 'd', '陷': 'd' }[b] || 'c'), b + ' · ' + info[0]);
+  }
+
+  function starBlock(s, palaceName, borrowedFrom) {
+    var m = P.major(s.name, palaceName);
+    var box = el('div', 'ps');
+    var top = el('div', 'ps-top');
+    top.appendChild(el('b', 'ps-name', s.name));
+    var bt = s.brightness ? brightTag(s.brightness) : null;
+    if (bt && !borrowedFrom) top.appendChild(bt);
+    if (s.mutagen) top.appendChild(el('span', 'mk ' + MK_CLASS[s.mutagen], s.mutagen));
+    if (borrowedFrom) top.appendChild(el('span', 'ps-from', '借自' + borrowedFrom));
+    box.appendChild(top);
+    if (m) {
+      box.appendChild(el('div', 'ps-head', m.headline));
+      box.appendChild(el('p', 'ps-text', m.text));
+    }
+    return box;
+  }
+
+  function subTitle(text) { return el('div', 'pc-sub', text); }
+
+  function palaceCard(r, p, cd) {
+    var card = el('div', 'card pc reveal' + (p.isSoul ? ' is-soul' : ''));
+    card.id = 'pc-' + p.name;
+    card.setAttribute('data-palace', p.name);
+
+    // 头部
+    var head = el('div', 'pc-head');
+    head.setAttribute('role', 'button');
+    var line1 = el('div', 'pc-line1');
+    line1.appendChild(el('span', 'pc-name', p.name));
+    line1.appendChild(el('span', 'pc-gz', p.stem + p.branch));
+    if (p.isBody) line1.appendChild(el('span', 'tag tag-body', '身'));
+    if (p.isOrigin) line1.appendChild(el('span', 'tag tag-origin', '因'));
+    p.major.concat(p.minor).forEach(function (s) { if (s.mutagen) line1.appendChild(el('span', 'mk ' + MK_CLASS[s.mutagen], s.mutagen)); });
+    head.appendChild(line1);
+    var ps = palaceStars(r, p);
+    var line2 = el('div', 'pc-stars', p.major.length ? majorNames(p).join(' · ') : '空宫 · 借' + (ps.from ? ps.from.name : '对宫') + (ps.stars.length ? ' ' + ps.stars.map(function (s) { return s.name; }).join('·') : ''));
+    head.appendChild(line2);
+    var hl = palaceHeadline(r, p);
+    if (hl) head.appendChild(el('div', 'pc-hl', hl));
+    head.appendChild(el('span', 'pc-arrow'));
+    card.appendChild(head);
+
+    // 展开内容
+    var body = el('div', 'pc-body');
+    body.hidden = true;
+    body.appendChild(el('p', 'pc-what', P.PALACE_DETAIL[p.name] || ''));
+
+    if (cd && cd.palace === p) {
+      body.appendChild(el('p', 'pc-now', '你现在（虚岁约 ' + cd.age + ' 岁）正走这一宫的大限，这十年它的分量会更重。'));
+    }
+
+    body.appendChild(subTitle(p.major.length ? '主星' : '主星（空宫借对宫）'));
+    if (!p.major.length) body.appendChild(el('p', 'pc-note', P.EMPTY_NOTE));
+    var names = ps.stars.map(function (s) { return s.name; });
+    var combo = P.combo(names);
+    if (combo) body.appendChild(el('p', 'pc-combo', names.join('') + '同宫：' + combo));
+    ps.stars.forEach(function (s) { body.appendChild(starBlock(s, p.name, ps.borrowed && ps.from ? ps.from.name : '')); });
+    if (p.major.some(function (s) { return s.brightness; })) body.appendChild(el('p', 'pc-foot', P.BRIGHT_NOTE));
+
+    // 生年四化落在本宫
+    var muts = p.major.concat(p.minor).filter(function (s) { return s.mutagen; });
+    if (muts.length) {
+      body.appendChild(subTitle('生年四化在这一宫'));
+      muts.forEach(function (s) {
+        var info = K.MUTAGEN_INFO[s.mutagen];
+        var rd = K.reading(s.mutagen, p.name);
+        var b = el('div', 'pm');
+        b.style.borderLeftColor = info.color;
+        var t = el('div', 'pm-top');
+        t.appendChild(el('span', 'mk ' + MK_CLASS[s.mutagen], s.mutagen));
+        t.appendChild(document.createTextNode(s.name + info.label));
+        b.appendChild(t);
+        if (rd) {
+          b.appendChild(el('div', 'ps-head', rd.headline));
+          b.appendChild(el('p', 'ps-text', rd.text));
+        }
+        body.appendChild(b);
+      });
+    }
+
+    // 辅星、煞星
+    if (p.minor.length) {
+      body.appendChild(subTitle('辅星 · 煞星'));
+      var withNames = p.major.concat(p.minor).map(function (x) { return x.name; })
+        .concat(p.major.concat(p.minor).filter(function (x) { return x.mutagen; }).map(function (x) { return x.name + x.mutagen; }));
+      p.minor.forEach(function (s) {
+        var m = P.minor(s.name, p.name, withNames);
+        if (!m) return;
+        var row = el('div', 'mi');
+        var nm = el('span', 'mi-name k-' + ({ '吉': 'good', '煞': 'tough', '禄': 'lu', '马': 'ma' }[m.kind] || 'good'), s.name);
+        row.appendChild(nm);
+        var txt = el('div', 'mi-text');
+        var meta = el('div', 'mi-meta', m.kind === '煞' ? '煞星' : (m.kind === '吉' ? '吉星' : (m.kind === '禄' ? '禄星' : '驿马')));
+        if (s.brightness) meta.appendChild(document.createTextNode(' · ' + s.brightness));
+        txt.appendChild(meta);
+        txt.appendChild(el('p', null, m.core + (m.special ? '落在' + p.name + '，' + m.special : '') + m.extra));
+        row.appendChild(txt);
+        body.appendChild(row);
+      });
+    }
+
+    if (p.minor.length) body.appendChild(el('p', 'pc-foot', '辅星、煞星落在哪一宫，就在哪件事上给你助力或压力：这里是「' + (P.PALACE_THEME[p.name] || '') + '」。'));
+
+    // 杂曜
+    var adjs = (p.adj || []).filter(function (n) { return P.adj(n); });
+    if (adjs.length) {
+      body.appendChild(subTitle('杂曜（锦上添花，只作参考）'));
+      var ul = el('div', 'adj');
+      adjs.forEach(function (n) {
+        var it = el('p', 'adj-it');
+        it.appendChild(el('b', null, n));
+        it.appendChild(document.createTextNode(P.adj(n)));
+        ul.appendChild(it);
+      });
+      body.appendChild(ul);
+    }
+
+    // 三方四正 + 大限
+    var rel = related(r, p);
+    body.appendChild(subTitle('三方四正'));
+    var relBox = el('p', 'pc-rel');
+    relBox.appendChild(document.createTextNode('看这一宫，还要连着看：'));
+    [['对宫', rel.opp]].concat([['三合', rel.tri[0]], ['三合', rel.tri[1]]]).forEach(function (pair, i) {
+      if (!pair[1]) return;
+      if (i) relBox.appendChild(document.createTextNode('、'));
+      var a = el('span', 'pc-jump', pair[0] + ' ' + pair[1].name + '（' + starsLabel(pair[1]) + '）');
+      a.setAttribute('data-jump', pair[1].name);
+      relBox.appendChild(a);
+    });
+    body.appendChild(relBox);
+    if (p.decadal) body.appendChild(el('p', 'pc-foot', '大限：虚岁 ' + p.decadal[0] + '–' + p.decadal[1] + ' 岁走这一宫。'));
+
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderPalaces(r) {
+    var box = $('palaceList');
+    box.innerHTML = '';
+    var cd = currentDecadal(r);
+    P.PALACES.forEach(function (name) {
+      var p = palaceOf(r, name);
+      if (p) box.appendChild(palaceCard(r, p, cd));
+    });
+    var first = $('pc-命宫');
+    if (first) setOpen(first, true);
+    $('btnExpandAll').textContent = '全部展开';
+  }
+
+  function setOpen(card, open) {
+    var body = card.querySelector('.pc-body');
+    if (!body) return;
+    body.hidden = !open;
+    if (open) card.classList.add('is-open'); else card.classList.remove('is-open');
+  }
+  function togglePalace(card) { setOpen(card, !card.classList.contains('is-open')); }
+  function openPalace(name) {
+    var card = $('pc-' + name);
+    if (!card) return;
+    setOpen(card, true);
+    scrollToEl(card);
+  }
+  function toggleAll() {
+    var cards = $('palaceList').querySelectorAll('.pc');
+    var expand = $('btnExpandAll').textContent === '全部展开';
+    for (var i = 0; i < cards.length; i++) setOpen(cards[i], expand);
+    $('btnExpandAll').textContent = expand ? '全部收起' : '全部展开';
   }
 
   var GRID_POS = {
@@ -477,6 +776,7 @@ import './cities.js';
       var pos = GRID_POS[p.branch];
       if (!pos) return;
       var cell = el('div', 'cell' + (p.isSoul ? ' is-soul' : ''));
+      cell.setAttribute('data-palace', p.name);
       cell.style.gridRow = String(pos[0]);
       cell.style.gridColumn = String(pos[1]);
       var stars = el('div', 'c-stars');
@@ -709,7 +1009,7 @@ import './cities.js';
     ctx.fillText('知予说 · 紫微斗数', 170, 104);
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#F7EFDF'; ctx.font = '700 84px ' + SERIF;
-    ctx.fillText('我的生年四化', 84, 250);
+    ctx.fillText('我的紫微命盘', 84, 250);
     ctx.fillStyle = 'rgba(243,233,210,0.88)'; ctx.font = '700 32px ' + SERIF;
     ctx.fillText(r.pillars.join('  '), 84, 314);
     ctx.fillStyle = 'rgba(243,233,210,0.7)'; ctx.font = '26px ' + SANS;
@@ -743,21 +1043,23 @@ import './cities.js';
       }
     });
 
-    // 来因宫
-    var o = r.originPalace;
+    // 命宫 · 身宫
     var yO = top + 4 * rowH + 8;
     ctx.fillStyle = 'rgba(168,128,63,0.1)';
     roundRect(ctx, 84, yO, W - 168, 80, 18); ctx.fill();
     ctx.fillStyle = '#A8803F'; ctx.font = '700 30px ' + SERIF; ctx.textBaseline = 'middle';
-    ctx.fillText('来因宫 · ' + (o ? o.name : ''), 112, yO + 41);
+    var soulLabel = r.soulBorrowed ? '命宫空宫' : '命宫 · ' + r.soulStars.join('');
+    ctx.fillText(soulLabel, 112, yO + 41);
+    var soulW = ctx.measureText(soulLabel).width;
     ctx.fillStyle = '#5E554C'; ctx.font = '25px ' + SANS;
-    var oText = o ? (K.ORIGIN[o.name] || '').split('。')[0] + '。' : '';
-    ctx.fillText(wrapLines(ctx, oText, W - 168 - 300, 1)[0] || '', 360, yO + 42);
+    var soulP = palaceOf(r, '命宫');
+    var extra = (soulP ? palaceHeadline(r, soulP) : '') + (r.bodyPalace ? '　身宫在' + r.bodyPalace.name : '');
+    ctx.fillText(wrapLines(ctx, extra, W - 168 - soulW - 80, 1)[0] || '', 112 + soulW + 28, yO + 42);
 
     // 落款
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#A8382B'; ctx.font = '700 36px ' + SERIF;
-    ctx.fillText('你的四化落在哪？来 @知予说 测一测', W / 2, H - 90);
+    ctx.fillText('你的十二宫长什么样？来 @知予说 测一测', W / 2, H - 90);
     ctx.fillStyle = '#968B7E'; ctx.font = '22px ' + SANS;
     ctx.fillText('仅作传统文化与性格倾向参考，不作吉凶判断', W / 2, H - 46);
 
@@ -792,10 +1094,15 @@ import './cities.js';
         var rd = K.reading(k, m.palace);
         return m.star + K.MUTAGEN_INFO[k].label + '·' + m.palace + '：' + (rd ? rd.headline : '');
       });
+      var soulP = palaceOf(r, '命宫');
+      var head = (r.soulBorrowed ? '命宫空宫，借迁移宫' + r.soulStars.join('') : '命宫' + r.soulStars.join('')) +
+        (soulP && palaceHeadline(r, soulP) ? '：' + palaceHeadline(r, soulP) : '');
+      if (r.bodyPalace) head += '\n身宫在' + r.bodyPalace.name;
       if (r.originPalace) lines.push('来因宫·' + r.originPalace.name);
-      var content = '用 @知予说 的小工具排了我的紫微命盘，生年四化是：\n' + lines.join('\n') +
-        '\n\n你的四化落在哪个宫？评论区说说～\n#紫微斗数 #生年四化 #命盘';
-      var title = ('我的化科在' + r.mutagens['科'].palace + '，化忌在' + r.mutagens['忌'].palace).slice(0, 20);
+      var content = '用 @知予说 的小工具排了我的紫微命盘。\n' + head + '\n\n生年四化：\n' + lines.join('\n') +
+        '\n\n你的命宫是哪颗星？评论区说说～\n#紫微斗数 #紫微命盘 #十二宫 #生年四化';
+      var title = (r.soulBorrowed ? '我的命宫是空宫' : '我的命宫是' + r.soulStars.join('')) + '，化忌在' + r.mutagens['忌'].palace;
+      title = title.slice(0, 20);
       try {
         var img = await imageRef(await drawImage(r));
         await mt.postNote({ title: title, content: content, pageType: 'photo_publish', mediaInfo: { image_resources: [{ url: img }] } });
