@@ -11,11 +11,18 @@ import { ImgTest } from "./stylec/ImgTest";
 import { EP02, EP02_DURATION } from "./stylec/EP02";
 import { EP03, EP03_DURATION } from "./stylec/EP03";
 import { InkTest, INKTEST_FRAMES } from "./ep04/InkTest";
+import { EP04, EP04_DURATION } from "./ep04/EP04";
+import { Cover04 } from "./ep04/Cover04";
 import tl01 from "../../episodes/EP01_存在/timeline.json";
 import timeline from "../../episodes/EP00_人类/timeline.json";
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="EP04" component={EP04} durationInFrames={Math.round(EP04_DURATION * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="EP04-Cover-16x9" component={Cover04} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Composition id="EP04-Cover-4x3" component={Cover04} durationInFrames={1} fps={30} width={1440} height={1080} />
+    <Composition id="EP04-Cover-3x4" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1440} />
+    <Composition id="EP04-Cover-9x16" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="EP04-StyleTest" component={InkTest} durationInFrames={INKTEST_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="EP00" component={EP00} durationInFrames={Math.round(timeline.duration * timeline.fps)} fps={timeline.fps} width={1920} height={1080} />
     <Composition id="EP01" component={EP01} durationInFrames={Math.round(tl01.duration * tl01.fps)} fps={tl01.fps} width={1920} height={1080} />

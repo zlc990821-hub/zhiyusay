@@ -1,16 +1,17 @@
 # EP04 STATUS
 
-更新：2026-12-05
+更新：2026-12-06
 
 ## 已完成
-- 脚本 v1（`SCRIPT.md`，纯旁白 `narration.txt`，约 1570 字，预计 5 分 20 秒）：熵 / 洗牌 / 玻尔兹曼与洛施密特 / 宇宙低熵开端 / 记忆与脚印；思想资源：奥古斯丁、孔子“逝者如斯”、爱因斯坦致贝索家人信、僧肇《物不迁论》。
-- 视觉母题：一滴墨（熵 = 墨散开；东方段 = 水墨）。画面升级方案 `docs/画面升级方案.md`。
-- 样片“一滴墨”（16 秒，无声）已交付 `deliver/EP04_styletest.mp4`：真实流体模拟（`tools/ink_sim.py` → `episodes/EP04_时间/sim/ink/`，不入 git）+ 景深尘埃 + 辉光/AgX + 金→水墨转场 + 标题。合成 `studio/src/ep04/InkTest.tsx`。
-- 用户反馈 v1 文案“开头套路、写得烂”；已给 Gemini 写稿提示词 `GEMINI_PROMPT.md`，等用户带回 Gemini 稿，由我核实事实、改配音节奏。
+- 文案 v2（`SCRIPT.md`、`narration.txt`），用户已配音（豆包，全文无漏读）；按用户要求剪掉结尾“下一期”语音，片尾只出字幕卡“下一期：量子力学里，‘观察’到底改变了什么？”（写作规范第 14 条）。
+- 配音剪辑 `audio/edit.json` → `vo_edit.wav`（328.75 s），字幕对齐 `subtitles.json/.srt`。
+- 素材 `MATERIALS.md`（玻尔兹曼、爱因斯坦、孔子图册、奥古斯丁版画；洛施密特/贝索用名牌卡）；分镜 `SHOTLIST.md`。
+- 合成 `studio/src/ep04/EP04.tsx`（风格 C+：流体墨、粒子状态、宣纸转场、台球精确解、真洗牌、泽尔多维奇宇宙网、沙滩脚印、时空图、书页）。
+- 配乐 + 音效 + 混音：`tools/ep04_audio.py` → `audio/score.wav`、`sfx.wav`、`mix.wav`（−16 LUFS，人声处配乐自动压低）。不入 git，可重跑生成。
+- 封面四比例 `cover/`（主视觉为模拟帧 `cover/key_ink.png`）；发布文案 `PUBLISH.md`。
 
-## 未完成
-- 文案重写（Gemini 稿或我重写）→ 用户确认 → 配音。
-- 用户对样片审美方向的意见。
+## 渲染
+- `deliver/work/ep04/render.sh` 分 6 段渲染（无声，CRF 15），之后与 `mix.wav` 合成，再压 1080p / 720p / 分段。
 
 ## 下一步唯一可执行任务
-- 等用户带回 Gemini 稿 / 对样片的意见。
+- 渲染完成 → 合成交付 `deliver/EP04_1080p.mp4`、`EP04_720p.mp4`、`EP04_part1–4.mp4` → 等用户反馈（尤其是配乐是否合适）。

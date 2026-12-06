@@ -1,6 +1,6 @@
 # 项目总 STATUS
 
-更新：2026-11-21
+更新：2026-12-06
 
 - 总纲：`docs/制作总纲_v1.0.md`、`docs/MASTER_OUTLINE_v3.0.md`；协作约定：`CLAUDE.md`
 - 系列策划案：`SERIES_BIBLE.md`
@@ -8,5 +8,7 @@
 - EP01 第1期《我为什么会存在？》：风格 C 全片已交付待审（`deliver/EP01_我为什么会存在_风格C_*`），封面四比例、发布文案 `episodes/EP01_存在/PUBLISH.md`
 - 新增《文案写作规范》（`docs/文案写作规范.md`）
 - EP02 第2期《你看到的世界，是真的吗？》：成片已交付待审（`deliver/EP02_*`），封面、发布文案 `episodes/EP02_现实/PUBLISH.md`
-- EP03 第3期《谁在看？》：脚本 v1 待审 `episodes/EP03_谁在看/SCRIPT.md`
-- 下一步：用户审核 EP02、EP03 文字（及配音）；画风改进方向随后确定
+- EP03 第3期《谁在看？》：已交付（`deliver/EP03_*`，发布文案 `episodes/EP03_谁在看/PUBLISH.md`）
+- 画面升级方案（风格 C+：真实流体模拟、景深、辉光、金↔宣纸）：`docs/画面升级方案.md`
+- EP04 第4期《时间，为什么只能向前？》：成片制作中/交付见 `episodes/EP04_时间/STATUS.md`；本期起配乐和音效由我自制（`tools/ep04_audio.py`）
+- 下一步：EP04 交付后等用户反馈；下一期主题“量子力学里，‘观察’到底改变了什么？”
