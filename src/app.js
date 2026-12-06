@@ -547,7 +547,11 @@ import './cities.js';
     var soulSub = palaceHeadline(r, soul);
     var key = soul && soul.major.length ? P.comboKey(majorNames(soul)) : '空宫';
     var pct = S && S.soul ? S.soul[key] : null;
-    if (pct) soulSub += (soulSub ? '。' : '') + '在 ' + S.total + ' 张命盘里，约 ' + pct + '% 是这个组合';
+    if (pct) {
+      soulSub += (soulSub ? '。' : '') + (key === '空宫'
+        ? '命宫空宫的人约占 ' + pct + '%，差不多每 6 个人就有 1 个'
+        : '在 ' + S.total + ' 张命盘里，约 ' + pct + '% 的命宫是' + (soul.major.length > 1 ? '这个组合' : '这颗星独坐'));
+    }
     var soulRow = sumRow('命宫', soulMain, soulSub, '命宫');
     soulRow.className += ' is-soul';
     box.appendChild(soulRow);
