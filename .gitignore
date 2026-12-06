@@ -2,3 +2,7 @@ node_modules/
 dist/
 release/
 .DS_Store
+notes/tools/pubshot_*.png
+notes/tools/qr_*.png
+notes/tools/qr_status.txt
+notes/tools/xhs-login-qr.png*

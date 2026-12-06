@@ -8,8 +8,13 @@
     "test": "node scripts/test-engine.mjs"
   },
   "devDependencies": {
+    "@fontsource/ma-shan-zheng": "^5.3.1",
+    "@fontsource/zcool-qingke-huangyou": "^5.3.0",
+    "@fontsource/zcool-xiaowei": "^5.3.0",
+    "@fontsource/zhi-mang-xing": "^5.3.0",
     "acorn": "^8.19.0",
     "esbuild": "^0.28.2",
-    "iztro": "^2.6.5"
+    "iztro": "^2.6.5",
+    "lxgw-wenkai-webfont": "^1.7.0"
   }
 }
