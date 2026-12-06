@@ -12,3 +12,4 @@ episodes/*/audio/vo_edit16k.wav
 # regenerable fluid-sim frames (tools/ink_sim.py)
 episodes/*/sim/
 episodes/*/audio/mix.wav
+episodes/*/audio/score.wav
