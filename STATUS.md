@@ -10,5 +10,5 @@
 - EP02 第2期《你看到的世界，是真的吗？》：成片已交付待审（`deliver/EP02_*`），封面、发布文案 `episodes/EP02_现实/PUBLISH.md`
 - EP03 第3期《谁在看？》：已交付（`deliver/EP03_*`，发布文案 `episodes/EP03_谁在看/PUBLISH.md`）
 - 画面升级方案（风格 C+：真实流体模拟、景深、辉光、金↔宣纸）：`docs/画面升级方案.md`
-- EP04 第4期《时间，为什么只能向前？》：成片制作中/交付见 `episodes/EP04_时间/STATUS.md`；本期起配乐和音效由我自制（`tools/ep04_audio.py`）
+- EP04 第4期《时间，为什么只能向前？》：成片已交付待审（`deliver/EP04_*`），详见 `episodes/EP04_时间/STATUS.md`；本期起配乐和音效由我自制（`tools/ep04_audio.py`）
 - 下一步：EP04 交付后等用户反馈；下一期主题“量子力学里，‘观察’到底改变了什么？”
