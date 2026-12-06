@@ -6,7 +6,7 @@
 import sys, json, wave
 import numpy as np
 sys.path.insert(0, "sound")
-from sfxlib import Track, SR, pad, lib, soft_tone
+from sfxlib import Track, SR, pad, lib, soft_tone, strike, thump
 
 out = sys.argv[1]
 TL = json.load(open("src/ep02/timeline_v6.json", encoding="utf-8"))
@@ -48,11 +48,12 @@ def loop(x, a, d, fi=0.6, fo=0.8):
 hit = seg(drum, 1.30, 1.6, fi=0.005, fo=0.8)          # 一记鼓
 
 # ---------- 开场：庙里正在唱，3 秒原声放满，之后压低垫在讲述下 ----------
+# v7：开场庙里的视频从 0 秒完整放 10 秒，现场声和画面同步，从 0 秒起
 op = gap("原声"); title = gap("片头")
-d = loop(temple, 0, title["at"] - op["at"] + 0.4, fi=0.02, fo=0.6)
-env = np.full(len(d), 0.13); k0 = int(op["len"] * SR); k1 = k0 + int(0.9 * SR)
+d = loop(temple, 0, title["at"] + 0.4, fi=0.02, fo=0.6)
+env = np.full(len(d), 0.13); k0 = int((op["at"] + op["len"]) * SR); k1 = k0 + int(0.9 * SR)
 env[:k0] = 1.0; env[k0:k1] = np.linspace(1.0, 0.13, k1 - k0)
-tr.add(d * env[:, None], op["at"], gain=0.8, wet=0.08)
+tr.add(d * env[:, None], 0, gain=0.8, wet=0.08)
 # 片头：一记鼓，庙里的声音退下去
 tr.add(hit, title["at"] + 0.1, gain=0.9, wet=0.35)
 
@@ -63,8 +64,9 @@ for no in (1, 2, 3, 4, 5):
 # ---------- 现场声跟着画面走（很轻） ----------
 def bed(x, a, start, stop, gain):
     tr.add(loop(x, a, stop - start + 0.3), start, gain=gain, wet=0.1)
-bed(drum, 4, A("这叫鼓词"), A("对菩萨，也一样"), 0.22)
-bed(temple, 5.5, A("对菩萨，也一样"), A("先欠着，成了"), 0.1)
+# v7：第一回先生打鼓的视频完整放 35.6 秒，现场声和画面同步
+DRUM_AT = A("这叫鼓词") - 0.3
+tr.add(seg(drum, 0, 35.6, fi=0.3, fo=0.9), DRUM_AT, gain=0.2, wet=0.08)
 bed(temple, 6, A("唱得最多"), A("后来被人供"), 0.09)
 bed(temple, 1, A("一千多个人"), SEC[3], 0.1)
 bed(drum, 16, A("你可能没注意"), A("过去唱词的先生"), 0.12)
@@ -78,6 +80,16 @@ bed(temple, 1.5, A("来听的"), A("等有一天"), 0.07)
 
 # 「台下还有人么？」：鼓停一下，再问
 tr.add(seg(drum, 27.2, 1.4, fi=0.005, fo=0.9), A("台下还有人么？") - 1.0, gain=0.45, wet=0.3)
+
+# ---------- 纸上的动作：写字、划掉、盖章（都很轻） ----------
+tr.add(lib("pen_write", seconds=1.4), A("我问我妈") + 1.6, gain=0.1, wet=0.1)              # 问题写出来
+tr.add(lib("pen_write", seconds=0.9), A("她说我是傻瓜", "肯定") - 0.05, gain=0.1, wet=0.1)
+tr.add(strike(0.5), A("在他们眼里", "这种质疑"), gain=0.16, wet=0.12)                    # 一笔红划掉问题
+for w in ("不是经", "也不是求"):
+    tr.add(strike(0.35), A("可我去查", w) + 0.45, gain=0.12, wet=0.12)
+for at in (A("先欠着", "再还"), A("这不太像拜神", "人情")):
+    tr.add(thump(0.35, f0=95, f1=60, decay=0.12), at, gain=0.22, wet=0.15)                 # 盖章
+tr.add(lib("pen_write", seconds=0.9), A("那生意", "到底"), gain=0.1, wet=0.1)
 
 # ---------- 纸上的字：写字声 ----------
 for head, w in (("一百年前", "雇一个"), ("一百年前", "台下男男"), ("一百年前", "不下一千"), ("一百年前", "五更天")):
