@@ -515,8 +515,19 @@ const Experiment: React.FC<{ t: number; a: number }> = ({ t, a }) => {
     }
     return pts.join(" ");
   };
+  // 讲实验是谁做的、上台唱歌时，先用墨线画一支话筒；开始列动作时淡出，把版面让给清单
+  const mic = 1 - fin(t, A("让人上台", "画下") - 0.6, 0.6);
   return (
     <>
+      {mic > 0 ? (
+        <AbsoluteFill style={{ opacity: mic }}>
+          <Stroke t={t} at={a + 0.5} d={1.6} color={INK} w={4} len={700} dPath="M 465 640 A 75 75 0 0 1 615 640 L 615 690 A 75 75 0 0 1 465 690 Z" />
+          <Stroke t={t} at={a + 1.5} d={0.8} color={INK} w={3} len={500} o={0.55} dPath="M 476 646 L 604 646 M 470 672 L 610 672 M 478 698 L 602 698" />
+          <Stroke t={t} at={a + 1.9} d={0.9} color={INK} w={4} len={400} dPath="M 425 690 A 115 115 0 0 0 655 690" />
+          <Stroke t={t} at={a + 2.5} d={0.7} color={INK} w={4} len={400} dPath="M 540 805 L 540 1000 M 455 1010 Q 540 985 625 1010" />
+          <Stroke t={t} at={A("让人上台") + 0.2} d={1.2} color={CINNABAR} w={3} len={500} o={0.8} dPath="M 690 600 Q 720 665 690 730 M 735 570 Q 780 665 735 760 M 390 600 Q 360 665 390 730 M 345 570 Q 300 665 345 760" />
+        </AbsoluteFill>
+      ) : null}
       <Appear t={t} at={a + 0.2} d={0.6} dy={0} style={{ left: 120, top: 190 }}>
         <div style={{ fontFamily: NOTE, fontSize: 36, color: "rgba(40,30,22,0.6)", letterSpacing: "0.04em" }}>Alison Wood Brooks · 哈佛商学院</div>
       </Appear>
@@ -708,7 +719,7 @@ const DRUM_AT = A("这叫鼓词") - 0.3;
 const SCENES: Scene[] = [
   { t: 0, bg: "video", vid: "temple" },                                   // 庙里正在唱：完整 10 秒
   { t: CLIPS.temple.dur - 0.55, bg: "paper", Ov: QnA },                    // 问与答
-  { t: A("可我去查") - 0.3, bg: "paper", Ov: Book },
+  { t: A("可我去查", "不是经") - 0.7, bg: "paper", Ov: Book },   // 「可我去查了才发现」时问答页还在，不留空页
   { t: TITLECARD.at - 0.25, bg: "dark", Ov: TitleDrum, nosub: true },
   { t: SEC(1), bg: "paper", Ov: Chapter(1, "先欠着，成了再还") },
   { t: DRUM_AT, bg: "video", vid: "drum", Ov: DrumWords },                 // 先生打鼓开唱：完整 35 秒
