@@ -14,3 +14,8 @@ episodes/*/sim/
 episodes/*/audio/mix.wav
 episodes/*/audio/score.wav
 episodes/*/assets/met/met_*.jpg
+library/wide/*_gen.png
+library/wide/*_clouds.jpg
+library/wide/outpaint.log
+# 素材包由 tools/ep05_pack.py 从 library/ 生成
+episodes/*/assets/pack/
