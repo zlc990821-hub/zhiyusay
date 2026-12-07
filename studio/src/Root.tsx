@@ -2,6 +2,8 @@ import React from "react";
 import { Composition } from "remotion";
 import { ArcTest, ARCTEST_FRAMES } from "./ep05/ArcTest";
 import { Mock, MOCK_FRAMES } from "./ep05/Mock";
+import { EP05, EP05_FULL } from "./ep05/EP05";
+import { Stills, STILL_TIMES } from "./ep05/Stills";
 import { EP00 } from "./ep00/EP00";
 import { Cover } from "./ep00/Cover";
 import { EP01 } from "./ep01/EP01";
@@ -25,6 +27,8 @@ export const Root: React.FC = () => (
     <Composition id="EP04-Cover-4x3" component={Cover04} durationInFrames={1} fps={30} width={1440} height={1080} />
     <Composition id="EP04-Cover-3x4" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="EP04-Cover-9x16" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="EP05" component={EP05} durationInFrames={Math.round(EP05_FULL * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="EP05-Stills" component={Stills} durationInFrames={STILL_TIMES.length} fps={30} width={1920} height={1080} />
     <Composition id="EP05-Mock" component={Mock} durationInFrames={MOCK_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="EP05-ArcTest" component={ArcTest} durationInFrames={ARCTEST_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="EP04-StyleTest" component={InkTest} durationInFrames={INKTEST_FRAMES} fps={30} width={1920} height={1080} />

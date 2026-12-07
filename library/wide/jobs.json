@@ -1,5 +1,140 @@
 [
  {
+  "sid": "L016",
+  "prompt": "giant blue wave-textured mountain like frozen ocean water, pale grey-blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.05,
+  "cy": 0.5,
+  "neg_extra": "clouds, cloud, horse, rider",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L011",
+  "prompt": "huge flat terracotta red wall, rows of dark cypress trees below, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "moon, door, arch, sky",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L022",
+  "prompt": "huge swirling green meadow vortex with white water foam, seen from above, grey sky at the top, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L027",
+  "prompt": "curved planet surface of green meadow and white flowers, starry black space sky, thin clouds along the horizon, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.05,
+  "cy": 0.5,
+  "neg_extra": "",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L023",
+  "prompt": "green mountain valley covered in wildflowers and patches of snow, deep blue sky with white clouds, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.1,
+  "cy": 0.55,
+  "neg_extra": "",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L003",
+  "prompt": "hillside of smeared streaked pink and brown stripes, green mountain, deep cobalt blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.1,
+  "cy": 0.5,
+  "neg_extra": "clouds, cloud",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L026",
+  "prompt": "endless meadow of colorful wildflowers, giant curved wave of sky with streaks of white and peach clouds, deep blue sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.05,
+  "cy": 0.5,
+  "neg_extra": "",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L025",
+  "prompt": "steep green hillside covered with pink and red wildflowers, small white houses with dark roofs, clear blue sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.4,
+  "neg_extra": "clouds, cloud",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L010",
+  "prompt": "green grassy hillside sloping down to calm blue sea, pale blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.05,
+  "cy": 0.5,
+  "neg_extra": "clouds, cloud, tree",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L018",
+  "prompt": "deep violet blue night sky full of small stars, soft purple haze, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "moon, clouds, cloud",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L017",
+  "prompt": "endless meadow of pink and white wildflowers, soft green hills, pale blue sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "door, frame, wall",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L019",
+  "prompt": "calm pastel pink and blue sea surface, soft pink haze sky, minimal, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "boat, ship",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L032",
+  "prompt": "black and white photograph seen from above, grey floor, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "person, chair, text",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L001",
+  "prompt": "green forested hills stretched and smeared into flowing streaks, deep cobalt blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.05,
+  "cy": 0.5,
+  "neg_extra": "clouds, cloud, boat",
+  "steps": 25,
+  "seed": 7
+ },
+ {
+  "sid": "L031",
+  "prompt": "black and white photograph of a smooth white curved concrete wall, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
+  "k": 1.0,
+  "cy": 0.5,
+  "neg_extra": "face, child",
+  "steps": 25,
+  "seed": 7
+ },
+ {
   "sid": "L006",
   "prompt": "vast grassy hillside with tiny red wildflowers under a deep cobalt blue clear sky, dark brown mountain slope, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
   "k": 1.15,
@@ -18,83 +153,11 @@
   "seed": 7
  },
  {
-  "sid": "L016",
-  "prompt": "giant blue wave-textured mountain like frozen ocean water, pale grey-blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.05,
-  "cy": 0.5,
-  "neg_extra": "clouds, cloud, horse, rider",
-  "steps": 25,
-  "seed": 7
- },
- {
   "sid": "L007",
   "prompt": "wide flat green grassland steppe, dark blue stormy evening sky with soft clouds, distant dark mountains on the horizon, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
   "k": 1.1,
   "cy": 0.5,
   "neg_extra": "horse",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L022",
-  "prompt": "huge swirling green meadow vortex with white water foam, seen from above, grey sky at the top, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L026",
-  "prompt": "endless meadow of colorful wildflowers, giant curved wave of sky with streaks of white and peach clouds, deep blue sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.05,
-  "cy": 0.5,
-  "neg_extra": "",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L027",
-  "prompt": "curved planet surface of green meadow and white flowers, starry black space sky, thin clouds along the horizon, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.05,
-  "cy": 0.5,
-  "neg_extra": "",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L011",
-  "prompt": "huge flat terracotta red wall, rows of dark cypress trees below, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "moon, door, arch, sky",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L023",
-  "prompt": "green mountain valley covered in wildflowers and patches of snow, deep blue sky with white clouds, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.1,
-  "cy": 0.55,
-  "neg_extra": "",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L025",
-  "prompt": "steep green hillside covered with pink and red wildflowers, small white houses with dark roofs, clear blue sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.4,
-  "neg_extra": "clouds, cloud",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L003",
-  "prompt": "hillside of smeared streaked pink and brown stripes, green mountain, deep cobalt blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.1,
-  "cy": 0.5,
-  "neg_extra": "clouds, cloud",
   "steps": 25,
   "seed": 7
  },
@@ -108,38 +171,11 @@
   "seed": 7
  },
  {
-  "sid": "L010",
-  "prompt": "green grassy hillside sloping down to calm blue sea, pale blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.05,
-  "cy": 0.5,
-  "neg_extra": "clouds, cloud, tree",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L001",
-  "prompt": "green forested hills stretched and smeared into flowing streaks, deep cobalt blue clear sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.05,
-  "cy": 0.5,
-  "neg_extra": "clouds, cloud, boat",
-  "steps": 25,
-  "seed": 7
- },
- {
   "sid": "L021",
   "prompt": "black starry space with tiny colored stars, blue ringed planet ring surface, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
   "k": 1.0,
   "cy": 0.5,
   "neg_extra": "person",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L031",
-  "prompt": "black and white photograph of a smooth white curved concrete wall, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "face, child",
   "steps": 25,
   "seed": 7
  },
@@ -239,42 +275,6 @@
   "k": 1.05,
   "cy": 0.5,
   "neg_extra": "road",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L032",
-  "prompt": "black and white photograph seen from above, grey floor, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "person, chair, text",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L017",
-  "prompt": "endless meadow of pink and white wildflowers, soft green hills, pale blue sky, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "door, frame, wall",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L018",
-  "prompt": "deep violet blue night sky full of small stars, soft purple haze, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "moon, clouds, cloud",
-  "steps": 25,
-  "seed": 7
- },
- {
-  "sid": "L019",
-  "prompt": "calm pastel pink and blue sea surface, soft pink haze sky, minimal, 35mm film photograph, kodak portra, rich saturated colors, sharp, high detail",
-  "k": 1.0,
-  "cy": 0.5,
-  "neg_extra": "boat, ship",
   "steps": 25,
   "seed": 7
  },

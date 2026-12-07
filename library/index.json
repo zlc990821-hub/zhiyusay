@@ -1351,7 +1351,9 @@
    "#74927e",
    "#606e61"
   ],
-  "cutouts": [],
+  "cutouts": [
+   "cut/L053.png"
+  ],
   "status": "已整理",
   "source": {
    "pin": "https://www.pinterest.com/pin/1129066569113901155/",
