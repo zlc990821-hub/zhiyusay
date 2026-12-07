@@ -17,12 +17,17 @@ import { EP03, EP03_DURATION } from "./stylec/EP03";
 import { InkTest, INKTEST_FRAMES } from "./ep04/InkTest";
 import { EP04, EP04_DURATION } from "./ep04/EP04";
 import { Cover04 } from "./ep04/Cover04";
+import { Cover05 } from "./ep05/Cover05";
 import tl01 from "../../episodes/EP01_存在/timeline.json";
 import timeline from "../../episodes/EP00_人类/timeline.json";
 
 export const Root: React.FC = () => (
   <>
     <Composition id="EP04" component={EP04} durationInFrames={Math.round(EP04_DURATION * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="EP05-Cover-16x9" component={Cover05} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Composition id="EP05-Cover-4x3" component={Cover05} durationInFrames={1} fps={30} width={1440} height={1080} />
+    <Composition id="EP05-Cover-3x4" component={Cover05} durationInFrames={1} fps={30} width={1080} height={1440} />
+    <Composition id="EP05-Cover-9x16" component={Cover05} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="EP04-Cover-16x9" component={Cover04} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="EP04-Cover-4x3" component={Cover04} durationInFrames={1} fps={30} width={1440} height={1080} />
     <Composition id="EP04-Cover-3x4" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1440} />
