@@ -1,6 +1,6 @@
 # EP05 STATUS
 
-更新：2026-12-07
+更新：2026-12-07（制作中）
 
 ## 已完成
 - 文字稿 v4（用户确认，锁定）：`SCRIPT.md`、`narration.txt`。
@@ -9,5 +9,11 @@
 - 用户发来一组 AI 审美短片截图，要求学习其美学 → 新规范 `docs/画面美学规范.md`（风格 D「真实之美」），CLAUDE.md 已指向它。
 - 风格样片 `studio/src/ep05/ArcTest.tsx`（`EP05-ArcTest`），输出 `deliver/EP05_styletest.mp4`：NASA 真实月球（LRO 颜色 + 高程）→ 电子落点条纹屏 → NASA Black Marble 夜景地球，同一道弧线做匹配剪辑。素材在 `assets/style/`（NASA，公有领域）。
 
+- 素材库：用户 Pinterest（`library/pinterest.json`，`tools/pin_sync.py` 每次开工同步）新增 L033–L055；SD1.5 扩图 `tools/outpaint.py`（L006/L011/L013/L016 已出 16:9，L003/L027 在跑）。
+- 画面：超现实拼贴 + 风格 D，代码 `studio/src/ep05/`（timing / fx / collage / scenesA / scenesB / EP05.tsx），31 个镜头全部锚定字幕；转场全是光圈 / 撕纸 / 光扫 / 横推 / 匹配剪辑。检查用 `EP05-Stills`。
+- NASA 月球、夜景地球球体预渲染：`tools/ep05_spheres.py`。
+- 配乐与音效（自制，A 小调 → 结尾 C 大调）：`tools/ep05_audio.py` → `audio/mix.wav`（−16 LUFS）。
+- 封面四比例 `cover/EP05_cover_*.jpg`（`studio/src/ep05/Cover05.tsx`）；发布文案 `PUBLISH.md`。
+
 ## 下一步唯一可执行任务
-- 等用户看样片的审美方向 → 按风格 D 写分镜表 `SHOTLIST.md` → 对齐字幕（`subtitles.txt` + `align_subs.py`）→ 制作。
+- 全片分段渲染 `deliver/work/ep05/render.sh`（可续跑，已完成的段跳过）→ 拼接 + 混音 → `deliver/EP05_1080p.mp4` / `EP05_720p.mp4`（≤50MB）+ 按章节 `EP05_partN.mp4`（≤15MB）。L003/L027 扩图出来后先 `python3 -I tools/ep05_pack.py L003 L027` 再渲第 7–10 段。
