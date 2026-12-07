@@ -1,6 +1,6 @@
 # 项目总 STATUS
 
-更新：2026-12-06
+更新：2026-12-07
 
 - 总纲：`docs/制作总纲_v1.0.md`、`docs/MASTER_OUTLINE_v3.0.md`；协作约定：`CLAUDE.md`
 - 系列策划案：`SERIES_BIBLE.md`
@@ -12,4 +12,5 @@
 - 画面升级方案（风格 C+：真实流体模拟、景深、辉光、金↔宣纸）：`docs/画面升级方案.md`
 - EP04 第4期《时间，为什么只能向前？》：成片已交付待审（`deliver/EP04_*`），详见 `episodes/EP04_时间/STATUS.md`；本期起配乐和音效由我自制（`tools/ep04_audio.py`）
 - EP04 用户反馈：非常满意。
-- EP05 第5期《量子力学里，“观察”到底改变了什么？》：文字稿 v4 已确认，配音已到（全文无漏读）；画面改按新规范 `docs/画面美学规范.md`（风格 D），样片 `deliver/EP05_styletest.mp4` 待用户看（开头第一句点题：“你一看，现实就变了”→ 电子玩木头人 → 本期只讲一件事）（`episodes/EP05_观察/SCRIPT.md`）
+- EP05 第5期《量子力学里，“观察”到底改变了什么？》：成片已交付待审（`deliver/EP05_*`，超现实拼贴 + 风格 D），封面四比例、发布文案 `episodes/EP05_观察/PUBLISH.md`，详见 `episodes/EP05_观察/STATUS.md`
+- 素材库：Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条），SD 扩图 `tools/outpaint.py`

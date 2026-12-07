@@ -1,6 +1,6 @@
 """EP05 素材包：从 library/ 取素材 -> episodes/EP05_观察/assets/pack/
 - 背景板 plate_Lxxx.jpg：1920x1080。竖图按高度放进画面，两侧用“拉丝”（逐行延展边缘像素 + 轻微抖动）补满，
-  这正是这批拼贴素材的招牌效果；mode='band' 则横向铺满、按 cy 裁一条 16:9 的带。
+  这正是这批拼贴素材的招牌效果；mode='band' 则横向铺满、按 cy 裁一条 16:9 的带；mode='print' 原图完整居中、背景用自身虚化。
 - 有 library/wide/Lxxx_169.jpg（tools/outpaint.py 扩图结果）时优先用它；mode 末尾加 '!' 强制用拉丝/裁带。
 - 抠图 cut_*.png：原样复制（限制最长边 1400）。"""
 import shutil, sys
@@ -54,12 +54,30 @@ def band_plate(sid, cy=0.5, rot=0):
     top = int((h - H) * cy)
     return im.crop((0, top, W, top + H))
 
+def print_plate(sid, h=1000, blur=60, dim=0.3):
+    """原图完整不变、居中放（像一张贴在墙上的照片），背景是同一张图放大、虚化、压暗。"""
+    im = Image.open(LIB / "src" / f"{sid}.jpg").convert("RGB")
+    im = im.crop((3, 3, im.width - 3, im.height - 3))  # 去掉扫描白边
+    bg = im.copy()
+    k = max(W / bg.width, H / bg.height)
+    bg = bg.resize((round(bg.width * k), round(bg.height * k)), Image.LANCZOS)
+    bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
+    bg = Image.eval(bg.filter(ImageFilter.GaussianBlur(blur)), lambda v: int(v * dim))
+    fg = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    x, y = (W - fg.width) // 2, (H - h) // 2
+    sh = Image.new("L", (W, H), 0)
+    sh.paste(255, (x + 6, y + 14, x + fg.width + 6, y + h + 14))
+    sh = sh.filter(ImageFilter.GaussianBlur(22))
+    bg = Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), bg, sh.point(lambda v: int(v * 0.55)))
+    bg.paste(fg, (x, y))
+    return bg
+
 PLATES = {  # id: (mode, kwargs)
     "L012": ("band", dict(cy=0.62)), "L013": ("band", dict(cy=0.40)), "L016": ("band", dict(cy=0.30)),
     "L018": ("band", dict(cy=0.40)), "L011": ("stretch", dict(scale=1.0, cy=0.5)), "L017": ("band", dict(cy=0.5)),
     "L019": ("band", dict(cy=0.5)), "L022": ("stretch", dict(scale=1.0)), "L025": ("band", dict(cy=0.35)),
     "L027": ("stretch", dict(scale=1.0)), "L026": ("stretch", dict(scale=1.0)), "L023": ("band", dict(cy=0.55)),
-    "L003": ("stretch!", dict(scale=1.0)), "L004": ("band", dict(cy=0.45)), "L031": ("band", dict(cy=0.5)),
+    "L003": ("print!", dict()), "L004": ("band", dict(cy=0.45)), "L031": ("band", dict(cy=0.5)),
     "L032": ("band", dict(cy=0.5, rot=90)), "L001": ("band", dict(cy=0.45)), "L010": ("stretch", dict(scale=1.0)),
 }
 def field_plate():
@@ -98,7 +116,7 @@ for sid, (mode, kw) in PLATES.items():
         print("plate", sid, "wide")
         continue
     mode = mode.rstrip("!")
-    img = band_plate(sid, **kw) if mode == "band" else stretch_plate(sid, **kw)
+    img = band_plate(sid, **kw) if mode == "band" else print_plate(sid, **kw) if mode == "print" else stretch_plate(sid, **kw)
     img.save(OUT / f"plate_{sid}.jpg", quality=90)
     print("plate", sid, mode)
 for p in sorted((LIB / "cut").glob("*.png")):
