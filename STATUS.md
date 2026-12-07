@@ -12,5 +12,5 @@
 - 画面升级方案（风格 C+：真实流体模拟、景深、辉光、金↔宣纸）：`docs/画面升级方案.md`
 - EP04 第4期《时间，为什么只能向前？》：成片已交付待审（`deliver/EP04_*`），详见 `episodes/EP04_时间/STATUS.md`；本期起配乐和音效由我自制（`tools/ep04_audio.py`）
 - EP04 用户反馈：非常满意。
-- EP05 第5期《量子力学里，“观察”到底改变了什么？》：成片已交付待审（`deliver/EP05_*`，超现实拼贴 + 风格 D），封面四比例、发布文案 `episodes/EP05_观察/PUBLISH.md`，详见 `episodes/EP05_观察/STATUS.md`
-- 素材库：Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条），SD 扩图 `tools/outpaint.py`
+- EP05 第5期《量子力学里，“观察”到底改变了什么？》：v2 重渲中（按“一屏一主体”减拼贴；`deliver/work/ep05/chain.sh`），v1 已交付，封面四比例、发布文案 `episodes/EP05_观察/PUBLISH.md`，详见 `episodes/EP05_观察/STATUS.md`
+- 素材库：L001–L196（L056 起为用户在对话中直接发送，见 `library/README.md` 第三–五批）；Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条），SD 扩图 `tools/outpaint.py`

@@ -260,11 +260,10 @@ export const S19b: React.FC<{ t: number }> = ({ t }) => {
           <Credit text="宋人《仿范宽山水》（12 世纪初）：大都会艺术博物馆 CC0" dark />
         </Paper>
       </div>
-      {/* 悬崖外是透明的空白——放进夜空 */}
-      <AbsoluteFill style={{ opacity: cliff, background: "radial-gradient(ellipse at 70% 40%, #0d1838 0%, #03050c 100%)" }}>
-        <Stars t={t} n={360} seed={71} />
-        <Img src={ASSET("pack/cut_L040.png")} style={{ position: "absolute", left: 0, top: -40, height: 1160 }} />
-        <Words text="没人看的时候，世界还在吗？" x={980} y={460} size={50} spacing={10} font={FONT_SERIF} o={between(t, T.world + 0.4, T.world + 1.2)} />
+      {/* 画里的月光亮成一片云海：一个人站在层层悬崖的边上（L067） */}
+      <AbsoluteFill style={{ opacity: cliff }}>
+        <Plate src="plate_L067.jpg" t={t - T.world} dur={T.solved - T.world} zoom={[1.0, 1.06]} origin="62% 72%" />
+        <Words text="没人看的时候，世界还在吗？" x={1080} y={110} size={46} spacing={10} font={FONT_SERIF} color="#1f2635" o={between(t, T.world + 0.4, T.world + 1.2)} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -321,20 +320,24 @@ export const S20e: React.FC<{ t: number }> = ({ t }) => {
     </AbsoluteFill>
   );
 };
-export const S20f: React.FC<{ t: number }> = ({ t }) => (
-  <AbsoluteFill style={{ background: "#151515" }}>
-    <div style={{ position: "absolute", inset: 0, transform: `rotate(${2 * (t - T.argue)}deg) scale(1.15)` }}>
-      <Plate src="plate_L032.jpg" t={0} dur={1} zoom={[1, 1]} filter="grayscale(1) contrast(1.05)" />
-      <div style={{ position: "absolute", left: 470, top: 130, width: 980, height: 700, background: "linear-gradient(170deg, #f3ecdd, #e2d8c4)", boxShadow: "0 4px 12px rgba(0,0,0,0.25)", fontFamily: FONT_KAI, color: "#2b2620" }}>
-        {[["塌缩？", 120, 120, -6], ["多世界？", 560, 170, 4], ["退相干", 170, 380, 3], ["隐变量？", 600, 430, -5], ["……", 420, 560, 0]].map(([w, x, y, r]) => (
-          <div key={w as string} style={{ position: "absolute", left: x as number, top: y as number, fontSize: 64, transform: `rotate(${r}deg)`, opacity: 0.85 }}>{w as string}</div>
+export const S20f: React.FC<{ t: number }> = ({ t }) => {
+  // 一群人对着三座塔站了一百年（L057）：原图完整居中，背景是它自己的虚化；镜头极慢地推向人群和塔
+  const push = between(t, T.argue - 0.2, T.back + 0.4);
+  const lab = (at: number) => fade(t, at, T.back, 0.4, 0.3);
+  return (
+    <AbsoluteFill style={{ background: "#0c0d10" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${1.0 + 0.07 * push})`, transformOrigin: "960px 560px" }}>
+        <Img src={ASSET("pack/plate_L057.jpg")} style={{ position: "absolute", inset: 0, width: 1920, height: 1080 }} />
+        {/* 每座塔脚下一块“铭牌” */}
+        {([["塌缩？", 660], ["多世界？", 955], ["隐变量？", 1245]] as [string, number][]).map(([w, x], i) => (
+          <div key={w} style={{ position: "absolute", left: x, top: 548, transform: "translateX(-50%)", fontFamily: FONT_KAI, fontSize: 40, letterSpacing: 4, color: "#f3ead8", opacity: lab(T.argue + 0.9 + i * 0.35), textShadow: "0 1px 10px rgba(0,0,0,0.7)" }}>{w}</div>
         ))}
       </div>
-    </div>
-    <Stamp text="还在争" x={960} y={540} t={t} at={T.argue + 1.4} size={96} rot={-6} />
-    <Words text="一百年了" y={140} size={44} spacing={16} font={FONT_SERIF} o={fade(t, T.argue + 0.3, T.back, 0.4, 0.3)} />
-  </AbsoluteFill>
-);
+      <div style={{ position: "absolute", left: 250, top: 300, writingMode: "vertical-rl", fontFamily: FONT_SERIF, fontSize: 46, letterSpacing: 22, color: "rgba(244,236,220,0.92)", opacity: fade(t, T.argue + 0.2, T.back, 0.5, 0.3), textShadow: "0 2px 18px rgba(0,0,0,0.5)" }}>一百年了</div>
+      <Stamp text="还在争" x={1640} y={690} t={t} at={T.argue + 2.4} size={84} rot={-6} />
+    </AbsoluteFill>
+  );
+};
 
 // ───────── 21–22  4:53–5:22  回到屏幕；继续探索 ─────────
 export const S21: React.FC<{ t: number }> = ({ t }) => {

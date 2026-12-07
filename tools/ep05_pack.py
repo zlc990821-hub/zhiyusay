@@ -78,7 +78,7 @@ PLATES = {  # id: (mode, kwargs)
     "L019": ("band", dict(cy=0.5)), "L022": ("stretch", dict(scale=1.0)), "L025": ("band", dict(cy=0.35)),
     "L027": ("stretch", dict(scale=1.0)), "L026": ("stretch", dict(scale=1.0)), "L023": ("band", dict(cy=0.55)),
     "L003": ("print!", dict()), "L004": ("band", dict(cy=0.45)), "L031": ("band", dict(cy=0.5)),
-    "L032": ("band", dict(cy=0.5, rot=90)), "L001": ("band", dict(cy=0.45)), "L010": ("stretch", dict(scale=1.0)),
+    "L032": ("band", dict(cy=0.5, rot=90)), "L067": ("band", dict(cy=0.62)), "L057": ("print!", dict(h=1080, blur=50, dim=0.55)), "L001": ("band", dict(cy=0.45)), "L010": ("stretch", dict(scale=1.0)),
 }
 def field_plate():
     """空场景：L012 的钴蓝天色 + L012 的草地，地平线压在 60% 处，留给科学装置。"""
@@ -125,3 +125,8 @@ for p in sorted((LIB / "cut").glob("*.png")):
         im.thumbnail((1400, 1400), Image.LANCZOS)
     im.save(OUT / f"cut_{p.stem}.png", optimize=True)
 print("cutouts copied")
+# 整张竖图（镜头上下摇用）：宽 1920
+for sid in ["L057"]:
+    im = Image.open(LIB / "src" / f"{sid}.jpg").convert("RGB")
+    im.resize((W, round(im.height * W / im.width)), Image.LANCZOS).save(OUT / f"src_{sid}.jpg", quality=90)
+print("tall sources copied")
