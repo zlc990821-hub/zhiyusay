@@ -3,7 +3,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { EP05Body } from "./EP05";
 
-export const STILL_TIMES: number[] = (typeof process !== "undefined" && process.env.REMOTION_STILLS ? process.env.REMOTION_STILLS : "48,64,78.5,87,92,97,167,195,216,220,224,229,233.5,259,262.5,291.5,303,306,308.5,313,316,320.5,61.5,199")
+export const STILL_TIMES: number[] = (typeof process !== "undefined" && process.env.REMOTION_STILLS ? process.env.REMOTION_STILLS : "4.5,9,12.5,40,44,63.5,67,93,97,101.5,106,127,128.5,176,179,186,287,289")
   .split(",").map(Number);
 
 export const Stills: React.FC = () => {

@@ -36,11 +36,7 @@ export const Dust: React.FC<{ x: number; y: number; t: number; o?: number; s?: n
 
 // ───────── 01–03  0:00–0:20  网上那句话 + 木头人 ─────────
 const RUNNERS = [
-  { src: "cut_L014.png", x0: 1180, by: 700, h: 150, v: 70, e: 9 },
-  { src: "cut_L021.png", x0: 380, by: 760, h: 240, v: 40, e: 6.4 },
-  { src: "cut_L007.png", x0: 900, by: 880, h: 330, v: 95, e: 7.3 },
-  { src: "cut_L006.png", x0: 640, by: 1000, h: 420, v: 60, e: 5.1 },
-  { src: "cut_L034.png", x0: 1500, by: 980, h: 300, v: -55, e: 8.2 },
+  { src: "cut_L006.png", x0: 860, by: 1000, h: 440, v: 60, e: 5.1 },
 ];
 export const S01: React.FC<{ t: number }> = ({ t }) => {
   const freeze = T.turn + 0.12;
@@ -55,7 +51,6 @@ export const S01: React.FC<{ t: number }> = ({ t }) => {
         <Plate src="plate_field.jpg" t={t} dur={T.ep} zoom={[1.0, 1.06]} pan={[0, 0, -40, 0]} />
         {/* 01 网上那句话：打电话传话的女孩 + 探头的两个人 */}
         <Cut src="cut_L046.png" cx={470} by={960} h={520} t={t} tin={0.8} opacity={1 - between(t, T.elec - 0.4, T.elec)} />
-        <Cut src="cut_L043.png" cx={1740 + 260 * (1 - easeOut(between(t, T.claim + 1.4, T.claim + 1.9)))} by={1000} h={620} t={t} tin={T.claim + 1.4} pop={false} opacity={1 - between(t, T.elec - 0.3, T.elec)} />
         <Words text="量子力学证明了：" y={150} size={34} spacing={10} font={FONT_SERIF} o={fade(t, T.claim, T.elec, 0.4, 0.3)} color="rgba(240,230,205,0.9)" />
         <Words text="你一看，现实就变了。" y={205} size={78} spacing={16} font={FONT_SERIF} o={fade(t, T.claim + 1.2, T.elec, 0.5, 0.3)} />
         {/* 02 说的是电子：一颗电子出现在画面中央 */}
@@ -124,7 +119,6 @@ export const SlitField: React.FC<{ t: number; n: number; V: number; eye?: number
         ? <div key={i} style={{ position: "absolute", left: x - 9, top: y - 7, width: 18, height: 14, borderRadius: "45% 55% 50% 50%", background: "radial-gradient(circle at 35% 35%, #d9d2c6, #7c746a)", boxShadow: "0 2px 4px rgba(0,0,0,0.4)", opacity: 0.4 + ph * 0.6 }} />
         : <Electron key={i} x={x} y={y} r={4 + ph * 2} glow={0.5 + ph * 0.4} o={0.3 + ph * 0.7} wave={V > 0.5 ? 0.6 : 0} t={t} />;
     })}
-    {who > 0 && <Cut src="cut_L048.png" cx={330} by={790} h={260} flip shadow={0.4} opacity={who} />}
   </AbsoluteFill>
 );
 export const S05: React.FC<{ t: number }> = ({ t }) => {
@@ -133,9 +127,6 @@ export const S05: React.FC<{ t: number }> = ({ t }) => {
     <AbsoluteFill>
       <Cam s={1 + 3.2 * push} ox={1415} oy={490} x={(960 - 1415) * push} y={(540 - 490) * push}>
         <SlitField t={t} n={fireN(t)} V={1} flying={t > T.fire - 0.2} />
-        <Cut src="cut_L021.png" cx={210} by={800} h={300} t={t} tin={T.fire - 0.3} shadow={0.4} />
-        <Cut src="cut_L026.png" cx={1010} by={760} h={110} t={t} tin={T.wall + 0.6} shadow={0.4} />
-        <PaperNote text="一颗、一颗……" x={150} y={330} o={fade(t, T.fire + 0.3, T.k, 0.3, 0.3)} rot={-4} size={28} />
       </Cam>
     </AbsoluteFill>
   );
@@ -170,8 +161,7 @@ export const S06b: React.FC<{ t: number }> = ({ t }) => {
 export const S06c: React.FC<{ t: number }> = ({ t }) => (
   <AbsoluteFill>
     <Plate src="plate_L016.jpg" t={t - T.team} dur={T.det - T.team} zoom={[1.0, 1.08]} pan={[40, 0, -40, 0]} />
-    <Screen x={1380} y={170} w={400} h={320} n={7000} V={1} o={between(t, T.run2 - 0.3, T.run2 + 0.2)} />
-    <Stamp text="乱跑" x={1580} y={330} t={t} at={T.run2 + 0.5} size={80} />
+    <Stamp text="乱跑" x={1500} y={300} t={t} at={T.run2 + 0.3} size={96} rot={-5} />
   </AbsoluteFill>
 );
 
@@ -225,7 +215,6 @@ export const S09: React.FC<{ t: number }> = ({ t }) => {
   const lit = between(t, T.before, T.lr + 1.2);
   const cold = between(t, T.known + 0.3, T.known + 1.4);
   const V = 1 - cold;
-  const seesaw = fade(t, T.lr - 0.2, T.share + 0.3, 0.3, 0.4);
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 70% at 50% 50%, #1d3363 0%, #0a1430 100%)" }}>
       <div style={{ position: "absolute", inset: 0, opacity: 0.18, background: "repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, rgba(0,0,0,0) 1px 4px)" }} />
@@ -237,13 +226,7 @@ export const S09: React.FC<{ t: number }> = ({ t }) => {
       <Words text="左？" x={600} y={290} size={48} spacing={8} font={FONT_SERIF} o={fade(t, T.lr + 0.5, T.share, 0.3, 0.3)} />
       <Words text="右？" x={600} y={720} size={48} spacing={8} font={FONT_SERIF} o={fade(t, T.lr + 1.6, T.share, 0.3, 0.3)} />
       <Words text="都“有份”" x={560} y={160} size={52} spacing={10} font={FONT_SERIF} o={fade(t, T.share + 0.2, T.known, 0.4, 0.4)} color="#ffd48a" />
-      {/* 跷跷板：左还是右 */}
-      <div style={{ position: "absolute", left: 1150, top: 1000, transform: `rotate(${10 * Math.sin((t - T.lr) * 3.2)}deg)`, transformOrigin: "50% 100%", opacity: seesaw }}>
-        <Cut src="cut_L035.png" cx={0} by={0} h={250} shadow={0} pop={false} />
-      </div>
-      <Cut src="cut_L053.png" cx={1250} by={1000} h={330} t={t} tin={T.stack} shadow={0} opacity={1 - between(t, T.known, T.known + 0.4)} />
       <Words text="被谁？" y={130} size={96} spacing={20} font={FONT_SERIF} o={fade(t, T.byWho + 0.6, T.people, 0.4, 0.3)} />
-      <Cut src="cut_L042.png" cx={330} by={1080} h={560} t={t} tin={T.byWho + 0.3} shadow={0} />
     </AbsoluteFill>
   );
 };
@@ -254,7 +237,6 @@ export const S10: React.FC<{ t: number }> = ({ t }) => {
   return (
     <AbsoluteFill style={{ background: "#0a1640" }}>
       <Plate src="plate_L018.jpg" t={t - T.people} dur={T.care - T.people} zoom={[1.0, 1.08]} />
-      <Cut src="cut_L033.png" cx={1420} by={520} h={300} t={t} tin={T.mind + 0.4} shadow={0} rot={-6} opacity={1 - between(t, T.wigner, T.wigner + 0.5)} />
       <Electron x={1268} y={612} r={9} wave={0.9} t={t} />
       <Words text="意识？" y={170} size={84} spacing={30} font={FONT_SERIF} o={fade(t, T.mind + 0.2, T.care, 0.5, 0.4)} />
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
@@ -297,8 +279,7 @@ export const S11: React.FC<{ t: number }> = ({ t }) => {
         {ph >= 0 && ph < 0.6 && <div style={{ position: "absolute", left: 1000 - 120, top: 540 - 120, width: 240, height: 240, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,240,200,0.9) 0%, rgba(255,200,120,0) 60%)", opacity: 1 - ph / 0.6 }} />}
         <Words text="记录" x={1330} y={250} size={40} spacing={12} font={FONT_SERIF} o={fade(t, T.rec + 0.8, T.left + 0.5, 0.4, 0.4)} color="#ffd48a" />
         {/* 只要记录留下了，哪怕没人去读 */}
-        <Cut src="cut_L049.png" cx={1520} by={980} h={420} t={t} tin={T.left} shadow={0} filter={`grayscale(${between(t, T.noRead + 0.4, T.noRead + 1.4)})`} opacity={1 - 0.75 * between(t, T.noRead + 0.4, T.noRead + 1.4)} />
-        <Screen x={300} y={640} w={360} h={260} n={6000} V={1 - between(t, T.noRead + 0.8, T.noRead + 2.2)} shadow={false} o={fade(t, T.left, T.light, 0.4, 0.3)} />
+        <Screen x={780} y={420} w={360} h={260} n={6000} V={1 - between(t, T.noRead + 0.8, T.noRead + 2.2)} shadow={false} o={fade(t, T.left, T.light, 0.4, 0.3)} />
       </div>
       {/* 三翻：一束光 / 一个探测器 / 一屋子空气 */}
       <Card x={130} o={cards * between(t, T.light - 0.3, T.light + 0.2)} rot={-3}>

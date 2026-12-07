@@ -117,10 +117,8 @@ export const S14: React.FC<{ t: number }> = ({ t }) => {
       <PaperNote text="你翻的那个：空" x={250} y={470} o={fade(t, T.other + 1.0, T.every, 0.3, 0.3)} rot={-4} size={26} />
       <Swarm t={t} n={90} o={rain} seed={31} v={420} size={5} />
       <Flashes t={t} o={rain} rate={40} box={[860, 460, 560, 200]} />
-      {/* 四周探头围观的人 */}
+      {/* 一回头：探头围观 */}
       <Cut src="cut_L043.png" cx={1760} by={1080} h={600} t={t} tin={T.privacy} shadow={0} opacity={paps} />
-      <Cut src="cut_L048.png" cx={260} by={1060} h={380} t={t} tin={T.privacy + 0.15} shadow={0} opacity={paps} />
-      <Cut src="cut_L036.png" cx={980} by={420} h={330} t={t} tin={T.privacy + 0.3} shadow={0} opacity={paps} />
       {flash && <Flashes t={t} o={1} rate={70} seed={5} box={[0, 0, 1920, 1080]} big={5} />}
       <Credit text="钥匙（15 世纪）：大都会艺术博物馆 CC0" o={fade(t, T.key + 0.3, T.insole, 0.5, 0.3)} />
     </AbsoluteFill>
@@ -137,7 +135,6 @@ export const S15: React.FC<{ t: number }> = ({ t }) => {
       <Stamp text="量子" x={960} y={480} t={t} at={T.insole + 1.6} size={62} color="#b8862b" rot={-14} paper />
       <Swarm t={t} n={70} o={between(t, T.times, T.times + 0.8) * (1 - off)} seed={41} v={360} size={5} color="120,150,200" />
       <PaperNote text="确实很量子" x={1240} y={300} o={fade(t, T.quantum + 0.2, T.einstein - 0.5, 0.3, 0.3)} rot={4} />
-      <Cut src="cut_L034.png" cx={1540} by={1080} h={420} t={t} tin={T.feet + 0.5} shadow={0} rot={-8} />
       <AbsoluteFill style={{ background: "#05070d", opacity: off * 0.96 }} />
     </AbsoluteFill>
   );
@@ -316,21 +313,9 @@ export const S20d: React.FC<{ t: number }> = ({ t }) => (
   </AbsoluteFill>
 );
 export const S20e: React.FC<{ t: number }> = ({ t }) => {
-  const sw = easeInOut(between(t, T.swipe + 0.6, T.swipe + 1.2));
   return (
     <AbsoluteFill>
       <Plate src="plate_L017.jpg" t={t - T.otherW} dur={T.argue - T.otherW} zoom={[1.0, 1.12]} origin="52% 46%" />
-      {/* 另一支世界里的你：在电脑上把这期视频划走 */}
-      <div style={{ position: "absolute", left: 1290, top: 520, width: 380 }}>
-        <Cut src="cut_L047.png" cx={190} by={360} h={330} t={t} tin={T.swipe - 0.4} shadow={0.4} />
-        <div style={{ position: "absolute", left: 52, top: 78, width: 172, height: 126, overflow: "hidden", opacity: between(t, T.swipe, T.swipe + 0.2) }}>
-          <div style={{ position: "absolute", inset: 0, transform: `translateY(${-130 * sw}px)`, background: "linear-gradient(160deg, #0d2a5c, #1d3e7a)" }}>
-            <div style={{ position: "absolute", left: 60, top: 46, width: 52, height: 36, background: "#0b0f18", border: "1px solid rgba(255,255,255,0.3)" }} />
-            <div style={{ position: "absolute", left: 82, top: 60, width: 6, height: 6, borderRadius: "50%", background: "#ffd48a" }} />
-          </div>
-          <div style={{ position: "absolute", inset: 0, transform: `translateY(${130 * (1 - sw)}px)`, background: "linear-gradient(160deg, #c84a6a, #f0a060)" }} />
-        </div>
-      </div>
       <Words text="感谢这一支的你。" y={150} size={60} spacing={14} font={FONT_SERIF} o={fade(t, T.thanks + 0.1, T.argue, 0.4, 0.3)} color="#fff6e6" />
       <PaperNote text="（另一支的你：？）" x={1300} y={420} o={fade(t, T.thanks + 0.8, T.argue, 0.3, 0.3)} rot={-3} />
     </AbsoluteFill>
