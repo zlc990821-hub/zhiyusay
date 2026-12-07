@@ -56,6 +56,30 @@ def best_image(thumb):
     return None, None
 
 
+MAX_SIDE = 2400
+
+
+def has_alpha(im):
+    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+        a = im.convert("RGBA").getchannel("A")
+        return a.getextrema()[0] < 250            # 真有透明区域
+    return False
+
+
+def save_image(sid, im):
+    """透明底的图（拼贴素材常见）原样存 PNG，并直接当抠图用；其余存 JPG。超大图限制最长边。"""
+    if max(im.size) > MAX_SIDE:
+        im = im.copy(); im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+    if has_alpha(im):
+        im = im.convert("RGBA")
+        im.save(LIB / "src" / f"{sid}.png", optimize=True)
+        bb = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+        (im.crop(bb) if bb else im).save(LIB / "cut" / f"{sid}.png", optimize=True)
+        return f"src/{sid}.png", [f"cut/{sid}.png"]
+    im.convert("RGB").save(LIB / "src" / f"{sid}.jpg", quality=92)
+    return f"src/{sid}.jpg", []
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -96,10 +120,9 @@ def main():
             if any(ham(h, x) <= 10 for x in hashes):
                 print("重复，跳过", pin); seen_pins.add(pin); continue
             sid = f"L{nxt:03d}"; nxt += 1
-            im = im.convert("RGB")
-            im.save(LIB / "src" / f"{sid}.jpg", quality=92)
-            index.append({"id": sid, "file": f"src/{sid}.jpg", "size": list(im.size), "desc": title, "tags": [],
-                          "palette": [], "cutouts": [], "status": "待整理",
+            src_file, cutouts = save_image(sid, im)
+            index.append({"id": sid, "file": src_file, "size": list(im.size), "desc": title, "tags": [],
+                          "palette": [], "cutouts": cutouts, "status": "待整理",
                           "source": {"pin": pin, "feed": feed, "image": url, "added": time.strftime("%Y-%m-%d")}})
             hashes.append(h); seen_pins.add(pin); added.append(sid)
             print("入库", sid, im.size, pin)

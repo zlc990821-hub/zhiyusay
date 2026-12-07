@@ -717,5 +717,710 @@
    "#616262"
   ],
   "cutouts": []
+ },
+ {
+  "id": "L033",
+  "file": "src/L033.png",
+  "size": [
+   1107,
+   869
+  ],
+  "desc": "复古版画：几只手拿着手术刀解剖一颗大脑",
+  "tags": [
+   "大脑",
+   "意识",
+   "解剖"
+  ],
+  "palette": [
+   "#978d73",
+   "#423d31",
+   "#010000",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L033.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114298063/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/1e/35/ba/1e35ba05227bb602fc7dd32d553e7561.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**意识**（“是你的意识逼电子做了选择”）；把一个想法拆开看"
+ },
+ {
+  "id": "L034",
+  "file": "src/L034.jpg",
+  "size": [
+   750,
+   750
+  ],
+  "desc": "一双穿旱冰鞋的腿高高翘起",
+  "tags": [
+   "旱冰鞋",
+   "乱跑",
+   "欢快"
+  ],
+  "palette": [
+   "#fbfbfb",
+   "#f4f4f4",
+   "#ebe8e5",
+   "#ae8e81"
+  ],
+  "cutouts": [
+   "cut/L034.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114298008/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/d9/8b/af/d98baf83c3784134cc659ea2f510a8a4.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**乱跑**（木头人）；一脚溜走"
+ },
+ {
+  "id": "L035",
+  "file": "src/L035.png",
+  "size": [
+   545,
+   841
+  ],
+  "desc": "穿红背带裤的小女孩坐跷跷板大笑",
+  "tags": [
+   "跷跷板",
+   "两边",
+   "孩子"
+  ],
+  "palette": [
+   "#d0a88a",
+   "#842e27",
+   "#000001",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L035.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114296464/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/5a/a4/15/5aa41539cfa0fd39bd39a7282a6a14b3.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**两条路**：左边还是右边（跷跷板两头）"
+ },
+ {
+  "id": "L036",
+  "file": "src/L036.png",
+  "size": [
+   863,
+   1099
+  ],
+  "desc": "一群天使仰头看向高处",
+  "tags": [
+   "天使",
+   "仰望",
+   "一群人"
+  ],
+  "palette": [
+   "#b7a792",
+   "#887763",
+   "#605141",
+   "#020101"
+  ],
+  "cutouts": [
+   "cut/L036.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114293337/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/a7/e8/85/a7e885f923e504185953cd5646d745c0.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "一群人在看；“东西方都有人问过”"
+ },
+ {
+  "id": "L037",
+  "file": "src/L037.png",
+  "size": [
+   587,
+   786
+  ],
+  "desc": "洛可可金框镜子，镜子里是翻涌的海浪",
+  "tags": [
+   "镜子",
+   "海浪",
+   "另一个世界"
+  ],
+  "palette": [
+   "#a79b89",
+   "#7a6550",
+   "#3f352e",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L037.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114293320/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/ae/21/fe/ae21fe7451ec9e3eb9cce1413571664c.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**另一支世界**；镜里镜外"
+ },
+ {
+  "id": "L038",
+  "file": "src/L038.png",
+  "size": [
+   542,
+   730
+  ],
+  "desc": "一只巨手用两指拎起一个穿西装的小人",
+  "tags": [
+   "巨手",
+   "拎起",
+   "被操控"
+  ],
+  "palette": [
+   "#976250",
+   "#784c3d",
+   "#49332a",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L038.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114293102/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/2f/fd/85/2ffd85b4654f0a213f03cd99bc312ba8.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**被“观察”拎起来**；电子被逼做选择"
+ },
+ {
+  "id": "L039",
+  "file": "src/L039.jpg",
+  "size": [
+   1080,
+   1920
+  ],
+  "desc": "林间公路，路外是一片空白",
+  "tags": [
+   "边缘",
+   "空白",
+   "公路"
+  ],
+  "palette": [
+   "#e5e5e5",
+   "#c1b9b4",
+   "#3d403d",
+   "#0f161a"
+  ],
+  "cutouts": [],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114292993/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/b1/c8/e4/b1c8e44c2697b34f5a6899dc9f75130e.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**世界的边缘**；没人看的地方是空白吗"
+ },
+ {
+  "id": "L040",
+  "file": "src/L040.png",
+  "size": [
+   1280,
+   1870
+  ],
+  "desc": "绿草坡走到白色悬崖边，悬崖外是透明空白",
+  "tags": [
+   "悬崖",
+   "边缘",
+   "空白",
+   "人群"
+  ],
+  "palette": [
+   "#68773f",
+   "#3e520a",
+   "#30410a",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L040.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114292992/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/c2/57/44/c257442fbdf98c9ce90255b7f76b631e.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**没人看的时候，世界还在吗**"
+ },
+ {
+  "id": "L041",
+  "file": "src/L041.jpg",
+  "size": [
+   750,
+   1500
+  ],
+  "desc": "一个人跌落的四个连续姿势",
+  "tags": [
+   "连续",
+   "坠落",
+   "一串虚影"
+  ],
+  "palette": [
+   "#e2e2e2",
+   "#dfdfdf",
+   "#cfcfcf",
+   "#757575"
+  ],
+  "cutouts": [
+   "cut/L041.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114285585/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/f2/5c/62/f25c6204846178477cb3907483e9bd50.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**一颗电子的一串虚影 = 一支队伍**；一颗一颗地打"
+ },
+ {
+  "id": "L042",
+  "file": "src/L042.png",
+  "size": [
+   738,
+   1332
+  ],
+  "desc": "复古商品目录：戴红帽的小男孩举手指着",
+  "tags": [
+   "指着",
+   "提问",
+   "孩子"
+  ],
+  "palette": [
+   "#f3ece3",
+   "#deceba",
+   "#9c887f",
+   "#754b4c"
+  ],
+  "cutouts": [
+   "cut/L042.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114120829/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/45/71/6d/45716dab4517217ac61fbad60aac1871.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "提问（“那电子，真的知道你在看它吗？”）"
+ },
+ {
+  "id": "L043",
+  "file": "src/L043.jpg",
+  "size": [
+   411,
+   1000
+  ],
+  "desc": "复古插画：一男一女从边上探头，瞪大眼睛",
+  "tags": [
+   "探头",
+   "偷看",
+   "吃惊"
+  ],
+  "palette": [
+   "#ce9654",
+   "#4d3e31",
+   "#2f2e2e",
+   "#2b2b2b"
+  ],
+  "cutouts": [
+   "cut/L043.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114120523/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/a2/da/97/a2da979bbace87a2677e5e03b1838b26.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**你一回头** / **被盯上了** / 毫无隐私"
+ },
+ {
+  "id": "L044",
+  "file": "src/L044.png",
+  "size": [
+   835,
+   842
+  ],
+  "desc": "一只打开的旧皮箱",
+  "tags": [
+   "箱子",
+   "口袋",
+   "空"
+  ],
+  "palette": [
+   "#cda37d",
+   "#b98c64",
+   "#855639",
+   "#220e0b"
+  ],
+  "cutouts": [
+   "cut/L044.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114120392/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/1e/f6/c4/1ef6c478b42069b294cbfe3a928718b8.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**钥匙在哪个口袋**；空箱 = 没有记录"
+ },
+ {
+  "id": "L045",
+  "file": "src/L045.png",
+  "size": [
+   1714,
+   2400
+  ],
+  "desc": "穿条纹毛衣的男孩低头看",
+  "tags": [
+   "低头",
+   "观察",
+   "孩子"
+  ],
+  "palette": [
+   "#ae7657",
+   "#5a3428",
+   "#28130e",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L045.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114112690/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/3f/0d/26/3f0d2642bc915d165550436a62a4666a.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**观察者**；低头看屏幕"
+ },
+ {
+  "id": "L046",
+  "file": "src/L046.png",
+  "size": [
+   438,
+   596
+  ],
+  "desc": "穿黄衣的女孩盘腿打电话、看照片",
+  "tags": [
+   "电话",
+   "八卦",
+   "网上"
+  ],
+  "palette": [
+   "#a68157",
+   "#7f5731",
+   "#462916",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L046.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114112658/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/bb/af/1f/bbaf1fdab4488f6b6ee33181a9a9db2c.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**网上有句话很火**；传话"
+ },
+ {
+  "id": "L047",
+  "file": "src/L047.jpg",
+  "size": [
+   728,
+   634
+  ],
+  "desc": "一台粉色复古电脑",
+  "tags": [
+   "电脑",
+   "屏幕",
+   "计算机"
+  ],
+  "palette": [
+   "#eeedee",
+   "#d6d2d4",
+   "#a2909a",
+   "#3e393c"
+  ],
+  "cutouts": [
+   "cut/L047.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114112505/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/9d/2a/c0/9d2ac0b086e6c232ac7cfc83be2d42df.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**下一期：宇宙是不是一台计算机**；“把视频划走”"
+ },
+ {
+  "id": "L048",
+  "file": "src/L048.jpg",
+  "size": [
+   1200,
+   1125
+  ],
+  "desc": "黑白：三个穿泳衣的人弯腰往下看",
+  "tags": [
+   "弯腰",
+   "盯着",
+   "一群人"
+  ],
+  "palette": [
+   "#ffffff",
+   "#fffffe",
+   "#c2c4c5",
+   "#54585b"
+  ],
+  "cutouts": [
+   "cut/L048.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114109596/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/0b/6e/9f/0b6e9fbfac6fac89bbda2e9461357d86.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**盯着它走哪条缝**；探测器"
+ },
+ {
+  "id": "L049",
+  "file": "src/L049.jpg",
+  "size": [
+   736,
+   1308
+  ],
+  "desc": "黑白：三个女人坐着读书",
+  "tags": [
+   "读书",
+   "记录"
+  ],
+  "palette": [
+   "#ffffff",
+   "#e6e6e6",
+   "#a8a8a8",
+   "#434343"
+  ],
+  "cutouts": [
+   "cut/L049.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114109365/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/27/6e/ee/276eeeb203bc4a1f7d98d9d9e528492d.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**哪怕没人去读**（记录在，读不读无所谓）"
+ },
+ {
+  "id": "L050",
+  "file": "src/L050.jpg",
+  "size": [
+   1080,
+   1920
+  ],
+  "desc": "复古：女人趴着读绿色的书，露出吃惊的眼睛",
+  "tags": [
+   "读书",
+   "吃惊"
+  ],
+  "palette": [
+   "#e8e8e8",
+   "#e5e5e5",
+   "#e4e5e4",
+   "#81897d"
+  ],
+  "cutouts": [
+   "cut/L050.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569114109364/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/64/45/e7/6445e740463b826d6e59d0308652abe2.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "读到记录时的吃惊；“没人去读”"
+ },
+ {
+  "id": "L051",
+  "file": "src/L051.png",
+  "size": [
+   345,
+   556
+  ],
+  "desc": "黑白：张开的手和尖叫的脸",
+  "tags": [
+   "尖叫",
+   "惊讶"
+  ],
+  "palette": [
+   "#7d7d7d",
+   "#323232",
+   "#0e0e0e",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L051.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569113947642/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/57/96/60/579660382f410bae5515282856b3e104.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**条纹立刻没了**（惊）"
+ },
+ {
+  "id": "L052",
+  "file": "src/L052.jpg",
+  "size": [
+   736,
+   1308
+  ],
+  "desc": "一支吊着的复古麦克风",
+  "tags": [
+   "麦克风",
+   "发言"
+  ],
+  "palette": [
+   "#ffffff",
+   "#feffff",
+   "#fffffa",
+   "#827b75"
+  ],
+  "cutouts": [
+   "cut/L052.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569113945870/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/b1/b8/72/b1b87227868470d333b3103880d902b4.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**有人说……**（几派说法登场）；维格纳“提过”"
+ },
+ {
+  "id": "L053",
+  "file": "src/L053.jpg",
+  "size": [
+   500,
+   701
+  ],
+  "desc": "拼贴：一摞人叠着跳，绿色纸缝里",
+  "tags": [
+   "叠加",
+   "一摞人"
+  ],
+  "palette": [
+   "#fafaf8",
+   "#789786",
+   "#74927e",
+   "#606e61"
+  ],
+  "cutouts": [],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569113901155/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/11/b8/ed/11b8edcc77a7265132d46505fad1c6f6.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**叠在一起** = 叠加；“两条路都有份”"
+ },
+ {
+  "id": "L054",
+  "file": "src/L054.jpg",
+  "size": [
+   675,
+   1200
+  ],
+  "desc": "半调网点的鼻子 + 一条撕纸",
+  "tags": [
+   "鼻子",
+   "撕纸",
+   "半调"
+  ],
+  "palette": [
+   "#dbdade",
+   "#99a8bd",
+   "#98a8bd",
+   "#72777c"
+  ],
+  "cutouts": [
+   "cut/L054.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569113899315/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/8a/2c/56/8a2c5636e20488ac0251b2a1f91e77a3.jpg",
+   "added": "2026-12-07"
+  },
+  "metaphor": "撕纸 = 字条底（画面小字吐槽的纸条）"
+ },
+ {
+  "id": "L055",
+  "file": "src/L055.png",
+  "size": [
+   717,
+   920
+  ],
+  "desc": "剥开的橘子",
+  "tags": [
+   "剥开",
+   "解开",
+   "橘子"
+  ],
+  "palette": [
+   "#b08f5f",
+   "#966226",
+   "#48290b",
+   "#000000"
+  ],
+  "cutouts": [
+   "cut/L055.png"
+  ],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569113898442/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/84/9c/a7/849ca786bf1adfe47ecddbc381614d7f.png",
+   "added": "2026-12-07"
+  },
+  "metaphor": "**解开了吗？只解开了一半**（剥了一半的橘子）"
  }
 ]
