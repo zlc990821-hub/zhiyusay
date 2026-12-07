@@ -59,7 +59,7 @@ PLATES = {  # id: (mode, kwargs)
     "L018": ("band", dict(cy=0.40)), "L011": ("stretch", dict(scale=1.0, cy=0.5)), "L017": ("band", dict(cy=0.5)),
     "L019": ("band", dict(cy=0.5)), "L022": ("stretch", dict(scale=1.0)), "L025": ("band", dict(cy=0.35)),
     "L027": ("stretch", dict(scale=1.0)), "L026": ("stretch", dict(scale=1.0)), "L023": ("band", dict(cy=0.55)),
-    "L003": ("stretch", dict(scale=1.0)), "L004": ("band", dict(cy=0.45)), "L031": ("band", dict(cy=0.5)),
+    "L003": ("stretch!", dict(scale=1.0)), "L004": ("band", dict(cy=0.45)), "L031": ("band", dict(cy=0.5)),
     "L032": ("band", dict(cy=0.5, rot=90)), "L001": ("band", dict(cy=0.45)), "L010": ("stretch", dict(scale=1.0)),
 }
 def field_plate():
