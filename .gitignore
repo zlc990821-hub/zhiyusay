@@ -19,3 +19,4 @@ library/wide/*_clouds.jpg
 library/wide/outpaint.log
 # 素材包由 tools/ep05_pack.py 从 library/ 生成
 episodes/*/assets/pack/
+library/wide/outpaint2.log
