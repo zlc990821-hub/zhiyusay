@@ -2,20 +2,20 @@
 """校验文档中引用的原文是否真的出自语料（防止伪托语录混入）。
 
 规则：Markdown 中以 "> " 开头的引用行，去掉末尾的（出处）后，按省略号切段，
-每段（去标点后不少于 4 字）都必须能在 corpus/hans 中逐字找到。
+每段（去标点后不少于 4 字）都必须能在语料（王阳明原著 + 儒释道经典）的 hans 版中逐字找到。
 行内含【不校验】标记的引用行跳过（用于明确标注的后人语、现代解读）。
 
 用法:
     python3 tools/verify_quotes.py [要检查的文件或目录 ...]
-默认检查 skills/wang-yangming/references、skills/wang-yangming/SKILL.md 和 examples/。
+默认检查两个技能（wang-yangming、dunwu）的 references 与 SKILL.md、examples/ 和 作品/感悟/。
 """
 import os
 import re
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-CORPUS = os.path.join(ROOT, "skills", "wang-yangming", "corpus", "hans")
-PUNCT = re.compile(r"[\s，。、；：？！「」『』“”‘’（）()《》〈〉【】\[\]·…—\-,.;:?!'\"*_~`|]+")
+CORPORA = [os.path.join(ROOT, "skills", name, "corpus", "hans") for name in ("wang-yangming", "dunwu")]
+PUNCT = re.compile(r"[\s，。、；：？！「」『』“”‘’（）()《》〈〉【】\[\]·…—─\-,.;:?!'\"*_~`|]+")
 
 
 # 四库本等版本中的常见异体字 -> 通行字（两边都归一后再比对）
@@ -24,7 +24,7 @@ VARIANTS = str.maketrans({
     "㣲": "微", "㨯": "椁", "黙": "默", "曽": "曾", "髙": "高", "㸃": "点", "叅": "参",
     "隂": "阴", "歛": "敛", "鬬": "斗", "揜": "掩", "巻": "卷", "収": "收", "㑹": "会",
     "觧": "解", "敎": "教", "爲": "为", "於": "于", "衆": "众", "盖": "盖", "葢": "盖",
-    "聨": "联", "軰": "辈", "□": "",
+    "聨": "联", "軰": "辈", "□": "", "罣": "挂", "鼔": "鼓", "飮": "饮",
 })
 
 
@@ -34,10 +34,13 @@ def norm(s):
 
 def load_corpus():
     parts = []
-    for fn in sorted(os.listdir(CORPUS)):
-        if fn.endswith(".md"):
-            with open(os.path.join(CORPUS, fn), encoding="utf-8") as f:
-                parts.append(norm(f.read()))
+    for corpus in CORPORA:
+        if not os.path.isdir(corpus):
+            continue
+        for fn in sorted(os.listdir(corpus)):
+            if fn.endswith(".md"):
+                with open(os.path.join(corpus, fn), encoding="utf-8") as f:
+                    parts.append(norm(f.read()))
     return "\n".join(parts)
 
 
@@ -54,10 +57,9 @@ def iter_files(paths):
 
 def main():
     paths = sys.argv[1:] or [
-        os.path.join(ROOT, "skills", "wang-yangming", "references"),
-        os.path.join(ROOT, "skills", "wang-yangming", "SKILL.md"),
-        os.path.join(ROOT, "examples"),
-    ]
+        os.path.join(ROOT, "skills", name, part)
+        for name in ("wang-yangming", "dunwu") for part in ("references", "SKILL.md")
+    ] + [os.path.join(ROOT, "examples"), os.path.join(ROOT, "作品", "感悟")]
     corpus = load_corpus()
     bad = checked = 0
     for fp in iter_files(paths):

@@ -8,11 +8,15 @@
    授权使用；每个语料文件头部注明了来源页面。简体版本由 OpenCC 自动转换。
    https://creativecommons.org/licenses/by-sa/4.0/
 
+   儒释道经典（skills/dunwu/corpus/）：《金刚经》《心经》《坛经》《道德经》《庄子》
+   《论语》《孟子》《大学》《中庸》原文属于公有领域，录入文本同样来自维基文库，
+   依 CC BY-SA 4.0 授权；每个语料文件头部注明了来源页面。
+
 2. 本项目撰写的文字内容（SKILL.md、references/、examples/、README.md 等）
    Copyright (c) 2026 zhiyusay contributors
    依 CC BY-SA 4.0 授权：可自由复制、改编、商用，须署名并以相同方式共享。
 
-3. 代码（tools/、skills/wang-yangming/scripts/）
+3. 代码（tools/、skills/*/scripts/）
    MIT License
 
    Copyright (c) 2026 zhiyusay contributors

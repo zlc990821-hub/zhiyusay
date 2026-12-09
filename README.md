@@ -81,6 +81,21 @@ cp -r zhiyusay/skills/wang-yangming ~/.claude/skills/
 
 个人档案（宪法、目标、决策日志）请放在**私密**位置，技能目录里只有空白模板。详见 [`skills/life-system/SKILL.md`](skills/life-system/SKILL.md)。
 
+## 附：顿悟（`dunwu` 技能）
+
+把读书感悟、生活感悟，炼成“直达人性”的顿悟文字，外加一个今天就能做的小任务。
+
+- **知识库**：儒（论语、孟子、大学、中庸）、释（金刚经、心经、坛经）、道（道德经、庄子）、阳明心学，以及荣格、托利《当下的力量》、现代循证心理学（ACT、CBT、正念、自我同情）、西方哲学（斯多葛、存在主义）。
+- **母题地图**：念头、当下、小我、阴影、痛苦、无常、自足、知行、关系、志向、比较，共 11 个母题。每个母题都写了各家怎么说、通在哪、不同在哪、常见读偏。
+- **流程**：听懂（用你的话复述）、照镜（各家相通处和不同处，有读偏先对齐）、炼字（一句话、三句话、口播段落）、归档（收进感悟库）。
+- **可核查**：儒释道经典 82 篇全文随技能附带（繁简两版），古文引用一律先检索后引用。荣格、托利等现代作品只写大意，并附名言可靠度表，标出常见的伪托和误传。
+
+```text
+分享个感悟：读《金刚经》，发现“应无所住”不是什么都不管，是心不粘着、事照样做。
+```
+
+示例见 [`作品/感悟/`](作品/感悟/)，详见 [`skills/dunwu/SKILL.md`](skills/dunwu/SKILL.md)。
+
 ## 项目结构
 
 ```text
@@ -99,14 +114,32 @@ cp -r zhiyusay/skills/wang-yangming ~/.claude/skills/
 │       ├── INDEX.md
 │       ├── hans/                  # 简体（OpenCC 转换）
 │       └── hant/                  # 繁体（维基文库原文）
+├── skills/life-system/            # 人生系统：六板块 + 五步决策卡 + 复盘节奏
+├── skills/dunwu/                  # 顿悟：感悟炼字
+│   ├── SKILL.md                   # 流程、输出格式、引用规矩、分寸
+│   ├── references/
+│   │   ├── map.md                 # 母题地图（11 个母题 × 各家）
+│   │   ├── craft.md               # 炼字手艺：句式、禁区、自检
+│   │   ├── buddhism.md            # 金刚经、心经、坛经
+│   │   ├── daoism.md              # 道德经、庄子
+│   │   ├── confucianism.md        # 论语、孟子、大学、中庸
+│   │   ├── jung.md                # 荣格（含名言可靠度表）
+│   │   ├── tolle.md               # 托利《当下的力量》
+│   │   ├── psychology.md          # ACT、CBT、正念、自我同情等
+│   │   └── philosophy.md          # 斯多葛、存在主义等
+│   ├── scripts/search.py          # 检索经典原文（同时可搜阳明语料）
+│   └── corpus/                    # 儒释道经典 82 篇（繁简两版）
 ├── examples/                      # 用技能回答的完整示例
+├── life/                          # 我自己的人生系统档案
+├── 作品/                          # 我的作品：口播稿草稿、感悟库
 ├── tools/
 │   ├── fetch_wikisource.py        # 从维基文库下载原文（限速）
 │   ├── build_corpus.py            # wikitext → Markdown（繁/简）
 │   ├── verify_quotes.py           # 校验文档中的每一段引文都出自语料
-│   └── titles.txt                 # 收录篇目清单
+│   ├── titles.txt                 # 王阳明篇目清单
+│   └── titles-classics.txt        # 儒释道经典篇目清单
 ├── .claude-plugin/                # Claude Code 插件与插件市场清单
-└── .claude/skills/wang-yangming   # → skills/wang-yangming（本仓库内自动加载）
+└── .claude/skills/                # → skills/*（本仓库内自动加载）
 ```
 
 ## 收录了哪些书
@@ -127,7 +160,13 @@ pip install opencc
 python3 tools/fetch_wikisource.py raw/ tools/titles.txt     # 限速下载，约 15 分钟
 python3 tools/build_corpus.py raw/ skills/wang-yangming/corpus
 python3 tools/verify_quotes.py                               # 校验所有引文
+
+# 儒释道经典（顿悟技能）
+python3 tools/fetch_wikisource.py raw/classics tools/titles-classics.txt
+python3 tools/build_corpus.py raw/classics skills/dunwu/corpus classics
 ```
+
+《心经》的维基文库页面是扫描页嵌入，`action=raw` 取不到正文，需另从渲染页提取，存为 `raw/classics/般若波羅蜜多心經 (玄奘).wiki`。
 
 ### 检索原文
 

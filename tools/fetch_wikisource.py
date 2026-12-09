@@ -19,10 +19,15 @@ BASE = "https://zh.wikisource.org/w/index.php"
 DELAY = float(os.environ.get("WS_DELAY", "6"))
 
 
-def fetch(title):
+def fetch(title, hops=0):
     url = BASE + "?" + urllib.parse.urlencode({"title": title, "action": "raw"})
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    return urllib.request.urlopen(req, timeout=90).read().decode("utf-8")
+    text = urllib.request.urlopen(req, timeout=90).read().decode("utf-8")
+    m = re.match(r"\s*#(?:REDIRECT|重定向)\s*\[\[([^\]|]+)", text, re.I)
+    if m and hops < 3:  # 跟随重定向（如「論語/衛靈公第十五」→「論語/衞靈公第十五」）
+        time.sleep(DELAY)
+        return fetch(m.group(1).strip(), hops + 1)
+    return text
 
 
 def fetch_all(out_dir, titles):

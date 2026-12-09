@@ -1,12 +1,27 @@
 {
   "name": "wang-yangming",
-  "version": "0.1.0",
-  "description": "电子王阳明：以阳明心学（知行合一、致良知、事上磨练）为你的决策与做事辨病开方，原文引用均可在内置的王阳明原著语料中核实。",
+  "version": "0.2.0",
+  "description": "电子王阳明：以阳明心学为你的决策与做事辨病开方；附“人生系统”（六板块决策卡）与“顿悟”（把感悟炼成直达人性的文字，内置儒释道经典与荣格、托利、心理学知识库）。古文引用均可在内置语料中逐字核实。",
   "author": {
     "name": "zlc990821-hub"
   },
   "homepage": "https://github.com/zlc990821-hub/zhiyusay",
   "repository": "https://github.com/zlc990821-hub/zhiyusay",
   "license": "CC-BY-SA-4.0 AND MIT",
-  "keywords": ["王阳明", "阳明心学", "传习录", "致良知", "知行合一", "wang-yangming", "neo-confucianism"]
+  "keywords": [
+    "王阳明",
+    "阳明心学",
+    "传习录",
+    "致良知",
+    "知行合一",
+    "wang-yangming",
+    "neo-confucianism",
+    "金刚经",
+    "坛经",
+    "道德经",
+    "庄子",
+    "荣格",
+    "当下的力量",
+    "感悟"
+  ]
 }
