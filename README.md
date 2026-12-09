@@ -94,7 +94,7 @@ cp -r zhiyusay/skills/wang-yangming ~/.claude/skills/
 分享个感悟：读《金刚经》，发现“应无所住”不是什么都不管，是心不粘着、事照样做。
 ```
 
-示例见 [`作品/感悟/`](作品/感悟/)，详见 [`skills/dunwu/SKILL.md`](skills/dunwu/SKILL.md)。
+示例见 [`作品/感悟/`](作品/感悟/) 和 [`examples/003-顿悟技能实测.md`](examples/003-顿悟技能实测.md)，详见 [`skills/dunwu/SKILL.md`](skills/dunwu/SKILL.md)。
 
 ## 项目结构
 
