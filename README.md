@@ -131,7 +131,7 @@ cp -r zhiyusay/skills/wang-yangming ~/.claude/skills/
 │   └── corpus/                    # 儒释道经典 82 篇（繁简两版）
 ├── examples/                      # 用技能回答的完整示例
 ├── life/                          # 我自己的人生系统档案
-├── 作品/                          # 我的作品：口播稿草稿、主题、感悟库
+├── 作品/ # 我的作品：口播稿草稿、主题、短句、感悟库
 ├── tools/
 │   ├── fetch_wikisource.py        # 从维基文库下载原文（限速）
 │   ├── build_corpus.py            # wikitext → Markdown（繁/简）
