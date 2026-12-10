@@ -13,5 +13,5 @@
 - EP04 第4期《时间，为什么只能向前？》：成片已交付待审（`deliver/EP04_*`），详见 `episodes/EP04_时间/STATUS.md`；本期起配乐和音效由我自制（`tools/ep04_audio.py`）
 - EP04 用户反馈：非常满意。
 - EP05 第5期《量子力学里，“观察”到底改变了什么？》：v2 成片已交付待审（按“一屏一主体”减拼贴），封面四比例、发布文案 `episodes/EP05_观察/PUBLISH.md`，详见 `episodes/EP05_观察/STATUS.md`
-- EP06 第6期《宇宙，会不会是一台计算机？》：文字稿 v1 待审（`episodes/EP06_计算/SCRIPT.md`）
+- EP06 第6期《宇宙，会不会是一台计算机？》：文字稿 v2 待审（`episodes/EP06_计算/SCRIPT.md`）
 - 素材库：L001–L196（L056 起为用户在对话中直接发送，见 `library/README.md` 第三–五批）；Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条），SD 扩图 `tools/outpaint.py`
