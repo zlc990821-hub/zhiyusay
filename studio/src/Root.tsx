@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 import { Test } from "./Test";
 import { FontSpecimen } from "./FontSpecimen";
 import { Intro } from "./brand/Intro";
+import { Death, DEATH_FRAMES } from "./ep05/Death";
 import { Outro } from "./brand/Outro";
 import { Opening, OPENING_FRAMES } from "./ep01/Opening";
 import { GlassRoot, GLASS_FRAMES } from "./ep01/Glass";
@@ -45,6 +46,7 @@ export const Root: React.FC = () => (
     <Composition id="Ep02V" component={Ep02V} durationInFrames={EP02V_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Ep02Look" component={Look} durationInFrames={LOOK_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Ep02" component={Ep02} durationInFrames={EP02_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="Ep05Death" component={Death} durationInFrames={DEATH_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Ep01Souls" component={SoulsRoot} durationInFrames={SOULS_FRAMES} fps={30} width={1920} height={1080} />
   </>
 );

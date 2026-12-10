@@ -7,7 +7,8 @@ import fs from "node:fs";
 // 注意：每次打包会在临时目录里复制一份 public（几百 MB），用完必须删掉，否则磁盘会满
 const [id, outDir, frames] = process.argv.slice(2);
 fs.mkdirSync(outDir, { recursive: true });
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
+// PUBLIC_DIR=空目录 可以避免复制整个 public（第 05 期不用 public 里的文件）
+const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), ...(process.env.PUBLIC_DIR ? { publicDir: path.resolve(process.env.PUBLIC_DIR) } : {}) });
 const browserExecutable = "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell";
 const chromiumOptions = { gl: "swangle" };
 const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
