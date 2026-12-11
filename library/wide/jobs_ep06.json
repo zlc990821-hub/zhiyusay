@@ -1,0 +1,8 @@
+[
+ {"sid": "L198", "prompt": "bright blue sky with white fluffy clouds above green and brown hills and farmland, vintage 1970s magazine collage photograph, film grain, rich colors", "k": 1.0, "cy": 0.5, "neg_extra": "telephone, phone, hand, arm, person, cable", "steps": 25, "seed": 7},
+ {"sid": "L199", "prompt": "deep space starry night sky above planet earth seen from orbit, white cloud tops below, photograph, high detail", "k": 1.0, "cy": 0.5, "neg_extra": "person, butterfly, wings, moon, rope", "steps": 25, "seed": 7},
+ {"sid": "L200", "prompt": "misty pink purple mountains and wide green grass meadow, pale overcast sky, faded 35mm film photograph, kodak portra", "k": 1.0, "cy": 0.5, "neg_extra": "person, girl, butterfly, wings", "steps": 25, "seed": 7},
+ {"sid": "L202", "prompt": "dark misty forest, tall tree trunks, mossy forest floor, soft bokeh background, cinematic moody photograph", "k": 1.0, "cy": 0.5, "neg_extra": "light bulb, lamp, flower, glowing", "steps": 25, "seed": 7},
+ {"sid": "L203", "prompt": "dark forested mountain slope at dusk, grey blue sky, calm lake shore, realistic painting, soft light", "k": 1.0, "cy": 0.5, "neg_extra": "sun, moon, beam, light ray, spotlight", "steps": 25, "seed": 7},
+ {"sid": "L204", "prompt": "night sky full of stars above white fluffy clouds and green grassy hills, surreal photo collage", "k": 1.0, "cy": 0.5, "neg_extra": "road, moon, car, highway", "steps": 25, "seed": 7}
+]

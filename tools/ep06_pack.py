@@ -121,6 +121,49 @@ from rembg import remove, new_session
 o = remove(src("L169"), session=new_session("isnet-general-use"))
 o.crop(o.getbbox()).save(OUT / "cut_L169.png")
 
+# 10) 第六批（用户为本期找的）：满幅图 -> 原图居中、两侧是它自己的虚化延展（羽化无硬边）；纸面图 -> 同色纸面延展
+def soft_plate(sid, h=H, blur=44, dim=0.72, f=80):
+    wide = LIB / "wide" / f"{sid}_169.jpg"
+    if wide.exists():  # tools/outpaint.py 扩图结果优先（原图像素不变，只补两侧）
+        return Image.open(wide).convert("RGB").resize((W, H), Image.LANCZOS)
+    im = src(sid)
+    bg = im.copy(); k = max(W / bg.width, H / bg.height)
+    bg = bg.resize((round(bg.width * k), round(bg.height * k)), Image.LANCZOS)
+    bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
+    bg = Image.eval(bg.filter(ImageFilter.GaussianBlur(blur)), lambda v: int(v * dim))
+    fg = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    feather_paste(bg, fg, (W - fg.width) // 2, (H - h) // 2, f)
+    return bg
+
+def paper_plate(sid, h=H):
+    im = src(sid); a0 = np.asarray(im).astype(np.float32)
+    col = np.median(np.concatenate([a0[:30, :30].reshape(-1, 3), a0[:30, -30:].reshape(-1, 3), a0[-30:, :30].reshape(-1, 3)]), 0)
+    fg = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    c = np.zeros((H, W, 3), np.float32); c[:] = col; c += rng.normal(0, 2.0, (H, W, 3))
+    c = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8))
+    feather_paste(c, fg, (W - fg.width) // 2, (H - h) // 2, 40)
+    return c
+
+for sid in ("L198", "L199", "L200", "L202", "L203", "L204"):
+    soft_plate(sid).save(OUT / f"plate_{sid}.jpg", quality=92)
+for sid in ("L205", "L206"):
+    paper_plate(sid).save(OUT / f"plate_{sid}.jpg", quality=92)
+# L201 电路板：白底，从四角泛洪去掉白底（rembg 会把板子当背景）
+im = src("L201"); a = np.asarray(im).astype(np.int32)
+white = (a.min(2) > 228)
+from collections import deque
+bgm = np.zeros(white.shape, bool); q = deque()
+for y0, x0 in ((0, 0), (0, a.shape[1] - 1), (a.shape[0] - 1, 0), (a.shape[0] - 1, a.shape[1] - 1)):
+    if white[y0, x0]: bgm[y0, x0] = True; q.append((y0, x0))
+while q:
+    y, x = q.popleft()
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        yy2, xx2 = y + dy, x + dx
+        if 0 <= yy2 < a.shape[0] and 0 <= xx2 < a.shape[1] and white[yy2, xx2] and not bgm[yy2, xx2]:
+            bgm[yy2, xx2] = True; q.append((yy2, xx2))
+al = Image.fromarray(((~bgm) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
+o = im.convert("RGBA"); o.putalpha(al); o.crop(o.getbbox()).save(OUT / "cut_L201.png")
+
 # 9) 验货单的旧数表纸（程序生成）
 PW, PH = W, H
 base = np.zeros((PH, PW, 3), np.float32); base[:] = (236, 226, 204)
