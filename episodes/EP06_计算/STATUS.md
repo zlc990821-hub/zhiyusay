@@ -1,6 +1,6 @@
 # EP06 STATUS
 
-更新：2026-12-10
+更新：2026-12-11
 
 ## 已完成
 - 开工前 `python3 -I tools/pin_sync.py`：无新图（素材库仍为 L001–L196）。
@@ -18,5 +18,11 @@
 - 分镜 `SHOTLIST.md`；素材包 `tools/ep06_pack.py` → `assets/pack/`（不入 git，可重建）。用户又发 10 张（L197–L206：电话、蝴蝶、灯泡、电路板、光柱、月亮公路、台灯城市）。
 - 扩图：本地 SD 扩图被用户否决（不自然）。**用户会自己用豆包 / Seedream 扩好 6 张发来**：L198(IMG_5389) L199(5388) L200(5387) L202(5385) L203(5384) L204(5383) → 存为 `library/wide/Lxxx_169.jpg` 后重跑 `ep06_pack.py`。在那之前用“原图居中 + 自身虚化”的临时版。
 
+- 2026-12-11 用户发来扩好的 6 张：L197 L198 L199 L200 L202 L203（L204 月亮公路**这次没有**，仍用临时版；收到后存 `library/wide/L204_169.jpg`，重跑 `python3 -I tools/ep06_pack.py`，只需重渲第 11 段 `deliver/work/ep06/render.sh 10`）。L197 绿色听筒加在“这个比特，宇宙还没告诉我们”（S33b）。
+- 合成 `studio/src/ep06/`（kit / sims / scenesA / scenesB / EP06 / Stills / Cover06），35 个镜头，静帧逐镜检查过（二十问改成 LED 点阵、双势阱修正、验货单避开角标）。分镜表已按成片更新。
+- 音效 `tools/ep06_audio.py`（**无配乐**，只有动作音效，比人声低 4–8 dB）→ `audio/mix.wav`（-16 LUFS）。
+- 封面 4 比例 `cover/`；发布文案 `PUBLISH.md`。
+- 渲染：`deliver/work/ep06/render.sh`（可续跑，11 段）→ `assemble.sh` 出 1080p / 720p / part1–4。
+
 ## 下一步唯一可执行任务
-- 写 `studio/src/ep06/` 合成（34 个镜头，见 SHOTLIST），出静帧检查；之后自制音效（无 BGM）、渲染、封面、发布文案。
+- 等渲染完成 → `deliver/work/ep06/assemble.sh` → 检查文件大小（≤50MB / 分段 ≤15MB）和抽帧 → 交付（回复里附发布文案）。

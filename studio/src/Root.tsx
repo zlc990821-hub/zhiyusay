@@ -20,6 +20,7 @@ import { Cover04 } from "./ep04/Cover04";
 import { Cover05 } from "./ep05/Cover05";
 import { EP06, EP06_FULL } from "./ep06/EP06";
 import { Stills06, STILL_TIMES_06 } from "./ep06/Stills";
+import { Cover06 } from "./ep06/Cover06";
 import tl01 from "../../episodes/EP01_存在/timeline.json";
 import timeline from "../../episodes/EP00_人类/timeline.json";
 
@@ -35,6 +36,10 @@ export const Root: React.FC = () => (
     <Composition id="EP04-Cover-3x4" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="EP04-Cover-9x16" component={Cover04} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="EP05" component={EP05} durationInFrames={Math.round(EP05_FULL * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="EP06-Cover-16x9" component={Cover06} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Composition id="EP06-Cover-4x3" component={Cover06} durationInFrames={1} fps={30} width={1440} height={1080} />
+    <Composition id="EP06-Cover-3x4" component={Cover06} durationInFrames={1} fps={30} width={1080} height={1440} />
+    <Composition id="EP06-Cover-9x16" component={Cover06} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="EP06" component={EP06} durationInFrames={Math.round(EP06_FULL * 30)} fps={30} width={1920} height={1080} />
     <Composition id="EP06-Stills" component={Stills06} durationInFrames={STILL_TIMES_06.length} fps={30} width={1920} height={1080} />
     <Composition id="EP05-Stills" component={Stills} durationInFrames={STILL_TIMES.length} fps={30} width={1920} height={1080} />
