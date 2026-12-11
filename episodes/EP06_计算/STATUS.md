@@ -25,4 +25,5 @@
 - 渲染：`deliver/work/ep06/render.sh`（可续跑，11 段）→ `assemble.sh` 出 1080p / 720p / part1–4。
 
 ## 下一步唯一可执行任务
-- 等渲染完成 → `deliver/work/ep06/assemble.sh` → 检查文件大小（≤50MB / 分段 ≤15MB）和抽帧 → 交付（回复里附发布文案）。
+- **已交付（2026-12-11）**：`deliver/EP06_1080p.mp4`（44.6MB）、`EP06_720p.mp4`（29.6MB）、`EP06_part1–4.mp4`（10–13MB），5:13，−16 LUFS，无配乐。交付前修正：西文衬线数字改为等高数字（10¹²⁰ 不再像 IO）、片尾“下一期”加暗底。
+- 等用户反馈；用户发来 L204（通往月亮的路）扩图后：存 `library/wide/L204_169.jpg` → `python3 -I tools/ep06_pack.py` → 删 `deliver/work/ep06/c10.mp4` → `render.sh 10` → `assemble.sh`。
