@@ -147,7 +147,7 @@ export const EP06Body: React.FC<{ frame: number; audio?: boolean }> = ({ frame, 
   const t = frame / fps;
   useMemo(() => { loadFonts(FONT_TEXT); loadExtraFonts(SCREEN_TEXT); }, []);
   return (
-    <AbsoluteFill style={{ background: "#020308" }}>
+    <AbsoluteFill style={{ background: "#020308", fontVariantNumeric: "lining-nums" }}>
       <RoughDefs />
       <ShotLayer t={t} />
       <Finish frame={frame} vignette={0.42} grain={0.1} warm={0.04} />

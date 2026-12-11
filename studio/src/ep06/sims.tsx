@@ -246,7 +246,7 @@ export const sup = (n: number) => String(n).split("").map((c) => SUP[+c]).join("
 /** 文字型计数（等宽数字） */
 export const Num: React.FC<{ text: string; x: number; y: number; size?: number; o?: number; color?: string; align?: "left" | "right" | "center" }> = ({ text, x, y, size = 48, o = 1, color = "rgba(255,236,200,0.95)", align = "left" }) =>
   o <= 0 ? null : (
-    <div style={{ position: "absolute", left: align === "left" ? x : align === "center" ? x - 600 : undefined, width: align === "center" ? 1200 : undefined, textAlign: align === "center" ? "center" : undefined, right: align === "right" ? 1920 - x : undefined, top: y, fontFamily: FONT_EN, fontSize: size, letterSpacing: 2, color, opacity: o, fontVariantNumeric: "tabular-nums", textShadow: "0 2px 18px rgba(0,0,0,0.5)", whiteSpace: "pre" }}>{text}</div>
+    <div style={{ position: "absolute", left: align === "left" ? x : align === "center" ? x - 600 : undefined, width: align === "center" ? 1200 : undefined, textAlign: align === "center" ? "center" : undefined, right: align === "right" ? 1920 - x : undefined, top: y, fontFamily: FONT_EN, fontSize: size, letterSpacing: 2, color, opacity: o, fontVariantNumeric: "lining-nums tabular-nums", textShadow: "0 2px 18px rgba(0,0,0,0.5)", whiteSpace: "pre" }}>{text}</div>
   );
 
 export const useOnce = <T,>(f: () => T) => useMemo(f, []);

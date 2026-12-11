@@ -383,6 +383,7 @@ export const S33b: S = ({ t }) => {
 export const S34: S = ({ t }) => (
   <AbsoluteFill style={{ background: "#0b1018" }}>
     <Plate6 src="plate_L204.jpg" t={t} t0={T.dunno} t1={T.dunno + 11} zoom={[1.0, 1.18]} ox={960} oy={300} />
+    <AbsoluteFill style={{ background: "linear-gradient(to top, rgba(4,7,14,0.72) 0%, rgba(4,7,14,0.45) 26%, rgba(4,7,14,0) 48%)", opacity: fade(t, T.explore + 2.4, 400, 1.4, 0.5) }} />
     <Say text="下一期：人为什么会做梦？" y={850} size={46} spacing={10} o={fade(t, T.explore + 3.0, 400, 1.0, 0.5)} />
   </AbsoluteFill>
 );
