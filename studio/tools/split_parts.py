@@ -46,7 +46,7 @@ while not args.cuts and B - t > args.target * 1.4:
     ok = [c for c in cuts if t + args.target * 0.7 <= c <= t + args.target * 1.4]
     c = min(ok, key=lambda c: abs(c - t - args.target)) if ok else t + args.target
     parts.append((t, c)); t = c
-parts.append((t, B))
+if B - t > 0.5: parts.append((t, B))
 
 os.makedirs(args.out, exist_ok=True)
 n = len(parts)
