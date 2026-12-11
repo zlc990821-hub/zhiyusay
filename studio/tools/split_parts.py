@@ -14,11 +14,14 @@ ap.add_argument("--max-mb", type=float, default=7.8)
 ap.add_argument("--height", type=int, default=1080)
 ap.add_argument("--timeline", default=None, help="第 02 期起：用 src/epXX/timeline.json 的句子时间找切点（不加片头偏移）")
 ap.add_argument("--width", type=int, default=None, help="指定宽度时按宽缩放（竖版用）")
+ap.add_argument("--cuts", default=None, help="直接给切点（秒，逗号分隔），不再自动找")
 args = ap.parse_args()
 
 dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", args.src]).decode())
 A, B = args.a, min(args.b or dur, dur)
-if args.timeline:
+if args.cuts:
+    subs, F = [], (lambda v: v)
+elif args.timeline:
     subs = [{"start": i["start"], "end": i["end"] + 0.3} for i in json.load(open(args.timeline, encoding="utf-8"))["items"] if i["type"] == "line"]
     F = lambda v: v
 else:
@@ -30,13 +33,16 @@ cuts = []
 for x, y in zip(subs, subs[1:]):
     e, s = F(x["end"] - 0.3), F(y["start"])     # 字幕结束时间带了 0.35 秒余量，往回收一点
     if s - e >= 0.25: cuts.append(round((e + s) / 2, 2))
-if not args.timeline:
+if not args.timeline and not args.cuts:
     cuts.append(73.4 + 0.02)                      # 第 01 期：主题片头前后也是好切点
     cuts.append(81.4 + 0.02)
 cuts = sorted(c for c in set(cuts) if A + 1 < c < B - 1)
 
 parts, t = [], A
-while B - t > args.target * 1.4:
+if args.cuts:
+    for c in [float(x) for x in args.cuts.split(",")]:
+        parts.append((t, c)); t = c
+while not args.cuts and B - t > args.target * 1.4:
     ok = [c for c in cuts if t + args.target * 0.7 <= c <= t + args.target * 1.4]
     c = min(ok, key=lambda c: abs(c - t - args.target)) if ok else t + args.target
     parts.append((t, c)); t = c
