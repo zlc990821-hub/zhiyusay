@@ -1,0 +1,517 @@
+{
+  "_说明": "第 05 期「死亡」vibe 版（2026-12-11 重做）的字幕表。at 写 [小节, 拍]（Gymnopédie No.1，3/4 拍，见 src/ep05/bars.ts），或 {\"t\": 秒}（片头前奏，音乐还没进来）。每句停到下一句开始前 0.12 秒；quote 是引文卡，底部不出字幕。",
+  "pre": 3.5,
+  "subs": [
+    {
+      "id": "h1",
+      "at": {
+        "t": 0.35
+      },
+      "zh": "你读这一行字的工夫，",
+      "en": "In the time it takes to read this line,"
+    },
+    {
+      "id": "h2",
+      "at": [
+        1,
+        0
+      ],
+      "zh": "身上已经有上千万个细胞死去。",
+      "en": "over ten million of your cells have died.",
+      "hl": "上千万"
+    },
+    {
+      "id": "h3",
+      "at": [
+        2,
+        1
+      ],
+      "zh": "你没有感觉。你还活着。",
+      "en": "You didn't feel a thing. You're still alive."
+    },
+    {
+      "id": "h4",
+      "at": [
+        3,
+        1
+      ],
+      "zh": "那么，死到底是什么？",
+      "en": "So what, exactly, is death?",
+      "end": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "title",
+      "at": [
+        5,
+        0
+      ],
+      "zh": "",
+      "en": "",
+      "end": [
+        7,
+        0
+      ]
+    },
+    {
+      "id": "v1a",
+      "at": [
+        7,
+        0
+      ],
+      "zh": "最简单的回答：心跳停了，人就死了。",
+      "en": "The simple answer: the heart stops, and you're dead."
+    },
+    {
+      "id": "v1b",
+      "at": [
+        9,
+        0
+      ],
+      "zh": "后来有了呼吸机：心还在跳，脑却醒不过来。",
+      "en": "Then came the ventilator: the heart beats on, the brain never wakes."
+    },
+    {
+      "id": "v1c",
+      "at": [
+        11,
+        0
+      ],
+      "zh": "1968 年，哈佛医学院的一个委员会，",
+      "en": "In 1968, a committee at Harvard Medical School"
+    },
+    {
+      "id": "v1d",
+      "at": [
+        12,
+        2
+      ],
+      "zh": "把死亡的那条线，从心挪到了脑。",
+      "en": "moved the line of death from the heart to the brain.",
+      "hl": "从心挪到了脑"
+    },
+    {
+      "id": "v1e",
+      "at": [
+        14,
+        1
+      ],
+      "zh": "原来，死的那条线，是人画的。",
+      "en": "The line, it turns out, is drawn by people.",
+      "hl": "人画的"
+    },
+    {
+      "id": "v2a",
+      "at": [
+        16,
+        0
+      ],
+      "zh": "可就算看脑，它也不是一下子就黑的。",
+      "en": "But even the brain doesn't go dark all at once."
+    },
+    {
+      "id": "v2b",
+      "at": [
+        18,
+        0
+      ],
+      "zh": "2013 年，科学家记录了大鼠心跳停止后的大脑：",
+      "en": "In 2013, scientists recorded rat brains as the heart stopped:"
+    },
+    {
+      "id": "v2c",
+      "at": [
+        20,
+        0
+      ],
+      "zh": "30 秒内，脑电突然涌起，比清醒时还要同步。",
+      "en": "within 30 seconds, a surge, more synchronized than when awake.",
+      "hl": "比清醒时还要同步"
+    },
+    {
+      "id": "v2d",
+      "at": [
+        22,
+        0
+      ],
+      "zh": "2023 年，四位临终病人里，有两位也出现了这一阵。",
+      "en": "In 2023, two of four dying patients showed it too.",
+      "hl": "两位"
+    },
+    {
+      "id": "v2e",
+      "at": [
+        24,
+        0
+      ],
+      "zh": "那一刻，他们经历了什么？没人知道。",
+      "en": "What did they experience? No one knows."
+    },
+    {
+      "id": "v2f",
+      "at": [
+        26,
+        0
+      ],
+      "zh": "藏地有一部经，专在临终的人耳边念：",
+      "en": "A Tibetan text is read aloud to the dying:"
+    },
+    {
+      "id": "q1",
+      "at": [
+        27,
+        2
+      ],
+      "quote": true,
+      "zh": "你的呼吸就要停了。|此刻，认出你自己。",
+      "en": "Thy breathing is about to cease … At this moment, know thou thyself."
+    },
+    {
+      "id": "v2g",
+      "at": [
+        30,
+        0
+      ],
+      "zh": "这两件事有没有关系？我不知道。",
+      "en": "Are the two connected? I don't know."
+    },
+    {
+      "id": "v3a",
+      "at": [
+        32,
+        0
+      ],
+      "zh": "2017 年，研究者追踪了死后的小鼠和斑马鱼：",
+      "en": "In 2017, researchers followed mice and zebrafish after death:"
+    },
+    {
+      "id": "v3b",
+      "at": [
+        34,
+        0
+      ],
+      "zh": "一千多个基因的活动，反而升了上去，",
+      "en": "more than a thousand genes grew more active,",
+      "hl": "一千多个"
+    },
+    {
+      "id": "v3c",
+      "at": [
+        35,
+        2
+      ],
+      "zh": "有的，要到死后一两天才升起来。",
+      "en": "some only a day or two after death."
+    },
+    {
+      "id": "v3d",
+      "at": [
+        37,
+        2
+      ],
+      "zh": "所以，死不是一瞬间。它是一段路。",
+      "en": "So death is not an instant. It is a passage.",
+      "hl": "一段路",
+      "end": [
+        40,
+        0
+      ]
+    },
+    {
+      "id": "w1",
+      "at": [
+        40,
+        1
+      ],
+      "zh": "可是，死只发生在路的尽头吗？",
+      "en": "But does death happen only at the end of the road?",
+      "end": [
+        43,
+        1
+      ]
+    },
+    {
+      "id": "v4a",
+      "at": [
+        44,
+        0
+      ],
+      "zh": "在你出生之前，它就开始了。",
+      "en": "It began before you were born.",
+      "hl": "出生之前"
+    },
+    {
+      "id": "v4b",
+      "at": [
+        45,
+        2
+      ],
+      "zh": "胚胎发育到第七周，手还像一片小桨。",
+      "en": "At about seven weeks, an embryo's hand is a little paddle."
+    },
+    {
+      "id": "v4c",
+      "at": [
+        47,
+        1
+      ],
+      "zh": "指缝里的细胞按时死去，手指才露出来。",
+      "en": "The cells between the fingers die on cue, and fingers appear.",
+      "hl": "手指"
+    },
+    {
+      "id": "v4d",
+      "at": [
+        49,
+        1
+      ],
+      "zh": "1972 年，它被叫作 apoptosis：树叶飘落。",
+      "en": "In 1972 it got a name: apoptosis, 'the falling of leaves'.",
+      "hl": "apoptosis"
+    },
+    {
+      "id": "v4e",
+      "at": [
+        51,
+        0
+      ],
+      "zh": "今天，你每天仍有约 3300 亿个细胞死去、换新。",
+      "en": "Even now, about 330 billion of your cells die and are replaced each day.",
+      "hl": "3300 亿"
+    },
+    {
+      "id": "v4f",
+      "at": [
+        52,
+        2
+      ],
+      "zh": "死，一直在帮你活着。",
+      "en": "Death has been helping you live all along."
+    },
+    {
+      "id": "v5a",
+      "at": [
+        53,
+        2
+      ],
+      "zh": "可一整个人死了，又去了哪里？",
+      "en": "But when a whole person dies, where do they go?"
+    },
+    {
+      "id": "v5b",
+      "at": [
+        55,
+        0
+      ],
+      "zh": "庄子的妻子死了，他难过过，后来敲着盆唱起歌。",
+      "en": "When Zhuangzi's wife died, he grieved, then drummed on a basin and sang."
+    },
+    {
+      "id": "q2",
+      "at": [
+        56,
+        2
+      ],
+      "quote": true,
+      "zh": "人之生|气之聚也|聚则为生|散则为死",
+      "en": "Life is qi gathering. Gathered, it lives; scattered, it dies."
+    },
+    {
+      "id": "v5c",
+      "at": [
+        58,
+        1
+      ],
+      "zh": "物理告诉我们：你身上的碳和铁，是恒星造的。",
+      "en": "Physics tells us: the carbon and iron in you were made in stars.",
+      "hl": "恒星"
+    },
+    {
+      "id": "v5d",
+      "at": [
+        60,
+        0
+      ],
+      "zh": "人死了，它们不会消失，只是散开。",
+      "en": "When we die, they don't disappear. They scatter.",
+      "hl": "散开"
+    },
+    {
+      "id": "v6a",
+      "at": [
+        61,
+        2
+      ],
+      "zh": "道理都懂，可人还是怕。",
+      "en": "We know all this. We're still afraid."
+    },
+    {
+      "id": "v6b",
+      "at": [
+        63,
+        0
+      ],
+      "zh": "1989 年，22 位法官，一半先写下对自己死亡的感受，",
+      "en": "In 1989, 22 judges; half first wrote about their own death."
+    },
+    {
+      "id": "v6c",
+      "at": [
+        65,
+        0
+      ],
+      "zh": "再定保释金：写过的平均 455 美元，没写的 50 美元。",
+      "en": "Then they set bail: $455 on average for them, $50 for the rest.",
+      "hl": "455"
+    },
+    {
+      "id": "v6d",
+      "at": [
+        67,
+        0
+      ],
+      "zh": "怕死，会在暗处替我们做决定。",
+      "en": "Fear of death makes our decisions for us, in the dark.",
+      "hl": "暗处"
+    },
+    {
+      "id": "v7a",
+      "at": [
+        68,
+        2
+      ],
+      "zh": "托利说：死，是把不是你的东西，全部剥掉。",
+      "en": "Tolle: \"Death is a stripping away of all that is not you.\"",
+      "hl": "不是你的东西"
+    },
+    {
+      "id": "v7b",
+      "at": [
+        70,
+        1
+      ],
+      "zh": "1884 年的小说《平面国》里，一个球穿过平面。",
+      "en": "In the 1884 novel Flatland, a sphere passes through a plane."
+    },
+    {
+      "id": "v7c",
+      "at": [
+        72,
+        0
+      ],
+      "zh": "平面上的人看见：一个圆出生、长大、死去。",
+      "en": "The flatlanders see a circle born, grow, and die."
+    },
+    {
+      "id": "v7d",
+      "at": [
+        73,
+        2
+      ],
+      "zh": "可在球看来，它只是路过。",
+      "en": "To the sphere, it was only passing through.",
+      "hl": "路过"
+    },
+    {
+      "id": "v7e",
+      "at": [
+        75,
+        0
+      ],
+      "zh": "刘丰说：在更高的维度里，生和死已被超越。",
+      "en": "Liu Feng: in higher dimensions, birth and death are transcended."
+    },
+    {
+      "id": "v7f",
+      "at": [
+        76,
+        2
+      ],
+      "zh": "如果生和死，也只是我们看到的切面——",
+      "en": "If life and death are only the slice we can see,"
+    },
+    {
+      "id": "v7g",
+      "at": [
+        78,
+        0
+      ],
+      "zh": "那穿过它的，是谁？",
+      "en": "then who is it that passes through?",
+      "hl": "是谁",
+      "end": {
+        "after78": 4.6
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "at": [
+        7,
+        0
+      ],
+      "n": "一",
+      "zh": "医学",
+      "en": "MEDICINE"
+    },
+    {
+      "at": [
+        16,
+        0
+      ],
+      "n": "二",
+      "zh": "脑科学",
+      "en": "NEUROSCIENCE"
+    },
+    {
+      "at": [
+        32,
+        0
+      ],
+      "n": "三",
+      "zh": "分子生物学",
+      "en": "MOLECULAR BIOLOGY"
+    },
+    {
+      "at": [
+        44,
+        0
+      ],
+      "n": "四",
+      "zh": "细胞生物学",
+      "en": "CELL BIOLOGY"
+    },
+    {
+      "at": [
+        53,
+        2
+      ],
+      "n": "五",
+      "zh": "庄子与物理",
+      "en": "ZHUANGZI & PHYSICS"
+    },
+    {
+      "at": [
+        61,
+        2
+      ],
+      "n": "六",
+      "zh": "心理学",
+      "en": "PSYCHOLOGY"
+    },
+    {
+      "at": [
+        68,
+        2
+      ],
+      "n": "七",
+      "zh": "维度",
+      "en": "DIMENSIONS"
+    }
+  ],
+  "refsAfter78": 5.0,
+  "refsDur": 7.0,
+  "outroDur": 8.0
+}
