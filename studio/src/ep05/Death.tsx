@@ -6,7 +6,7 @@ import { SUB_FONT, TITLE_FONT, drawSubtitle, drawTitle } from "../brand/BrandCan
 import { Outro } from "../brand/Outro";
 import { drawFilm, rand } from "../brand/centrifuge";
 import { BARS } from "./bars";
-import { NOTES, OUTRO_DUR, OUTRO_S, PRE, QUOTES, REFS, REF_E, REF_S, SUBS, TOTAL, tb } from "./timeline";
+import { NOTES, OUTRO_DUR, OUTRO_S, PRE, QUOTES, REFS, REF_E, REF_S, TOTAL, VO_SUBS, tb, toNew, toOld } from "./timeline";
 
 // 第 05 期「死亡」：vibe 知识短片。无配音，字幕就是解说；整片一个世界——一栋亮着灯的楼。
 export const DEATH_FRAMES = Math.ceil(TOTAL * 30);
@@ -341,7 +341,7 @@ const sphereH = (t: number) => {
   const R = SPH_R;
   if (t < tb(63)) return lerp(-2.0 * R, -1.05 * R, sm(ramp(t, tb(62), tb(63))));
   if (t < tb(65)) return lerp(-1.05 * R, 1.05 * R, ramp(t, tb(63), tb(65)));
-  if (t < tb(72)) return lerp(1.05 * R, 1.7 * R, sm(ramp(t, tb(65), tb(66)))) + 0.08 * R * Math.sin((t - tb(66)) * 1.3) * ramp(t, tb(66), tb(67));
+  if (t < tb(72)) return lerp(1.05 * R, 1.7 * R, sm(ramp(t, tb(65), tb(66)))) + 0.08 * R * Math.sin((Math.min(t, tb(68)) - tb(66)) * 1.3) * ramp(t, tb(66), tb(67));
   return lerp(1.7 * R, 3.4 * R, sm(ramp(t, tb(72), tb(74))));
 };
 const sphereA = (t: number) => {
@@ -368,8 +368,8 @@ const drawSphere = (ctx: CanvasRenderingContext2D, st: ReturnType<typeof tiltSta
 
 // ---------- 屏幕上的字 ----------
 const drawSub = (ctx: CanvasRenderingContext2D, t: number) => {
-  for (const s of SUBS) {
-    if (t < s.s - 0.05 || t > s.e + 0.05) continue;
+  for (const s of VO_SUBS) {
+    if (s.hidden || t < s.s - 0.05 || t > s.e + 0.05) continue;
     const a = win(t, s.s, s.e, 0.22, 0.2);
     if (a <= 0) continue;
     const dy = 8 * (1 - sm(ramp(t, s.s, s.s + 0.35)));
@@ -395,7 +395,7 @@ const drawSub = (ctx: CanvasRenderingContext2D, t: number) => {
 
 const drawNotes = (ctx: CanvasRenderingContext2D, t: number) => {
   for (const n of NOTES) {
-    const a = win(t, n.s, n.e, 0.45, 0.45);
+    const a = win(t, toNew(n.s), toNew(n.e), 0.45, 0.45);
     if (a <= 0) continue;
     ctx.save();
     ctx.globalAlpha = a;
@@ -410,15 +410,18 @@ const drawNotes = (ctx: CanvasRenderingContext2D, t: number) => {
 };
 
 const drawQuotes = (ctx: CanvasRenderingContext2D, t: number) => {
-  for (const q of QUOTES) {
-    const a = win(t, q.s, q.e, 0.8, 0.7);
+  for (const q0 of QUOTES) {
+    // 旧画面时间换成成片时间；第二行跟着配音念到它的时候出来（WARP 里对过）
+    const q = { ...q0, s: toNew(q0.s), e: toNew(q0.e) };
+    const lineT = (i: number) => toNew(q0.s + i * 0.7);
+    const a = win(t, q.s, q.e, 0.6, 0.6);
     if (a <= 0) continue;
     ctx.save();
     ctx.fillStyle = `rgba(3,5,10,${0.55 * a})`; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `66px ${SERIF}`; (ctx as any).letterSpacing = "6px";
     q.lines.forEach((l, i) => {
-      const la = a * sm(ramp(t, q.s + i * 0.7, q.s + i * 0.7 + 0.8));
+      const la = a * sm(ramp(t, lineT(i), lineT(i) + 0.6));
       ctx.fillStyle = `rgba(244,235,221,${la})`;
       ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 16;
       ctx.fillText(l, 963, 420 + i * 100);
@@ -480,7 +483,7 @@ const drawEEG = (ctx: CanvasRenderingContext2D, t: number) => {
 const drawClock = (ctx: CanvasRenderingContext2D, t: number) => {
   const a = win(t, tb(40), tb(47), 0.5, 0.8);
   if (a <= 0) return;
-  const h = Math.round(96 * sm(ramp(t, tb(40, 1), tb(43, 2))));
+  const h = Math.round(48 * sm(ramp(t, tb(40, 1), tb(43, 2))));
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = "right"; ctx.textBaseline = "middle";
   ctx.font = `30px ${SANS}`; ctx.fillStyle = "#c6cfdd"; ctx.fillText(`死后 ${h} 小时`, 1840, 95);
   ctx.font = `21px ${SANS}`; ctx.fillStyle = "#7d889b"; ctx.fillText("示意", 1840, 132);
@@ -502,7 +505,8 @@ const drawRefs = (ctx: CanvasRenderingContext2D, t: number) => {
 };
 
 // ---------- 一帧 ----------
-const drawFrame = (ctx: CanvasRenderingContext2D, t: number, frame: number, off: HTMLCanvasElement, glow: HTMLCanvasElement) => {
+const drawFrame = (ctx: CanvasRenderingContext2D, tNew: number, frame: number, off: HTMLCanvasElement, glow: HTMLCanvasElement) => {
+  const t = toOld(tNew);   // 画面按旧画面时间画
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = "#03050a"; ctx.fillRect(0, 0, W, H);
@@ -578,13 +582,13 @@ const drawFrame = (ctx: CanvasRenderingContext2D, t: number, frame: number, off:
     ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
   }
 
-  drawSoulLabels(ctx, st, t, sphereScreen);
+  // 三魂段 2026-12-11 用户要求去掉：不再画地魂、人魂、天魂的标签
   drawLastLight(ctx, t);
   drawTitleCard(ctx, t);
   drawEEG(ctx, t);
   drawClock(ctx, t);
-  drawNotes(ctx, t);
-  drawQuotes(ctx, t);
+  drawNotes(ctx, tNew);
+  drawQuotes(ctx, tNew);
   drawRefs(ctx, t);
 
   // 暗角
@@ -595,7 +599,7 @@ const drawFrame = (ctx: CanvasRenderingContext2D, t: number, frame: number, off:
   const sb = ctx.createLinearGradient(0, 870, 0, H);
   sb.addColorStop(0, "rgba(3,5,10,0)"); sb.addColorStop(0.45, "rgba(3,5,10,0.82)"); sb.addColorStop(1, "rgba(3,5,10,0.92)");
   ctx.fillStyle = sb; ctx.fillRect(0, 870, W, H - 870);
-  drawSub(ctx, t);
+  drawSub(ctx, tNew);
   drawFilm(ctx, frame, 0.045);
 };
 
@@ -669,7 +673,7 @@ const drawLastLight = (ctx: CanvasRenderingContext2D, t: number) => {
 };
 
 // ---------- 组件 ----------
-const ALL_SANS = SUBS.map((s) => s.text).join("") + NOTES.map((n) => n.lines.join("") + n.src).join("") + REFS.join("") + "死后小时示意脑电呼吸机死亡心跳停止不可逆地出处0123456789COFe";
+const ALL_SANS = VO_SUBS.map((s) => s.text).join("") + NOTES.map((n) => n.lines.join("") + n.src).join("") + REFS.join("") + "死后小时示意脑电呼吸机死亡心跳停止不可逆地出处0123456789COFe";
 const ALL_SERIF = QUOTES.map((q) => q.lines.join("")).join("") + "地魂人魂天魂长宽高死亡";
 
 const DeathCanvas: React.FC = () => {

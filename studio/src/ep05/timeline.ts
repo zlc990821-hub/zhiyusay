@@ -1,4 +1,5 @@
 import { BARS } from "./bars";
+import VO from "./vo.json";
 
 // 第 05 期「死亡」：无配音，字幕当解说，画面按 BGM 的小节走。
 // 片头先放 PRE 秒心电图（无音乐），线拉平后钢琴进来。
@@ -82,11 +83,31 @@ export const NOTES = [
   { s: tb(74, 0.5), e: tb(76), x: 80, y: 90, lines: ["Death is a stripping away", "of all that is not you."], src: "托利《当下的力量》第 2 章 · 1997" },
 ];
 
+// 以上时间都是「旧画面时间」（无配音版，按小节排）。REF_S/REF_E 也是旧画面时间。
 export const REF_S = tb(78);
 export const REF_E = REF_S + 6.5;
-export const OUTRO_S = REF_E;
+
+// ---------- 配音版（2026-12-11）：成片时间跟着用户的录音走 ----------
+// vo.json 由 tools/ep05_vo.py 生成：新字幕 + 成片时间 ↔ 旧画面时间的分段线性映射（WARP）。
+// 画面照旧按 tb() 写，Death.tsx 每一帧先把成片时间换成旧画面时间再画；字幕、引文卡、出处卡的淡入淡出按成片时间算。
+export type VoSub = { s: number; e: number; text: string; hl?: string; hidden?: boolean };
+export const VO_SUBS: VoSub[] = VO.subs as VoSub[];
+const WARP: [number, number][] = VO.warp as [number, number][];
+const interp = (x: number, xs: number[], ys: number[]) => {
+  if (x <= xs[0]) return ys[0] + (x - xs[0]);
+  const n = xs.length - 1;
+  if (x >= xs[n]) return ys[n] + (x - xs[n]);
+  let i = 0;
+  while (xs[i + 1] < x) i++;
+  return ys[i] + ((x - xs[i]) / (xs[i + 1] - xs[i])) * (ys[i + 1] - ys[i]);
+};
+const W_OLD = WARP.map((w) => w[0]);
+const W_NEW = WARP.map((w) => w[1]);
+export const toOld = (tNew: number) => interp(tNew, W_NEW, W_OLD);
+export const toNew = (tOld: number) => interp(tOld, W_OLD, W_NEW);
+export const OUTRO_S: number = VO.outroS;
 export const OUTRO_DUR = 8.0;
-export const TOTAL = OUTRO_S + OUTRO_DUR;
+export const TOTAL: number = VO.total;
 
 export const REFS = [
   "Harvard Ad Hoc Committee · JAMA · 1968",
