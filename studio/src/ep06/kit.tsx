@@ -81,27 +81,30 @@ export const Src: React.FC<{ text: string; o?: number; dark?: boolean }> = ({ te
   );
 
 // ───────────────────────── 验货单 ─────────────────────────
-export type Row = { q: string; at: number; stamp?: string; stampAt?: number; color?: string; pencil?: string; pencilAt?: number };
+export type Row = { q: string; at: number; stamp?: string; stampAt?: number; color?: string; pencil?: string; pencilAt?: number; ans?: string; ansAt?: number };
 /** 一张旧数表纸上的验货单：每行手写（从左往右写出来），查完盖章；hi = 当前被读到的行（暖光扫过） */
 export const Ledger: React.FC<{ t: number; rows: Row[]; hi?: number; hiAt?: number; zoom?: number; zy?: number }> = ({ t, rows, hi = -1, hiAt = 0, zoom = 1, zy = 540 }) => (
   <AbsoluteFill style={{ background: "#e8dcc2" }}>
     <Cam s={zoom} ox={960} oy={zy}>
       <Img src={P6("paper_ledger.jpg")} style={{ width: 1920, height: 1080 }} />
       <AbsoluteFill style={{ background: "linear-gradient(115deg, rgba(255,226,170,0.35) 0%, rgba(255,226,170,0) 45%, rgba(20,16,10,0.18) 100%)", mixBlendMode: "multiply" }} />
-      <div style={{ position: "absolute", left: 300, top: 120, fontFamily: FONT_KAI, fontSize: 48, letterSpacing: 18, color: "#2c241a" }}>验货单</div>
-      <div style={{ position: "absolute", left: 300, top: 192, width: 1320, height: 3, background: "#a33a24", opacity: 0.7 }} />
-      <div style={{ position: "absolute", left: 1290, top: 136, fontFamily: FONT_KAI, fontSize: 28, letterSpacing: 4, color: "rgba(44,36,26,0.6)" }}>待查：这个宇宙</div>
+      <div style={{ position: "absolute", left: 340, top: 150, fontFamily: FONT_KAI, fontSize: 48, letterSpacing: 18, color: "#2c241a" }}>验货单</div>
+      <div style={{ position: "absolute", left: 340, top: 222, width: 1280, height: 3, background: "#a33a24", opacity: 0.7 }} />
+      <div style={{ position: "absolute", left: 1330, top: 166, fontFamily: FONT_KAI, fontSize: 28, letterSpacing: 4, color: "rgba(44,36,26,0.6)" }}>待查：这个宇宙</div>
       {rows.map((r, i) => {
-        const y = 270 + i * 165;
+        const y = 300 + i * 160;
         const w = easeInOut(between(t, r.at, r.at + 1.1));
         const h = i === hi ? Math.min(between(t, hiAt, hiAt + 0.4), 1 - between(t, hiAt + 1.6, hiAt + 2.2)) : 0;
         return (
           <React.Fragment key={i}>
-            {h > 0 && <div style={{ position: "absolute", left: 270, top: y - 26, width: 1380, height: 130, background: "radial-gradient(ellipse 60% 70% at 40% 50%, rgba(255,220,150,0.55), rgba(255,220,150,0))", opacity: h, mixBlendMode: "multiply" }} />}
-            <div style={{ position: "absolute", left: 300, top: y + 92, width: 1320, height: 1.5, background: "rgba(60,48,34,0.25)" }} />
-            <div style={{ position: "absolute", left: 300, top: y, fontFamily: FONT_KAI, fontSize: 60, letterSpacing: 6, color: "#231c14", clipPath: `inset(0 ${100 - 100 * w}% 0 0)`, whiteSpace: "pre" }}>{r.q}</div>
+            {h > 0 && <div style={{ position: "absolute", left: 310, top: y - 26, width: 1340, height: 130, background: "radial-gradient(ellipse 60% 70% at 40% 50%, rgba(255,220,150,0.55), rgba(255,220,150,0))", opacity: h, mixBlendMode: "multiply" }} />}
+            <div style={{ position: "absolute", left: 340, top: y + 92, width: 1280, height: 1.5, background: "rgba(60,48,34,0.25)" }} />
+            <div style={{ position: "absolute", left: 340, top: y, fontFamily: FONT_KAI, fontSize: 60, letterSpacing: 6, color: "#231c14", clipPath: `inset(0 ${100 - 100 * w}% 0 0)`, whiteSpace: "pre" }}>{r.q}</div>
             {r.pencil && r.pencilAt !== undefined && (
               <div style={{ position: "absolute", left: 1330, top: y + 6, fontFamily: FONT_KAI, fontSize: 54, letterSpacing: 6, color: "rgba(70,70,74,0.75)", clipPath: `inset(0 ${100 - 100 * easeOut(between(t, r.pencilAt, r.pencilAt + 0.8))}% 0 0)` }}>{r.pencil}</div>
+            )}
+            {r.ans && r.ansAt !== undefined && (
+              <div style={{ position: "absolute", left: 1050, top: y + 6, fontFamily: FONT_KAI, fontSize: 54, letterSpacing: 6, color: "rgba(70,70,74,0.75)", clipPath: `inset(0 ${100 - 100 * easeOut(between(t, r.ansAt, r.ansAt + 0.6))}% 0 0)` }}>{r.ans}</div>
             )}
             {r.stamp && r.stampAt !== undefined && <Stamp text={r.stamp} x={1440} y={y + 40} t={t} at={r.stampAt} size={64} color={r.color ?? "#b8452e"} rot={-7 + i * 3} paper font={FONT_KAI} />}
           </React.Fragment>
