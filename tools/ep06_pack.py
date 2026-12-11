@@ -124,7 +124,7 @@ o.crop(o.getbbox()).save(OUT / "cut_L169.png")
 # 10) 第六批（用户为本期找的）：满幅图 -> 原图居中、两侧是它自己的虚化延展（羽化无硬边）；纸面图 -> 同色纸面延展
 def soft_plate(sid, h=H, blur=44, dim=0.72, f=80):
     wide = LIB / "wide" / f"{sid}_169.jpg"
-    if wide.exists():  # tools/outpaint.py 扩图结果优先（原图像素不变，只补两侧）
+    if wide.exists():  # 用户扩好的 16:9 图优先
         return Image.open(wide).convert("RGB").resize((W, H), Image.LANCZOS)
     im = src(sid)
     bg = im.copy(); k = max(W / bg.width, H / bg.height)
@@ -144,7 +144,7 @@ def paper_plate(sid, h=H):
     feather_paste(c, fg, (W - fg.width) // 2, (H - h) // 2, 40)
     return c
 
-for sid in ("L198", "L199", "L200", "L202", "L203", "L204"):
+for sid in ("L197", "L198", "L199", "L200", "L202", "L203", "L204"):  # library/wide/Lxxx_169.jpg = 用户用豆包扩的图
     soft_plate(sid).save(OUT / f"plate_{sid}.jpg", quality=92)
 for sid in ("L205", "L206"):
     paper_plate(sid).save(OUT / f"plate_{sid}.jpg", quality=92)
