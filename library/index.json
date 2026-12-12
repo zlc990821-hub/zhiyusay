@@ -5815,5 +5815,36 @@
    "added": "2026-12-10"
   },
   "metaphor": "**照到哪里，哪里才加载**（没人看的地方不渲染）"
+ },
+ {
+  "id": "L207",
+  "file": "src/L207.jpg",
+  "size": [
+   675,
+   1200
+  ],
+  "desc": "粉色皱纸上，一只穿白衬衫的手揭开银色餐盖，托盘上空空如也",
+  "tags": [
+   "揭晓",
+   "餐盖",
+   "空盘",
+   "拼贴",
+   "粉色"
+  ],
+  "palette": [
+   "#f6dcd8",
+   "#f3d4cf",
+   "#c9c9cb",
+   "#ffffff"
+  ],
+  "cutouts": [],
+  "status": "已整理",
+  "source": {
+   "pin": "https://www.pinterest.com/pin/1129066569113898450/",
+   "feed": "https://www.pinterest.com/lesleylavigne/feed.rss",
+   "image": "https://i.pinimg.com/originals/10/b3/68/10b3682d61f4adc011256b48de74a449.jpg",
+   "added": "2026-12-12"
+  },
+  "metaphor": "**揭开盖子，里面什么都没有**（揭晓答案时的落空 / 无梦深睡里“你”去哪了）"
  }
 ]
