@@ -11,7 +11,7 @@ import { LayerTags, Tag } from "../components/LayerTag";
 import { Finish } from "../ep05/collage";
 import { IrisRing, irisClip, RoughDefs, SweepBeam, sweepClip, TearEdge, tearClip } from "../ep05/fx";
 import { SCREEN_TEXT } from "./fonttext";
-import { S01, S02, S03, S05, S06, S07, S08, S10, S11, S12, S13, S14, S16, S17, S18, S19, S20, examPos } from "./scenesA";
+import { S01, S02, S03, S05, S06, S07, S08, S10, S11, S12, S13, S14, S16, S17, S18, S19, S20, EYES, examPos } from "./scenesA";
 import { S22, S23, S24, S25, S26, S27, S28, S29, S29b, S30, S31, S32, S33, S34, HOT_XY } from "./scenesB";
 import { SUBS, T, T_END } from "./timing";
 
@@ -42,7 +42,7 @@ export const SHOTS: Shot[] = [
   { a: T.one, C: S05, tin: "tear" },
   { a: T.y1951, C: S06, tin: "iris", x: 960, y: 540 },
   { a: T.look, C: S07, tin: "sweep" },
-  { a: T.remName, C: S08, tin: "iris", x: 960, y: 520 },
+  { a: T.remName, C: S08, tin: "iris", x: EYES[1][0], y: EYES[1][1] - 40 },
   { a: T.body, C: S10, tin: "tear" },
   { a: T.cat, C: S11, tin: "tearL" },
   { a: T.out1, C: S12, tin: "tear" },

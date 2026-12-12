@@ -3,7 +3,7 @@ import React from "react";
 import { AbsoluteFill, Img } from "remotion";
 import { clamp, easeInOut, easeOut, fade, rng } from "../components/anim";
 import { Stamp } from "../ep05/fx";
-import { Aside7, Board, CARD_X, CARD_Y, Cam, ExamPaper, FONT_EN, FONT_KAI, Focus, GOLD, Lecture, Lock, Orb, P7, Plate7, Print, Say, Src, Stroke, Theater, Xuan, between, lerp } from "./kit";
+import { Aside7, Board, CARD_X, CARD_Y, Cam, ExamPaper, FONT_EN, FONT_KAI, Focus, GOLD, Lecture, Lock, Orb, P7, Plate7, Print, SEAT, Say, Src, Stroke, Theater, Xuan, between, lerp } from "./kit";
 import { LOCKS, NightStars } from "./scenesA";
 import { T } from "./timing";
 
@@ -46,22 +46,8 @@ export const S23: S = ({ t }) => {
 };
 
 // ───────── S24 练：被追 / 往下掉 / 迟到 / 考试 ─────────
-const Clock: React.FC<{ t: number }> = ({ t }) => {
-  const a = t * 720, b = t * 60;
-  return (
-    <div style={{ position: "absolute", inset: 8, background: "#ece3cf", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <svg width={200} height={200} viewBox="-100 -100 200 200">
-        <circle r={86} fill="#f6f0e2" stroke="#2a221a" strokeWidth={6} />
-        {Array.from({ length: 12 }, (_, i) => <line key={i} x1={0} y1={-72} x2={0} y2={-62} stroke="#2a221a" strokeWidth={4} transform={`rotate(${i * 30})`} />)}
-        <line x1={0} y1={0} x2={0} y2={-64} stroke="#b3261e" strokeWidth={4} strokeLinecap="round" transform={`rotate(${a})`} />
-        <line x1={0} y1={0} x2={0} y2={-44} stroke="#2a221a" strokeWidth={7} strokeLinecap="round" transform={`rotate(${b})`} />
-        <circle r={6} fill="#2a221a" />
-      </svg>
-    </div>
-  );
-};
 const CARDS4: { name: string; src: string; x: number }[] = [
-  { name: "被追", src: "plate_L152.jpg", x: 300 }, { name: "往下掉", src: "plate_L041.jpg", x: 740 }, { name: "迟到", src: "", x: 1180 }, { name: "考试", src: "", x: 1620 },
+  { name: "被追", src: "plate_L152.jpg", x: 300 }, { name: "往下掉", src: "plate_L041.jpg", x: 740 }, { name: "迟到", src: "card_L223.jpg", x: 1180 }, { name: "考试", src: "", x: 1620 },
 ];
 export const S24: S = ({ t }) => {
   const frame = between(t, T.sim + 0.2, T.sim + 1.4);
@@ -73,7 +59,6 @@ export const S24: S = ({ t }) => {
         return (
           <React.Fragment key={i}>
             <Print src={c.src} x={c.x} y={540} w={380} h={250} rot={[-3, 2, -2, 3][i]} o={k} s={0.85 + 0.15 * k} bg={c.src ? undefined : "#262a35"}>
-              {i === 2 && <Clock t={t} />}
               {i === 3 && <ExamPaper x={198} y={133} w={170} rot={-5} />}
             </Print>
             <Say text={c.name} x={c.x - 200} w={400} y={700} size={42} spacing={6} align="center" o={k} />
@@ -182,10 +167,11 @@ const SCRIBBLE = [0, 1, 2].map((j) => {
 export const S27: S = ({ t }) => {
   const morning = fade(t, T.morning - 0.1, T.night2 + 0.2, 0.7, 0.7);
   return (
-    <AbsoluteFill style={{ background: "#070a18" }}>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 50% 55% at 22% 18%, rgba(255,200,120,0.32) 0%, rgba(0,0,0,0) 70%)", opacity: 1 - morning }} />
+    <AbsoluteFill style={{ background: "#0a0508" }}>
+      {/* 半夜：黑里一盏台灯（L224）；早上：冷白的晨光盖过来 */}
+      <Plate7 src="plate_L224.jpg" t={t} t0={T.loewi} t1={T.nobel + 2} zoom={[1.0, 1.08]} ox={1150} oy={420} />
       <AbsoluteFill style={{ background: "linear-gradient(120deg, #dfe6ec 0%, #b9c6d2 60%, #93a3b4 100%)", opacity: morning }} />
-      <div style={{ position: "absolute", left: 960 - 400, top: 520 - 270, width: 800, height: 540, transform: "rotate(-2deg)", overflow: "hidden", boxShadow: "0 20px 44px rgba(0,0,0,0.5)" }}>
+      <div style={{ position: "absolute", left: 1470 - 400, top: 690 - 270, width: 800, height: 540, transform: `rotate(-3deg) scale(${lerp(0.6, 0.66, morning)})`, overflow: "hidden", boxShadow: "0 20px 44px rgba(0,0,0,0.55)", opacity: between(t, T.wrote, T.wrote + 0.5) }}>
         <Img src={P7("paper_card.jpg")} style={{ position: "absolute", width: 1920, height: 1080, left: -500, top: -200 }} />
         <AbsoluteFill style={{ background: `rgba(10,16,40,${0.35 * (1 - morning)})` }} />
         <svg width={800} height={540} viewBox="560 250 800 540" style={{ position: "absolute", inset: 0 }}>
@@ -194,29 +180,21 @@ export const S27: S = ({ t }) => {
         <div style={{ position: "absolute", left: 140, top: 400, fontFamily: FONT_KAI, fontSize: 38, letterSpacing: 4, color: "#1f2f5a", clipPath: `inset(0 ${100 - 100 * easeOut(between(t, T.lab + 0.2, T.lab + 1.4))}% 0 0)`, whiteSpace: "pre" }}>实验：两颗青蛙心脏</div>
         <div style={{ position: "absolute", left: 670, top: 70, fontFamily: FONT_KAI, fontSize: 90, color: "#c0392b", opacity: between(t, T.morning + 1.2, T.morning + 1.5) }}>？</div>
       </div>
-      <Stamp text="1936 诺贝尔奖" x={1210} y={720} t={t} at={T.nobel + 0.6} size={50} color="#b8452e" rot={-8} font={FONT_KAI} paper />
-      <Orb x={960} y={190} r={10} on={fade(t, T.night2 + 0.5, T.nobel + 3, 0.5, 0.5) * (0.75 + 0.25 * Math.sin(t * 4))} />
-      <Say text="1921" y={100} size={52} spacing={8} font={FONT_EN} color={morning > 0.5 ? "rgba(30,34,44,0.8)" : "rgba(250,246,236,0.85)"} o={fade(t, T.loewi + 0.2, T.morning + 0.1, 0.5, 0.3)} />
-      <Aside7 text="（本人：这写的啥？）" x={1250} y={290} o={fade(t, T.morning + 1.0, T.night2, 0.4, 0.3)} dark />
+      <Stamp text="1936 诺贝尔奖" x={1590} y={785} t={t} at={T.nobel + 0.6} size={38} color="#b8452e" rot={-8} font={FONT_KAI} paper />
+      <Orb x={1150} y={130} r={10} on={fade(t, T.night2 + 0.5, T.nobel + 3, 0.5, 0.5) * (0.75 + 0.25 * Math.sin(t * 4))} />
+      <Say text="1921" x={260} y={120} size={52} spacing={8} font={FONT_EN} align="left" color={morning > 0.5 ? "rgba(30,34,44,0.8)" : "rgba(250,246,236,0.85)"} o={fade(t, T.loewi + 0.2, T.morning + 0.1, 0.5, 0.3)} />
+      <Aside7 text="（本人：这写的啥？）" x={1300} y={370} o={fade(t, T.morning + 1.0, T.night2, 0.4, 0.3)} dark />
       <Src text="Loewi 1921（本人回忆）· 1936 诺贝尔生理学或医学奖" o={fade(t, T.loewi + 0.4, T.sum + 1, 0.5, 0.4)} dark={morning > 0.5} />
     </AbsoluteFill>
   );
 };
 
 // ───────── S28 讲义卡回来：打勾；洗衣机的响声 ─────────
-const Washer: React.FC<{ t: number; o: number }> = ({ t, o }) =>
-  o <= 0 ? null : (
-    <svg width={340} height={380} viewBox="-170 -190 340 380" style={{ position: "absolute", left: 1460, top: 340, opacity: o, overflow: "visible" }}>
-      <g fill="none" stroke="#2a221a" strokeWidth={4} style={{ filter: "url(#rough)" }}>
-        <rect x={-150} y={-170} width={300} height={340} rx={22} />
-        <line x1={-150} y1={-110} x2={150} y2={-110} />
-        <circle cx={100} cy={-140} r={12} />
-        <circle cx={0} cy={30} r={105} />
-        <circle cx={0} cy={30} r={82} stroke="rgba(42,34,26,0.5)" />
-        <path d={`M -70 ${30 + 10 * Math.sin(t * 6)} Q -35 ${30 - 22 * Math.sin(t * 6 + 1)} 0 ${30} T 70 ${30 + 10 * Math.sin(t * 6 + 2)}`} transform={`rotate(${t * 140} 0 30)`} stroke="#1f2f5a" />
-      </g>
-    </svg>
-  );
+/** L222 旧洗衣机：一张照片，转起来时整张轻轻抖 */
+const Washer: React.FC<{ t: number; o: number }> = ({ t, o }) => {
+  const run = fade(t, T.washer + 0.2, T.debate + 0.4, 0.3, 0.6);
+  return <Print src="print_L222.jpg" x={1615 + 2.5 * run * Math.sin(t * 47)} y={480 + 2 * run * Math.sin(t * 61 + 1)} w={240} h={360} rot={3 + 0.6 * run * Math.sin(t * 33)} o={o} s={0.9 + 0.1 * o} />;
+};
 export const S28: S = ({ t }) => (
   <Lecture t={t} title={LEC_TITLE} titleAt={-99} zoom={1 + 0.04 * between(t, T.sum, T.back)}
     rows={[
@@ -227,7 +205,7 @@ export const S28: S = ({ t }) => (
     ]}>
     <Stamp text="加工现场" x={1330} y={180} t={t} at={T.scene + 0.6} size={54} color="#b8452e" rot={6} font={FONT_KAI} paper />
     <Washer t={t} o={between(t, T.leak + 0.4, T.leak + 1.0)} />
-    <div style={{ position: "absolute", left: 1500, top: 740, fontFamily: FONT_KAI, fontSize: 30, letterSpacing: 4, color: "rgba(42,34,26,0.7)", opacity: between(t, T.washer + 0.6, T.washer + 1.0) }}>（咕噜咕噜）</div>
+    <div style={{ position: "absolute", left: 1520, top: 690, fontFamily: FONT_KAI, fontSize: 30, letterSpacing: 4, color: "rgba(42,34,26,0.7)", opacity: between(t, T.washer + 0.6, T.washer + 1.0) }}>（咕噜咕噜）</div>
     <div style={{ position: "absolute", left: 1450, top: 800, fontFamily: FONT_KAI, fontSize: 40, letterSpacing: 4, color: "#b3261e", transform: "rotate(-3deg)", clipPath: `inset(0 ${100 - 100 * easeOut(between(t, T.debate + 0.2, T.debate + 1.0))}% 0 0)`, whiteSpace: "pre" }}>哪种对？还在争</div>
   </Lecture>
 );
@@ -247,7 +225,7 @@ export const S29: S = ({ t }) => {
 // ───────── S29b 放映厅：那这场电影，是谁在看？ ─────────
 export const S29b: S = ({ t }) => (
   <Theater k={1 - 0.08 * easeInOut(between(t, T.movie, T.y2017 + 0.5))}>
-    <Img src={P7("plate_L089.jpg")} style={{ width: 1920, height: 1080 }} />
+    <Img src={P7("plate_L212.jpg")} style={{ width: 1920, height: 1080 }} />
   </Theater>
 );
 
@@ -264,6 +242,8 @@ export const S30: S = ({ t }) => {
       <Say text="大脑后部" x={HOT.x - 470} y={HOT.y - 30} size={34} spacing={6} align="left" color={GOLD} o={fade(t, T.hot + 0.6, T.sw, 0.4, 0.4)} />
       <Say text="“我在做梦。”" x={1300} y={420} size={46} spacing={6} align="left" color={GOLD} o={fade(t, T.yes + 0.3, T.no + 0.5, 0.4, 0.3)} />
       <Say text="“什么都没有。”" x={1300} y={420} size={46} spacing={6} align="left" color="rgba(200,200,205,0.75)" o={fade(t, T.no + 0.6, T.sw + 0.2, 0.4, 0.3)} />
+      {/* “灯的开关”：L218 天上一只手按下开关 */}
+      <Print src="print_L218.jpg" x={1460} y={470} w={330} h={469} rot={3} o={easeOut(between(t, T.sw + 0.2, T.sw + 0.7))} s={0.9 + 0.1 * easeOut(between(t, T.sw + 0.2, T.sw + 0.7))} />
       <Src text="Siclari et al., Nature Neuroscience 2017" o={fade(t, T.y2017 + 0.4, T.watcher + 1, 0.5, 0.4)} />
     </AbsoluteFill>
   );
@@ -321,7 +301,7 @@ export const S33: S = ({ t }) => {
 };
 
 // ───────── S34–S36 放映厅：那颗光坐在台下 → 惊醒 → 空座位 → 黑 ─────────
-const REELS: [number, string][] = [[0, "plate_L184.jpg"], [1, "plate_L099.jpg"], [2, "plate_L098.jpg"], [3, "plate_L018.jpg"], [4, "plate_L089.jpg"]];
+const REELS: [number, string][] = [[0, "plate_L214.jpg"], [1, "plate_L213.jpg"], [2, "plate_L215.jpg"], [3, "plate_L209.jpg"], [4, "plate_L212.jpg"]];
 export const S34: S = ({ t }) => {
   const reelT = [T.maybe, T.seat + 0.2, T.seat + 1.6, T.cut + 0.2, T.cut + 1.6];
   let reel = 0;
@@ -330,17 +310,19 @@ export const S34: S = ({ t }) => {
   const flash = fade(t, T.jolt + 0.75, T.jolt + 1.35, 0.06, 0.5);
   const off = 1 - easeOut(between(t, T.jolt + 0.85, T.jolt + 1.6));
   const land = easeInOut(between(t, T.maybe + 0.1, T.seat + 0.6));
-  const ox = lerp(956, 960, land), oy = lerp(270, 606, land);
+  const ox = lerp(956, SEAT.x, land), oy = lerp(270, SEAT.y - 8, land);
   const orb = (1 - between(t, T.jolt + 0.85, T.jolt + 1.3));
   const ember = fade(t, T.jolt + 1.4, T.dunno + 3.2, 1.0, 1.4) * (t > T.dunno ? 0.7 + 0.3 * Math.sin((t - T.dunno) * 3) : 0.6);
   const push = easeInOut(between(t, T.whoLast - 0.5, T.dunno + 3));
   return (
     <AbsoluteFill style={{ background: "#040509" }}>
-      <Focus k={push} s={1.35} cx={960} cy={820}>
+      <Focus k={push} s={1.6} cx={SEAT.x} cy={SEAT.y - 60}>
         <Theater k={1} on={off} seatGlow={orb * between(t, T.seat, T.seat + 0.8)}
           extra={<>
+            {/* 结尾：放映厅慢慢沉进黑里，只剩那一粒光 */}
+            <div style={{ position: "absolute", left: -400, top: -400, width: 2720, height: 1880, background: "#000", opacity: easeInOut(between(t, T.whoLast + 1.5, T.dunno + 2.4)) }} />
             <Orb x={ox} y={oy} r={12} on={orb} cool={land < 0.6} />
-            <Orb x={960} y={606} r={3} on={ember} />
+            <Orb x={SEAT.x} y={SEAT.y - 8} r={3} on={ember} />
           </>}>
           {exam ? (
             <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #13224a 0%, #050916 100%)" }}>

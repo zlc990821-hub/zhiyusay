@@ -182,46 +182,38 @@ export const Note: React.FC<{ text: string; x: number; y: number; o: number; rot
   );
 
 // ───────────────────────── 放映厅（只有一个座位） ─────────────────────────
-export const SCREEN = { cx: 960, cy: 400, w: 1120, h: 630 };
-/** 银幕满屏 ↔ 放映厅全景：k=0 银幕正好占满画面，k=1 看到整个放映厅 */
-export const theaterCam = (k: number) => ({ s: lerp(1920 / SCREEN.w, 1, k), y: lerp(540 - SCREEN.cy, 0, k) });
+/** 放映厅 = 照片 L208（老式影院）。银幕 = 照片里绿丝绒幕布的范围；座位 = 第二排过道左边那一张 */
+export const SCREEN = { x0: 697, y0: 372, w: 559, h: 300, cx: 976.5, cy: 522 };
+export const SEAT = { x: 888, y: 925 };
+const S0 = Math.max(1920 / SCREEN.w, 1080 / SCREEN.h) * 1.012;
+/** 银幕满屏 ↔ 放映厅全景：k=0 银幕正好占满画面，k=1 看到整个放映厅（按比例几何插值，推拉速度均匀） */
+export const theaterCam = (k: number) => {
+  const s = Math.pow(S0, 1 - k);
+  const u = (s - 1) / (S0 - 1);
+  return { s, x: (960 - SCREEN.cx) * u, y: (540 - SCREEN.cy) * u };
+};
+const SC = Math.max(SCREEN.w / 1920, SCREEN.h / 1080);
 
 export const Theater: React.FC<{ k: number; on?: number; seatGlow?: number; children: React.ReactNode; extra?: React.ReactNode }> = ({ k, on = 1, seatGlow = 0, children, extra }) => {
   const c = theaterCam(k);
-  const L = SCREEN.cx - SCREEN.w / 2, Tp = SCREEN.cy - SCREEN.h / 2;
   return (
-    <AbsoluteFill style={{ background: "#040509" }}>
-      <Cam s={c.s} ox={SCREEN.cx} oy={SCREEN.cy} y={c.y}>
-        {/* 墙上幕布的褶皱暗影 */}
-        <AbsoluteFill style={{ background: "repeating-linear-gradient(90deg, #0b0a10 0px, #120f17 34px, #08070c 68px)", opacity: 0.9 }} />
-        <AbsoluteFill style={{ background: `radial-gradient(ellipse 60% 55% at 50% 38%, rgba(140,160,210,${0.16 * on}) 0%, rgba(0,0,0,0) 70%)` }} />
-        {/* 地面反光 */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 760, bottom: 0, background: `linear-gradient(to bottom, rgba(120,140,190,0) 0%, rgba(120,140,190,${0.08 * on}) 12%, rgba(0,0,0,0) 100%)` }} />
-        {/* 放映的光束（从背后打来） */}
-        <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, background: `linear-gradient(to top, rgba(220,230,255,${0.07 * on}), rgba(220,230,255,0))`, clipPath: `polygon(${L}px ${Tp + SCREEN.h}px, ${L + SCREEN.w}px ${Tp + SCREEN.h}px, ${L + SCREEN.w}px ${Tp}px, 1140px 1080px, 780px 1080px, ${L}px ${Tp}px)`, mixBlendMode: "screen" }} />
-        {/* 银幕 */}
-        <div style={{ position: "absolute", left: L, top: Tp, width: SCREEN.w, height: SCREEN.h, overflow: "hidden", background: "#000", boxShadow: `0 0 ${80 * on}px rgba(160,180,230,${0.25 * on})` }}>
-          <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${SCREEN.w / 1920})`, transformOrigin: "0 0", opacity: on }}>{children}</div>
+    <AbsoluteFill style={{ background: "#030305" }}>
+      <Cam s={c.s} ox={SCREEN.cx} oy={SCREEN.cy} x={c.x} y={c.y}>
+        <Img src={P7("plate_L208.jpg")} style={{ position: "absolute", width: 1920, height: 1080, filter: `brightness(${0.42 + 0.48 * on}) saturate(0.85)` }} />
+        {/* 压暗天花板和前排：光只留给银幕 */}
+        <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(4,3,8,0.55) 0%, rgba(4,3,8,0.1) 32%, rgba(4,3,8,0) 60%, rgba(4,3,8,0.5) 100%)" }} />
+        {/* 银幕：梦投在幕布上 */}
+        <div style={{ position: "absolute", left: SCREEN.x0, top: SCREEN.y0, width: SCREEN.w, height: SCREEN.h, overflow: "hidden", background: "#06070a" }}>
+          <div style={{ position: "absolute", left: (SCREEN.w - 1920 * SC) / 2, top: (SCREEN.h - 1080 * SC) / 2, width: 1920, height: 1080, transform: `scale(${SC})`, transformOrigin: "0 0", opacity: on }}>{children}</div>
+          {/* 幕布的褶皱：远看是投在丝绒上的光，推到满屏时淡掉 */}
+          <Img src={P7("plate_L208.jpg")} style={{ position: "absolute", left: -SCREEN.x0, top: -SCREEN.y0, width: 1920, height: 1080, mixBlendMode: "soft-light", opacity: 0.45 * k * on, filter: "grayscale(1) contrast(1.4)" }} />
         </div>
-        {/* 座位 */}
-        <Seat on={on} glow={seatGlow} />
+        {/* 银幕的光洒到观众席 */}
+        <div style={{ position: "absolute", left: 360, top: 560, width: 1240, height: 560, borderRadius: "50%", background: `radial-gradient(ellipse at 50% 20%, rgba(190,205,240,${0.1 * on}) 0%, rgba(0,0,0,0) 70%)`, mixBlendMode: "screen" }} />
+        {seatGlow > 0 && <div style={{ position: "absolute", left: SEAT.x - 220, top: SEAT.y - 150, width: 440, height: 300, borderRadius: "50%", background: `radial-gradient(ellipse, rgba(255,210,140,${0.5 * seatGlow}) 0%, rgba(255,180,90,${0.12 * seatGlow}) 45%, rgba(0,0,0,0) 70%)`, mixBlendMode: "screen" }} />}
         {extra}
       </Cam>
     </AbsoluteFill>
-  );
-};
-const Seat: React.FC<{ on: number; glow: number }> = ({ on, glow }) => {
-  const rim = `rgba(170,190,240,${0.35 * on + 0.5 * glow})`;
-  return (
-    <div style={{ position: "absolute", left: 960, top: 1080, width: 0, height: 0, transform: "scale(1.3)", transformOrigin: "0 0" }}>
-      {glow > 0 && <div style={{ position: "absolute", left: -340, top: -480, width: 680, height: 560, borderRadius: "50%", background: `radial-gradient(ellipse, rgba(255,210,140,${0.42 * glow}) 0%, rgba(255,180,90,${0.1 * glow}) 45%, rgba(0,0,0,0) 70%)` }} />}
-      {/* 靠背 */}
-      <div style={{ position: "absolute", left: -150, top: -345, width: 300, height: 330, borderRadius: "70px 70px 26px 26px", background: "linear-gradient(to bottom, #1c1418, #0b080b)", boxShadow: `inset 0 3px 0 ${rim}, 0 -2px 30px rgba(0,0,0,0.6)` }} />
-      <div style={{ position: "absolute", left: -118, top: -312, width: 236, height: 290, borderRadius: "56px 56px 20px 20px", background: "linear-gradient(to bottom, #3a1f26, #160c10)", opacity: 0.9 }} />
-      {/* 扶手 */}
-      <div style={{ position: "absolute", left: -205, top: -175, width: 62, height: 200, borderRadius: 22, background: "#0d0a0d", boxShadow: `inset 0 2px 0 ${rim}` }} />
-      <div style={{ position: "absolute", left: 143, top: -175, width: 62, height: 200, borderRadius: 22, background: "#0d0a0d", boxShadow: `inset 0 2px 0 ${rim}` }} />
-    </div>
   );
 };
 

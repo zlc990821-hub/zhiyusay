@@ -2,7 +2,7 @@
 import React from "react";
 import { AbsoluteFill, Img } from "remotion";
 import { clamp, easeInOut, easeOut, fade, rng } from "../components/anim";
-import { Aside7, Board, CARD_X, CARD_Y, Cam, ExamPaper, FONT_EN, FONT_KAI, Focus, GOLD, Lock, Note, Orb, P7, Plate7, Print, Say, Src, Theater, Trace, Xuan, between, lerp, wave } from "./kit";
+import { Aside7, Board, CARD_X, CARD_Y, Cam, ExamPaper, FONT_EN, FONT_KAI, FONT_NOTE, Focus, GOLD, Lock, Note, Orb, P7, Plate7, Print, Say, Src, Theater, Trace, Xuan, between, lerp, wave } from "./kit";
 import { T } from "./timing";
 
 type S = React.FC<{ t: number }>;
@@ -43,12 +43,12 @@ export const S01: S = ({ t }) => {
   );
 };
 
-// ───────── S02 草地小路上的床；考卷继续飘 ─────────
+// ───────── S02 盘山公路正中的一张床（L210）；考卷继续飘 ─────────
 export const S02: S = ({ t }) => {
   const p = examPos(t);
   return (
     <AbsoluteFill style={{ background: "#1d2a18" }}>
-      <Plate7 src="plate_L135.jpg" t={t} t0={T.weird} t1={T.ep + 1} zoom={[1.0, 1.12]} ox={820} oy={470} />
+      <Plate7 src="plate_L210.jpg" t={t} t0={T.weird} t1={T.ep + 1} zoom={[1.0, 1.12]} ox={960} oy={600} />
       <ExamPaper x={p.x} y={p.y} w={p.w} rot={p.rot} />
     </AbsoluteFill>
   );
@@ -97,23 +97,34 @@ const emgF = (time: number) => {
 export const S06: S = ({ t }) => {
   const ch: [string, number, (x: number) => number][] = [["眼动", 360, eyeF], ["脑电", 540, eegF], ["肌肉", 720, emgF]];
   const shake = t > T.jump && t < T.jump + 0.5 ? Math.sin(t * 90) * 2 * (1 - (t - T.jump) / 0.5) : 0;
+  // 先是一张睡眠实验的老照片，镜头一路横移到记录仪的走纸上（连续镜头运动）
+  const pan = easeInOut(between(t, T.eyes - 0.3, T.eyes + 0.9));
   return (
     <AbsoluteFill style={{ background: "#14110d" }}>
-      <Cam s={1 + 0.05 * between(t, T.y1951, T.look)} ox={PEN} oy={540} y={shake}>
-        <div style={{ position: "absolute", left: 0, top: 210, width: 1920, height: 660, background: "#efe6d2", boxShadow: "0 0 60px rgba(0,0,0,0.6)" }}>
-          <div style={{ position: "absolute", inset: 0, backgroundImage: "repeating-linear-gradient(90deg, rgba(190,90,70,0.18) 0 1px, transparent 1px 34px), repeating-linear-gradient(0deg, rgba(190,90,70,0.14) 0 1px, transparent 1px 34px)", backgroundPosition: `${-(t * SPEED) % 34}px 0` }} />
-        </div>
-        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-          {ch.map(([, y, f], i) => <Trace key={i} t={t} x0={0} x1={PEN} y={y} speed={SPEED} f={f} color={i === 0 ? "#1d3f8a" : "#2a221a"} w={i === 0 ? 3 : 2.2} />)}
-          {ch.map(([, y, f], i) => {
-            const py = y + f(t);
-            return <path key={i} d={`M ${PEN} ${py} L ${PEN + 34} ${py - 16} L 1920 ${py - 60}`} fill="none" stroke="#3b3128" strokeWidth={5} strokeLinecap="round" />;
-          })}
-        </svg>
-        {ch.map(([n, y]) => <div key={n} style={{ position: "absolute", left: 70, top: y - 72, fontFamily: FONT_KAI, fontSize: 30, letterSpacing: 6, color: "rgba(42,34,26,0.72)" }}>{n}</div>)}
-        <div style={{ position: "absolute", left: 1560, top: 820, fontFamily: FONT_KAI, fontSize: 26, letterSpacing: 3, color: "rgba(42,34,26,0.6)", opacity: between(t, T.son, T.son + 0.6) }}>受试者：儿子，8 岁</div>
-      </Cam>
-      <Say text="1951 · 芝加哥" y={120} size={44} spacing={10} font={FONT_KAI} o={fade(t, T.y1951 + 0.2, T.look + 1, 0.5, 0.5)} />
+      <AbsoluteFill style={{ transform: `translateX(${-1920 * pan}px)` }}>
+        <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 70% at 50% 46%, rgba(255,214,150,0.16) 0%, rgba(0,0,0,0) 70%)" }} />
+        <Cam s={1 + 0.06 * between(t, T.y1951, T.eyes)} ox={960} oy={480}>
+          <Print src="print_L230.jpg" x={960} y={545} w={700} h={571} rot={-1.5} />
+          <div style={{ position: "absolute", left: 622, top: 836, fontFamily: FONT_NOTE, fontSize: 20, letterSpacing: 2, color: "rgba(60,50,40,0.6)" }}>老照片 · 示意</div>
+        </Cam>
+        <Aside7 text={"受试者：\n儿子，8 岁"} x={1360} y={640} o={between(t, T.son + 0.6, T.son + 1.1)} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ transform: `translateX(${1920 * (1 - pan)}px)` }}>
+        <Cam s={1 + 0.05 * between(t, T.eyes, T.look)} ox={PEN} oy={540} y={shake}>
+          <div style={{ position: "absolute", left: 0, top: 210, width: 1920, height: 660, background: "#efe6d2", boxShadow: "0 0 60px rgba(0,0,0,0.6)" }}>
+            <div style={{ position: "absolute", inset: 0, backgroundImage: "repeating-linear-gradient(90deg, rgba(190,90,70,0.18) 0 1px, transparent 1px 34px), repeating-linear-gradient(0deg, rgba(190,90,70,0.14) 0 1px, transparent 1px 34px)", backgroundPosition: `${-(t * SPEED) % 34}px 0` }} />
+          </div>
+          <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+            {ch.map(([, y, f], i) => <Trace key={i} t={t} x0={0} x1={PEN} y={y} speed={SPEED} f={f} color={i === 0 ? "#1d3f8a" : "#2a221a"} w={i === 0 ? 3 : 2.2} />)}
+            {ch.map(([, y, f], i) => {
+              const py = y + f(t);
+              return <path key={i} d={`M ${PEN} ${py} L ${PEN + 34} ${py - 16} L 1920 ${py - 60}`} fill="none" stroke="#3b3128" strokeWidth={5} strokeLinecap="round" />;
+            })}
+          </svg>
+          {ch.map(([n, y]) => <div key={n} style={{ position: "absolute", left: 70, top: y - 72, fontFamily: FONT_KAI, fontSize: 30, letterSpacing: 6, color: "rgba(42,34,26,0.72)" }}>{n}</div>)}
+        </Cam>
+      </AbsoluteFill>
+      <Say text="1951 · 芝加哥" y={92} size={44} spacing={10} font={FONT_KAI} o={fade(t, T.y1951 + 0.2, T.look + 1, 0.5, 0.5)} />
       <Aside7 text="（机器：这次真不赖我）" x={1180} y={905} o={fade(t, T.broken + 0.7, T.look + 1, 0.4, 0.3)} />
       <Src text="Aserinsky & Kleitman, Science 1953" o={fade(t, T.aser, T.look + 1, 0.5, 0.4)} />
     </AbsoluteFill>
@@ -121,45 +132,25 @@ export const S06: S = ({ t }) => {
 };
 
 // ───────── S07 闭着的眼：眼皮下的眼珠在飞快地转 ─────────
-const EYE = { cx: 960, cy: 500, hw: 400 };
+/** L235 闭着的双眼：眼皮下的鼓包左右飞快地动（一团柔光在眼皮上来回） */
+export const EYES: [number, number][] = [[450, 520], [1500, 520]];
 const saccade = (t: number) => { const s = Math.sin(t * 4.7) + 0.7 * Math.sin(t * 7.9 + 2) + 0.4 * Math.sin(t * 12.3); return Math.tanh(2.4 * s); };
 export const S07: S = ({ t }) => {
-  const open = easeInOut(between(t, T.wake + 0.5, T.wake + 1.2));
-  const bx = EYE.cx + 170 * saccade(t) * (1 - open);
-  const N = 60;
-  const lower: [number, number][] = [], upper: [number, number][] = [];
-  for (let i = 0; i <= N; i++) {
-    const x = EYE.cx - EYE.hw + (2 * EYE.hw * i) / N, u = (x - EYE.cx) / EYE.hw, env = 1 - u * u;
-    const yl = EYE.cy + 70 * env;
-    const bump = -22 * Math.exp(-(((x - bx) / 95) ** 2)) * env * (1 - open);
-    lower.push([x, yl]);
-    upper.push([x, yl + bump - open * 200 * env]);
-  }
-  const pts = (a: [number, number][]) => a.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const clip = `polygon(${[...upper, ...lower.slice().reverse()].map(([x, y]) => `${x}px ${y}px`).join(",")})`;
+  const wake = between(t, T.wake + 0.4, T.wake + 0.7);
+  const flash = fade(t, T.wake + 0.4, T.wake + 1.4, 0.15, 0.8);
+  const still = 1 - wake;
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 75% at 50% 45%, #122046 0%, #050916 70%, #02040b 100%)" }}>
-      <Cam s={1 + 0.05 * between(t, T.look, T.remName)}>
-        {/* 眼皮下鼓起的高光 */}
-        <div style={{ position: "absolute", left: bx - 150, top: EYE.cy - 30, width: 300, height: 120, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(242,207,138,0.22), rgba(0,0,0,0) 70%)", opacity: 1 - open }} />
-        {open > 0 && (
-          <AbsoluteFill style={{ clipPath: clip }}>
-            <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, background: "#f3ecdc" }} />
-            <div style={{ position: "absolute", left: bx - 105, top: EYE.cy - 30 - 105, width: 210, height: 210, borderRadius: "50%", background: "radial-gradient(circle, #0c0a08 0 30%, #6b4a22 31%, #b8862e 62%, #3d2a14 100%)" }} />
-            <div style={{ position: "absolute", left: bx + 28, top: EYE.cy - 95, width: 26, height: 26, borderRadius: "50%", background: "rgba(255,255,255,0.85)" }} />
-          </AbsoluteFill>
-        )}
-        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, filter: "drop-shadow(0 0 6px rgba(255,200,110,0.5))" }}>
-          <polyline points={pts(upper)} fill="none" stroke={GOLD} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-          {open > 0.02 && <polyline points={pts(lower)} fill="none" stroke={GOLD} strokeWidth={3} strokeLinecap="round" opacity={open} />}
-          {upper.filter((_, i) => i % 6 === 3 && i > 6 && i < N - 6).map(([x, y], i) => {
-            const u = (x - EYE.cx) / EYE.hw;
-            const dir = open > 0.5 ? -1 : 1;
-            return <line key={i} x1={x} y1={y} x2={x + u * 26} y2={y + dir * 38} stroke={GOLD} strokeWidth={3} strokeLinecap="round" />;
-          })}
-        </svg>
+    <AbsoluteFill style={{ background: "#111" }}>
+      <Cam s={1 + 0.06 * between(t, T.look, T.remName)} ox={960} oy={540}>
+        <Img src={P7("plate_L235.jpg")} style={{ position: "absolute", width: 1920, height: 1080, filter: "contrast(1.05)" }} />
+        {EYES.map(([x, y], i) => {
+          const bx = x + 120 * saccade(t + i * 0.02) * still;
+          return <div key={i} style={{ position: "absolute", left: bx - 130, top: y - 90, width: 260, height: 120, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(255,248,235,0.42), rgba(255,248,235,0) 70%)", mixBlendMode: "soft-light", opacity: still }} />;
+        })}
+        {/* 金色小点：眼珠的位置 */}
+        {EYES.map(([x, y], i) => <div key={`d${i}`} style={{ position: "absolute", left: x + 120 * saccade(t + i * 0.02) - 6, top: y - 46, width: 12, height: 12, borderRadius: "50%", background: GOLD, boxShadow: "0 0 14px rgba(255,200,110,0.9)", opacity: 0.85 * still * between(t, T.rem, T.rem + 0.5) }} />)}
       </Cam>
-      <Say text="“我刚才在做梦。”" y={780} size={50} spacing={8} o={fade(t, T.said - 0.1, T.remName + 1, 0.4, 0.4)} />
+      <AbsoluteFill style={{ background: "#fffaf0", opacity: 0.7 * flash }} />
     </AbsoluteFill>
   );
 };
@@ -200,66 +191,28 @@ export const S10: S = ({ t }) => {
   );
 };
 
-// ───────── S11 剪纸猫影：睡 → 站 → 扑向不存在的老鼠 ─────────
-type Pose = { by: number; rx: number; ry: number; rot: number; hx: number; hy: number; hr: number; legs: [number, number, number, number][]; tail: number[] };
-const P0: Pose = { by: -44, rx: 124, ry: 44, rot: 0, hx: 112, hy: -48, hr: 40, legs: [[70, 18, 88, 18], [92, 18, 88, 18], [-80, 18, 88, 18], [-58, 18, 88, 18]], tail: [-114, 4, -40, 76, 74, 40] };
-const P1: Pose = { by: -120, rx: 118, ry: 46, rot: -3, hx: 128, hy: -164, hr: 40, legs: [[74, 22, 2, 96], [96, 22, -4, 96], [-82, 22, -4, 96], [-60, 22, 3, 96]], tail: [-112, -12, -196, -40, -176, -132] };
-const P2: Pose = { by: -210, rx: 142, ry: 40, rot: -14, hx: 158, hy: -262, hr: 38, legs: [[86, 14, 72, 100], [108, 14, 62, 100], [-96, 14, -58, 100], [-74, 14, -66, 100]], tail: [-138, -6, -210, 6, -280, -26] };
-const mixPose = (a: Pose, b: Pose, k: number): Pose => ({
-  by: lerp(a.by, b.by, k), rx: lerp(a.rx, b.rx, k), ry: lerp(a.ry, b.ry, k), rot: lerp(a.rot, b.rot, k), hx: lerp(a.hx, b.hx, k), hy: lerp(a.hy, b.hy, k), hr: lerp(a.hr, b.hr, k),
-  legs: a.legs.map((l, i) => l.map((v, j) => lerp(v, b.legs[i][j], k)) as [number, number, number, number]), tail: a.tail.map((v, i) => lerp(v, b.tail[i], k)),
-});
-const Cat: React.FC<{ x: number; y: number; pose: Pose }> = ({ x, y, pose: P }) => {
-  const c = "#15100c";
-  const a = (P.rot * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
-  const rotp = (px: number, py: number) => [px * ca - py * sa, P.by + px * sa + py * ca];
-  const tp = [0, 2, 4].map((i) => rotp(P.tail[i], P.tail[i + 1]));
-  return (
-    <svg width={900} height={600} viewBox="-450 -500 900 600" style={{ position: "absolute", left: x - 450, top: y - 500, overflow: "visible" }}>
-      <ellipse cx={0} cy={6} rx={150} ry={14} fill="rgba(0,0,0,0.35)" style={{ filter: "blur(8px)" }} transform={`scale(${clamp(1 - (-P.by - 44) / 400, 0.4, 1)},1)`} />
-      <g fill={c} stroke={c} style={{ filter: "url(#rough)" }}>
-        {P.legs.map(([hx, hy, ang, len], i) => {
-          const [sx, sy] = rotp(hx, hy);
-          const r = (ang * Math.PI) / 180;
-          return <line key={i} x1={sx} y1={sy} x2={sx + Math.sin(r) * len} y2={sy + Math.cos(r) * len} strokeWidth={24} strokeLinecap="round" />;
-        })}
-        <ellipse cx={0} cy={P.by} rx={P.rx} ry={P.ry} transform={`rotate(${P.rot} 0 ${P.by})`} />
-        <path d={`M ${tp[0][0]} ${tp[0][1]} Q ${tp[1][0]} ${tp[1][1]} ${tp[2][0]} ${tp[2][1]}`} fill="none" strokeWidth={17} strokeLinecap="round" />
-        <circle cx={P.hx} cy={P.hy} r={P.hr} />
-        <ellipse cx={P.hx + 30} cy={P.hy + 12} rx={22} ry={15} />
-        <polygon points={`${P.hx - 30},${P.hy - 16} ${P.hx - 22},${P.hy - 66} ${P.hx},${P.hy - 34}`} strokeWidth={4} strokeLinejoin="round" />
-        <polygon points={`${P.hx + 6},${P.hy - 36} ${P.hx + 28},${P.hy - 64} ${P.hx + 36},${P.hy - 14}`} strokeWidth={4} strokeLinejoin="round" />
-      </g>
-      <path d={`M ${P.hx + 6} ${P.hy - 6} Q ${P.hx + 16} ${P.hy + 2} ${P.hx + 26} ${P.hy - 6}`} fill="none" stroke="rgba(243,236,220,0.75)" strokeWidth={3} strokeLinecap="round" />
-    </svg>
-  );
-};
+// ───────── S11 睡着的猫（L239）→ 匹配剪辑 → 扑出去的猫（L241）；前面一只虚线老鼠 ─────────
 export const S11: S = ({ t }) => {
-  const up = easeInOut(between(t, T.stand, T.stand + 1.1));
-  const leap = between(t, T.pounce, T.pounce + 0.9);
-  const air = Math.sin(Math.PI * leap);
-  const pose = leap > 0 ? mixPose(P1, P2, easeOut(clamp(air * 1.4))) : mixPose(P0, P1, up);
-  const cx = lerp(720, 1250, easeInOut(leap));
-  const breath = leap === 0 && up === 0 ? 1 + 0.015 * Math.sin(t * 2.4) : 1;
+  const leap = t >= T.pounce - 0.12;
   return (
-    <AbsoluteFill style={{ background: "#231a12" }}>
-      <Img src={P7("paper_card.jpg")} style={{ position: "absolute", width: 1920, height: 1080, filter: "brightness(0.62) sepia(0.3)" }} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 55% 60% at 52% 62%, rgba(255,214,150,0.32) 0%, rgba(0,0,0,0) 60%, rgba(8,5,2,0.7) 100%)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 840, height: 2, background: "rgba(30,22,14,0.35)" }} />
-      <div style={{ transform: `scale(1, ${breath})`, transformOrigin: "720px 840px", position: "absolute", inset: 0 }}>
-        <Cat x={cx} y={840} pose={pose} />
-      </div>
-      {/* 不存在的老鼠：虚线轮廓 */}
-      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: between(t, T.stand + 0.6, T.stand + 1.4) }}>
-        <g fill="none" stroke="rgba(30,22,14,0.7)" strokeWidth={3} strokeDasharray="7 8">
-          <ellipse cx={1480} cy={818} rx={44} ry={22} />
-          <circle cx={1528} cy={806} r={15} />
-          <circle cx={1524} cy={788} r={8} />
-          <path d="M 1436 820 Q 1400 806 1380 830" />
-        </g>
-      </svg>
-      <Aside7 text="（老鼠：我不存在，谢谢）" x={1450} y={735} o={fade(t, T.pounce + 1.0, T.out1 + 1, 0.4, 0.3)} dark />
-      <Src text="Jouvet & Delorme 1965（示意）" o={fade(t, T.cat + 0.4, T.out1 + 1, 0.5, 0.4)} dark />
+    <AbsoluteFill style={{ background: "#14100b" }}>
+      {leap
+        ? <Plate7 src="plate_L241.jpg" t={t} t0={T.pounce - 0.12} t1={T.pounce + 0.6} zoom={[1.42, 1.25]} ox={990} oy={640} />
+        : <Plate7 src="plate_L239.jpg" t={t} t0={T.cat} t1={T.pounce} zoom={[1.0, 1.12]} ox={885} oy={640} />}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 70% at 50% 55%, rgba(0,0,0,0) 55%, rgba(6,4,2,0.55) 100%)" }} />
+      {leap && (
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: between(t, T.pounce + 0.3, T.pounce + 0.9) }}>
+          <g fill="none" stroke={GOLD} strokeWidth={5} strokeDasharray="10 9" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 8px rgba(255,200,110,0.8)) drop-shadow(0 0 2px rgba(0,0,0,0.9))" }}>
+            <ellipse cx={560} cy={840} rx={50} ry={25} />
+            <circle cx={506} cy={826} r={17} />
+            <circle cx={510} cy={806} r={9} />
+            <path d="M 610 842 Q 650 826 672 852" />
+          </g>
+        </svg>
+      )}
+      <Aside7 text="（老鼠：我不存在，谢谢）" x={360} y={720} o={fade(t, T.pounce + 1.0, T.out1 + 1, 0.4, 0.3)} />
+      <Src text="Jouvet & Delorme 1965（示意）" o={fade(t, T.cat + 0.4, T.out1 + 1, 0.5, 0.4) * (leap ? 0 : 1)} />
+      <Src text="Jouvet & Delorme 1965（示意）" o={fade(t, T.cat + 0.4, T.out1 + 1, 0.5, 0.4) * (leap ? 1 : 0)} dark />
     </AbsoluteFill>
   );
 };

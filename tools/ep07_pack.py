@@ -107,6 +107,22 @@ for sid in ("L012", "L024", "L118", "L049", "L103", "L087", "L130", "L005"):
 for sid in ("L012", "L024", "L118"):
     save(cover(src(sid)), f"plate_{sid}.jpg")
 
+# 7) 用户 2026-12-12 发来的素材（L208–L242）：替换代码画的镜头
+# 16:9 大图直接用：放映厅、床在公路上、各种梦
+for sid in ("L208", "L209", "L210", "L212", "L213", "L214", "L215"):
+    save(cover(src(sid)), f"plate_{sid}.jpg")
+# 小图放大成整屏：闭眼（S07）、睡着的猫（S11）、台灯下（S27，取灯和人所在的那一段）
+save(cover(src("L235")), "plate_L235.jpg")
+save(cover(src("L239"), fy=0.4), "plate_L239.jpg")
+save(cover(src("L224"), fy=0.62), "plate_L224.jpg")
+# 扑出去的橘猫：竖图里只取猫那一段
+save(cover(src("L241"), fy=0.75), "plate_L241.jpg")
+# 照片卡：睡眠实验老照片（S06）、闹钟（S24 迟到）、洗衣机（S28）、电灯开关（S30）
+im = src("L230"); im.resize((round(im.width * 900 / im.height), 900), Image.LANCZOS).save(OUT / "print_L230.jpg", quality=92)
+cover(src("L223"), 760, 500, fy=0.55).save(OUT / "card_L223.jpg", quality=92)
+im = src("L222"); im.resize((round(im.width * 800 / im.height), 800), Image.LANCZOS).save(OUT / "print_L222.jpg", quality=92)
+im = src("L218"); im.resize((round(im.width * 900 / im.height), 900), Image.LANCZOS).save(OUT / "print_L218.jpg", quality=92)
+
 # 5) 软木板
 c = np.zeros((H, W, 3), np.float32); c[:] = (150, 104, 62)
 for sc, amp in ((3, 26), (9, 16), (40, 10)):

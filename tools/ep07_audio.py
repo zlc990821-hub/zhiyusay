@@ -179,15 +179,17 @@ whoosh(G.who + 0.3, 2.7, 0.05, 150, 1500, rise=False)
 pen(G.one + 0.2, 1.0, 0.025)
 for a in (G.s1 + 1.0, G.door + 1.6, G.why + 2.0, G.onlyMat + 0.7): whoosh(a, 1.3, 0.035, 200, 2500)
 # S06 记录仪：电机低鸣 + 笔尖沙沙；“半夜，记录笔突然乱跳”
-hum(G.y1951 + 0.2, G.look - G.y1951 + 0.6, 0.008, 60)
-pen(G.y1951 + 0.3, G.jump - G.y1951 - 0.3, 0.012)
+# 先是老照片，镜头在“记录他睡觉时的眼睛”横移到走纸上，记录仪的声音从这里才起
+whoosh(G.eyes - 0.35, 1.2, 0.03, 300, 3000)
+hum(G.eyes + 0.2, G.look - G.eyes + 0.6, 0.008, 60)
+pen(G.eyes + 0.4, G.jump - G.eyes - 0.4, 0.012)
 pen(G.jump, 1.8, 0.06)
 # S07 叫醒：睁眼
 whoosh(G.wake + 0.45, 0.8, 0.03, 800, 5000)
 # S10 锁扣上
 for i in range(5): lock_click(G.locked + 0.1 + i * 0.22 + 0.62, 0.1, (i - 2) * 0.2)
-# S11 猫：起身，扑空落地
-flutter(G.stand, 1.1, 0.02); whoosh(G.pounce, 0.8, 0.06, 400, 4000); thump(G.pounce + 0.85, 0.09, 90)
+# S11 猫：睡着的猫 → 匹配剪辑到扑出去的猫，扑空落地
+whoosh(G.pounce - 0.12, 0.8, 0.06, 400, 4000); thump(G.pounce + 0.85, 0.09, 90)
 # 红叉 + 纸条
 for x in (G.out1 + 0.4, G.out2 + 0.4, G.onlyMat + 0.1): pen(x, 0.3, 0.08); pen(x + 0.25, 0.3, 0.08)
 for n in (G.door + 0.3, G.out2 + 1.4, G.onlyMat + 0.5): card(n, 0.06)

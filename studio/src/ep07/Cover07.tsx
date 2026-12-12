@@ -1,10 +1,10 @@
-// EP07 cover: a dark cinema with one empty seat; on the screen, the sleeper on the cloud (S03 / S34 key image).
+// EP07 cover: the old cinema (L208); on the curtain-screen, the sleeper on the cloud (L193); a light sits on one seat.
 import React from "react";
 import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 import { AbsoluteFill, Img, useVideoConfig } from "remotion";
 import { CoverLayout, CoverText } from "../components/CoverLayout";
 import { loadFonts } from "../components/theme";
-import { Orb, P7 } from "./kit";
+import { Orb, P7, SCREEN, SEAT } from "./kit";
 
 export const EP07_COVER: CoverText = {
   badge: "天元纪元 · 第7期",
@@ -19,24 +19,29 @@ export const Cover07: React.FC = () => {
   const tall = W / H < 1;
   const textBottom = H * (W / H < 0.6 ? 0.6 : tall ? 0.56 : 0.46);
   const avail = H - textBottom;
-  let sh = avail * 0.62, sw = (sh * 16) / 9;
-  if (sw > W * 0.86) { sw = W * 0.86; sh = (sw * 9) / 16; }
-  const seatH = sh * 0.6, seatW = sh * 0.5;
-  const top = textBottom + (avail - sh - seatH * 0.85) / 2;
-  const L = (W - sw) / 2;
-  const seatTop = top + sh * 0.86;
+  // 银幕尺寸：占下半部分可用高度的一半左右，宽度不超过画面 0.8
+  const sw = Math.min(W * 0.8, ((avail * 0.5) * SCREEN.w) / SCREEN.h);
+  const f = Math.max(sw / SCREEN.w, (W / 1920) * 1.03); // 照片至少铺满画面宽度
+  // 银幕顶在钩子句下面；横版里再往上提一点，保证那个亮着的座位留在画面里
+  const py = Math.min(textBottom + avail * 0.06 - SCREEN.y0 * f, H - 90 - SEAT.y * f);
+  const sTop = py + SCREEN.y0 * f;
+  const px = W / 2 - SCREEN.cx * f;
+  const sc = Math.max(SCREEN.w / 1920, SCREEN.h / 1080);
   return (
     <CoverLayout text={EP07_COVER}>
-      <AbsoluteFill style={{ background: "repeating-linear-gradient(90deg, #0b0a10 0px, #120f17 34px, #08070c 68px)" }} />
-      <div style={{ position: "absolute", left: W / 2 - sw, top: top - sh * 0.3, width: sw * 2, height: sh * 1.8, background: "radial-gradient(ellipse, rgba(140,160,215,0.2), rgba(0,0,0,0) 62%)" }} />
-      <div style={{ position: "absolute", left: L, top, width: sw, height: sh, overflow: "hidden", boxShadow: "0 0 80px rgba(160,180,230,0.3)" }}>
-        <Img src={P7("plate_L193.jpg")} style={{ width: sw, height: sh, objectFit: "cover", filter: "brightness(1.05)" }} />
+      <AbsoluteFill style={{ background: "#030305" }} />
+      <div style={{ position: "absolute", left: px, top: py, width: 1920 * f, height: 1080 * f }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${f})`, transformOrigin: "0 0" }}>
+          <Img src={P7("plate_L208.jpg")} style={{ position: "absolute", width: 1920, height: 1080, filter: "brightness(0.8) saturate(0.85)" }} />
+          <div style={{ position: "absolute", left: SCREEN.x0, top: SCREEN.y0, width: SCREEN.w, height: SCREEN.h, overflow: "hidden", boxShadow: "0 0 40px rgba(160,180,230,0.35)" }}>
+            <Img src={P7("plate_L193.jpg")} style={{ position: "absolute", left: (SCREEN.w - 1920 * sc) / 2, top: (SCREEN.h - 1080 * sc) / 2, width: 1920, height: 1080, transform: `scale(${sc})`, transformOrigin: "0 0" }} />
+          </div>
+          <div style={{ position: "absolute", left: SEAT.x - 220, top: SEAT.y - 150, width: 440, height: 300, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(255,210,140,0.5) 0%, rgba(255,180,90,0.12) 45%, rgba(0,0,0,0) 70%)", mixBlendMode: "screen" }} />
+          <Orb x={SEAT.x} y={SEAT.y - 8} r={12} on={1} />
+        </div>
       </div>
-      <div style={{ position: "absolute", left: 0, top: top + sh, width: W, height: H - top - sh, background: "linear-gradient(to bottom, rgba(120,140,190,0.12), rgba(0,0,0,0))" }} />
-      <div style={{ position: "absolute", left: W / 2 - seatW * 1.2, top: seatTop - seatH * 0.2, width: seatW * 2.4, height: seatH * 1.6, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(255,210,140,0.35) 0%, rgba(255,180,90,0.08) 45%, rgba(0,0,0,0) 70%)" }} />
-      <div style={{ position: "absolute", left: W / 2 - seatW / 2, top: seatTop, width: seatW, height: seatH, borderRadius: `${seatW * 0.23}px ${seatW * 0.23}px ${seatW * 0.09}px ${seatW * 0.09}px`, background: "linear-gradient(to bottom, #1c1418, #0b080b)", boxShadow: "inset 0 3px 0 rgba(190,205,245,0.6)" }} />
-      <div style={{ position: "absolute", left: W / 2 - seatW * 0.39, top: seatTop + seatH * 0.1, width: seatW * 0.78, height: seatH * 0.88, borderRadius: `${seatW * 0.19}px ${seatW * 0.19}px ${seatW * 0.07}px ${seatW * 0.07}px`, background: "linear-gradient(to bottom, #3a1f26, #160c10)" }} />
-      <Orb x={W / 2} y={seatTop - sh * 0.05} r={Math.max(8, sh * 0.025)} on={1} />
+      {/* 上半部分压黑：字落在暗处；照片上沿柔和地融进黑里 */}
+      <AbsoluteFill style={{ background: `linear-gradient(to bottom, #030305 0px, #030305 ${Math.max(0, py + 60 * f)}px, rgba(3,3,5,0.55) ${sTop - 20 * f}px, rgba(3,3,5,0) ${sTop + 40 * f}px)` }} />
     </CoverLayout>
   );
 };
