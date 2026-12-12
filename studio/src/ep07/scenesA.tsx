@@ -362,7 +362,7 @@ export const S19: S = ({ t }) => {
         );
       })}
       <Say text="1–2%" y={780} size={84} spacing={4} font={FONT_EN} color={GOLD} o={between(t, T.pct + 0.3, T.pct + 0.9)} />
-      <Src text="Fosse et al., Psychological Science 2003" o={fade(t, T.replay, T.test + 1, 0.5, 0.4)} />
+      <Src text="Fosse et al., J Cogn Neurosci 2003" o={fade(t, T.replay, T.test + 1, 0.5, 0.4)} />
     </AbsoluteFill>
   );
 };

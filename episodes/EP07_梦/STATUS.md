@@ -16,8 +16,14 @@
 - 配音剪辑：`audio/edit.json` → `vo_edit.wav` 265.9s，−16 LUFS；字幕 125 行（`subtitles.txt/json/srt`），对齐完成。
 - 素材包：`tools/ep07_pack.py` → `assets/pack/`（32 张，不入 git），`assets/contact.jpg` 已过目。
 
+- 分镜 `SHOTLIST.md`；画面 `studio/src/ep07/`（软木板排除法、只有一个座位的放映厅、云上睡着的人贯穿）；关键帧全片检查并修正。
+- 音效 `tools/ep07_audio.py`（无配乐）→ `audio/mix.wav`（−16 LUFS）。
+- 封面四比例 `cover/`；发布文案 `PUBLISH.md`。
+- 渲染：`tools/render_chunks.sh EP07 8007 deliver/work/ep07`（可续跑）→ `tools/assemble.sh EP07 deliver/work/ep07 episodes/EP07_梦/audio/mix.wav deliver 65.39 148.47 214.35`。
+
 ## 待确认
-- 下一期（EP08 季终）片名，用来做片尾字（不进配音；暂不做片尾预告）。
+- 下一期（EP08 季终）片名（暂不做片尾预告）。
+- 用户看片反馈。
 
 ## 下一步唯一可执行任务
-- 写 SHOTLIST.md → 搭 `studio/src/ep07/` → 关键帧检查 → 音效 → 渲染 → 封面 → PUBLISH → 交付。
+- 渲染完成 → 合成交付 → 检查时长/响度/体积 → 交付。
