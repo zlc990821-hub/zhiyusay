@@ -58,6 +58,22 @@ def paper_plate(sid, h=H, f=40):
     return c
 
 
+def strip_plate(sid, f=260):
+    """竖图的空白纸面：两边铺一张同色、同起伏的“皱纸”（多尺度模糊噪声），宽羽化接缝"""
+    from PIL import ImageFilter
+    im = src(sid); fg = im.resize((round(im.width * H / im.height), H), Image.LANCZOS)
+    a = np.asarray(fg).astype(np.float32); band = a[:, round(fg.width * 0.78):]
+    col, sd = np.median(band.reshape(-1, 3), 0), band.mean(2).std()
+    n = np.zeros((H, W), np.float32)
+    for sig, w in ((3, 0.5), (12, 1.0), (40, 0.8)):
+        z = Image.fromarray(np.clip(rng.normal(128, 60, (H, W)), 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(sig))
+        z = np.asarray(z).astype(np.float32) - 128; n += w * z / (z.std() + 1e-6)
+    n = n / n.std() * sd
+    c = Image.fromarray(np.clip(col[None, None, :] + n[..., None], 0, 255).astype(np.uint8))
+    feather_paste(c, fg, (W - fg.width) // 2, 0, f)
+    return c
+
+
 def save(im, name):
     im.save(OUT / name, quality=92)
 
@@ -70,7 +86,8 @@ for sid, fy in (("L193", 0.45), ("L181", 0.5), ("L184", 0.5), ("L089", 0.5), ("L
 # 2) L145 搬箱子：做成一张冲洗出来的照片（在画面里当实物摆）
 im = src("L145"); im.resize((round(im.width * 900 / im.height), 900), Image.LANCZOS).save(OUT / "print_L145.jpg", quality=92)
 # 3) 纯色底：同色延展
-for sid in ("L207", "L041", "L100"):
+save(strip_plate("L207"), "plate_L207.jpg")
+for sid in ("L041", "L100"):
     save(paper_plate(sid), f"plate_{sid}.jpg")
 # L044 旧皮箱：黑底，放小一点留出飞照片的空间
 save(paper_plate("L044", h=720, f=60), "plate_L044.jpg")
