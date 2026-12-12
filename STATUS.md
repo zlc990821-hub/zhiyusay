@@ -14,5 +14,5 @@
 - EP04 用户反馈：非常满意。
 - EP05 第5期《量子力学里，“观察”到底改变了什么？》：v2 成片已交付待审（按“一屏一主体”减拼贴），封面四比例、发布文案 `episodes/EP05_观察/PUBLISH.md`，详见 `episodes/EP05_观察/STATUS.md`
 - EP06 第6期《宇宙，会不会是一台计算机？》：文字稿 v2 已确认（用户已配音），成片已交付（无配乐，5:13），封面 / 发布文案已交付；L204 扩图待用户发来后重渲片尾，详见 `episodes/EP06_计算/STATUS.md`
-- EP07 第7期《人为什么会做梦？》：v5 已配音锁定；画面、音效、封面、发布文案完成；12-12 用户发来 35 张素材（L208–L242），已替换代码画的镜头并重渲，正在渲染交付（`tools/render_chunks.sh` + `tools/assemble.sh`），详见 `episodes/EP07_梦/STATUS.md`
+- EP07 第7期《人为什么会做梦？》：v5 已配音锁定；画面、音效、封面、发布文案完成；12-12 用户发来 35 张素材（L208–L242），已替换代码画的镜头并重渲；**已交付**（1080p/720p/分段 + 封面 + 发布文案）（`tools/render_chunks.sh` + `tools/assemble.sh`），详见 `episodes/EP07_梦/STATUS.md`
 - 素材库：L001–L207（L056 起为用户在对话中直接发送，见 `library/README.md` 第三–六批）；Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条）；扩图由用户用豆包做好发来，存 `library/wide/Lxxx_169.jpg`（本地 SD 扩图已停用）
