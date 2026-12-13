@@ -166,10 +166,13 @@ def clock_tick(t0, t1, gain=0.035):
     while t < t1: tick(t, 0.25, gain * (1 if k % 2 else 0.7), 3000 if k % 2 else 2400); t += 0.18; k += 1
 
 # 转场声：撕纸 = 撕；光扫/推 = 轻风；光圈 = 一点亮光
-for a in (G.one, G.body, G.out1, G.out2, G.test, G.loewi, G.back, G.hun): tear(a, 0.07, pan=0.3)
-for a in (G.cat, G.zz, G.practice, G.sum): tear(a, 0.07, pan=-0.3)
-for a in (G.ep, G.look, G.scan, G.what, G.digest, G.y2017, G.zz2, G.riyou): whoosh(a - 0.1, 1.1, 0.045, 300, 3500)
-for a in (0.0, G.weird, G.y1951, G.remName, G.s2, G.s3, G.store, G.far, G.movie, G.watcher, G.maybe): shimmer(a, 0.03, 1568.0, 1.8)
+# 画面比台词早 LEAD 秒开始换（studio/src/ep07/EP07.tsx 的 LEAD），转场声跟着画面走
+LEAD = 0.3
+for a in (G.one, G.body, G.out1 + 0.5, G.out2, G.test, G.loewi, G.back, G.hun): tear(a - LEAD, 0.07, pan=0.3)
+for a in (G.cat, G.zz, G.practice, G.sum): tear(a - LEAD, 0.07, pan=-0.3)
+for a in (G.ep, G.look, G.scan, G.what, G.digest, G.y2017, G.zz2q - 0.8, G.riyou): whoosh(a - LEAD - 0.1, 1.4, 0.045, 300, 3500)
+shimmer(0.0, 0.03, 1568.0, 1.8)
+for a in (G.weird, G.y1951, G.remName, G.s2, G.s3, G.store, G.far, G.movie, G.watcher, G.maybe): shimmer(a - LEAD, 0.03, 1568.0, 1.8)
 
 # S01–S02 考卷在夜里飘
 flutter(0.8, G.ep - 0.8, 0.018)
@@ -189,9 +192,10 @@ whoosh(G.wake + 0.45, 0.8, 0.03, 800, 5000)
 # S10 锁扣上
 for i in range(5): lock_click(G.locked + 0.1 + i * 0.22 + 0.62, 0.1, (i - 2) * 0.2)
 # S11 猫：睡着的猫 → 匹配剪辑到扑出去的猫，扑空落地
-whoosh(G.pounce - 0.12, 0.8, 0.06, 400, 4000); thump(G.pounce + 0.85, 0.09, 90)
+LEAP = G.stand + 1.2  # scenesA.tsx LEAP
+whoosh(LEAP - 0.1, 0.8, 0.06, 400, 4000); thump(LEAP + 0.9, 0.09, 90)
 # 红叉 + 纸条
-for x in (G.out1 + 0.4, G.out2 + 0.4, G.onlyMat + 0.1): pen(x, 0.3, 0.08); pen(x + 0.25, 0.3, 0.08)
+for x in (G.out1 + 1.6, G.out2 + 1.1, G.onlyMat + 0.1): pen(x, 0.3, 0.08); pen(x + 0.25, 0.3, 0.08)
 for n in (G.door + 0.3, G.out2 + 1.4, G.onlyMat + 0.5): card(n, 0.06)
 # S14 两块牌子挂上
 tick(G.writer, -0.2, 0.05, 1800); tick(G.writer + 0.12, 0.2, 0.04, 1500)
@@ -247,11 +251,15 @@ for i in range(5): lock_click(G.heart + 1.4 + i * 0.12 + 0.55, 0.06, (i - 2) * 0
 whoosh(G.editor + 0.4, 1.0, 0.02, 200, 900, rise=False)
 shimmer(G.tian + 0.1, 0.035, 1046.5, 2.6); whoosh(G.notBody - 0.6, G.maybe - G.notBody + 0.8, 0.03, 600, 6000)
 # S34 放映：每换一本片子一声轻响；光落座；惊醒白闪；银幕熄灭
-for a in (G.seat + 0.2, G.seat + 1.6, G.cut + 0.2, G.cut + 1.6, G.next + 0.3): tick(a, 0.0, 0.025, 1100)
+# 换片 = 胶片过片：咔嗒两下
+for a in (G.seat + 0.4, G.cut + 0.3, G.untestable + 0.2, G.next + 0.3): tick(a, 0.0, 0.025, 1100); tick(a + 0.09, 0.0, 0.02, 900)
 ding("E6", G.seat + 0.6, 0.04)
 whoosh(G.jolt + 0.55, 0.3, 0.08, 1500, 9000); thump(G.jolt + 0.75, 0.14, 60)
 switch(G.jolt + 0.9, 0.08)
+# 结尾：那粒光从座位升起，变成月亮（END_IRIS = dunno + 1.1）
+whoosh(G.dunno + 0.05, 1.3, 0.022, 500, 5000)
 shimmer(G.dunno + 0.2, 0.03, 1318.5, 3.0)
+shimmer(G.dunno + 1.2, 0.025, 1760.0, 4.0)
 
 # ───────── room (short synthetic IR) ─────────
 def reverb(x, dec=1.4, wet=0.15, pre=0.015):

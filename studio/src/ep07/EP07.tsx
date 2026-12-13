@@ -12,7 +12,7 @@ import { Finish } from "../ep05/collage";
 import { IrisRing, irisClip, RoughDefs, SweepBeam, sweepClip, TearEdge, tearClip } from "../ep05/fx";
 import { SCREEN_TEXT } from "./fonttext";
 import { S01, S02, S03, S05, S06, S07, S08, S10, S11, S12, S13, S14, S16, S17, S18, S19, S20, EYES, examPos } from "./scenesA";
-import { S22, S23, S24, S25, S26, S27, S28, S29, S29b, S30, S31, S32, S33, S34, HOT_XY } from "./scenesB";
+import { S22, S23, S24, S25, S26, S27, S28, S29, S29b, S30, S31, S32, S33, S34, S36, END_IRIS, HOT_XY, MOON } from "./scenesB";
 import { SUBS, T, T_END } from "./timing";
 
 export { EP07_DURATION } from "./timing";
@@ -45,7 +45,7 @@ export const SHOTS: Shot[] = [
   { a: T.remName, C: S08, tin: "iris", x: EYES[1][0], y: EYES[1][1] - 40 },
   { a: T.body, C: S10, tin: "tear" },
   { a: T.cat, C: S11, tin: "tearL" },
-  { a: T.out1, C: S12, tin: "tear" },
+  { a: T.out1 + 0.5, C: S12, tin: "tear" },
   { a: T.s2, C: S13, tin: "iris", x: 960, y: 540 },
   { a: T.scan, C: S14, tin: "sweep" },
   { a: T.zz, C: S16, tin: "tearL" },
@@ -64,16 +64,17 @@ export const SHOTS: Shot[] = [
   { a: T.movie, C: S29b, tin: "iris", x: 960, y: 540 },
   { a: T.y2017, C: S30, tin: "sweep" },
   { a: T.watcher, C: S31, tin: "iris", x: HOT_XY.x, y: HOT_XY.y },
-  { a: T.zz2, C: S32, tin: "sweep" },
+  { a: T.zz2q - 0.8, C: S32, tin: "sweep" },
   { a: T.hun, C: S33, tin: "tear" },
   { a: T.maybe, C: S34, tin: "iris", x: 956, y: 270 },
+  { a: END_IRIS, C: S36, tin: "iris", x: MOON.x, y: MOON.y, dur: 2.0 },
 ];
 
 const TAGS: Tag[] = [
   { layer: "S", in: T.s1 + 0.3, out: T.zz - 0.2 },
   { layer: "H", in: T.zz + 0.3, out: T.out2 - 0.2 },
   { layer: "S", in: T.out2 + 0.3, out: T.zz2 - 0.2 },
-  { layer: "H", in: T.zz2 + 0.3, out: T.guess - 0.2 },
+  { layer: "H", in: T.zz2q - 0.4, out: T.guess - 0.2 },
   { layer: "T", in: T.guess + 0.1, out: T.next - 0.2 },
 ];
 
@@ -88,12 +89,16 @@ const SubLine: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+/** 画面比这句话早 LEAD 秒开始换（先看到，再听到），转场也放慢，不让画面赶着字跑 */
+export const LEAD = 0.3;
+const DUR: Record<Kind, number> = { iris: 1.4, tear: 1.3, tearL: 1.3, sweep: 1.5, push: 1.2, cut: 0 };
+export const shotStart = (s: Shot) => (s.a > 1 && s.dur === undefined ? s.a - LEAD : s.a);
 const ShotLayer: React.FC<{ t: number }> = ({ t }) => {
   let i = SHOTS.length - 1;
-  while (i > 0 && t < SHOTS[i].a) i--;
+  while (i > 0 && t < shotStart(SHOTS[i])) i--;
   const cur = SHOTS[i], prev = SHOTS[i - 1];
-  const dur = cur.dur ?? (cur.tin === "push" ? 0.9 : cur.tin === "cut" ? 0 : 1.0);
-  const p = dur > 0 ? clamp((t - cur.a) / dur) : 1;
+  const dur = cur.dur ?? DUR[cur.tin];
+  const p = dur > 0 ? clamp((t - shotStart(cur)) / dur) : 1;
   const C = cur.C;
   if (p >= 1 || !prev) return <C t={t} />;
   const P = prev.C;

@@ -5,7 +5,7 @@ import { clamp, easeInOut, easeOut, fade, rng } from "../components/anim";
 import { Stamp } from "../ep05/fx";
 import { Aside7, Board, CARD_X, CARD_Y, Cam, ExamPaper, FONT_EN, FONT_KAI, Focus, GOLD, Lecture, Lock, Orb, P7, Plate7, Print, SEAT, Say, Src, Stroke, Theater, Xuan, between, lerp } from "./kit";
 import { LOCKS, NightStars } from "./scenesA";
-import { T } from "./timing";
+import { T, T_END } from "./timing";
 
 type S = React.FC<{ t: number }>;
 
@@ -300,41 +300,80 @@ export const S33: S = ({ t }) => {
   );
 };
 
-// ───────── S34–S36 放映厅：那颗光坐在台下 → 惊醒 → 空座位 → 黑 ─────────
-const REELS: [number, string][] = [[0, "plate_L214.jpg"], [1, "plate_L213.jpg"], [2, "plate_L215.jpg"], [3, "plate_L209.jpg"], [4, "plate_L212.jpg"]];
-export const S34: S = ({ t }) => {
-  const reelT = [T.maybe, T.seat + 0.2, T.seat + 1.6, T.cut + 0.2, T.cut + 1.6];
-  let reel = 0;
-  reelT.forEach((a, i) => { if (t >= a) reel = i; });
-  const exam = t >= T.next + 0.3;
-  const flash = fade(t, T.jolt + 0.75, T.jolt + 1.35, 0.06, 0.5);
-  const off = 1 - easeOut(between(t, T.jolt + 0.85, T.jolt + 1.6));
-  const land = easeInOut(between(t, T.maybe + 0.1, T.seat + 0.6));
-  const ox = lerp(956, SEAT.x, land), oy = lerp(270, SEAT.y - 8, land);
-  const orb = (1 - between(t, T.jolt + 0.85, T.jolt + 1.3));
-  const ember = fade(t, T.jolt + 1.4, T.dunno + 3.2, 1.0, 1.4) * (t > T.dunno ? 0.7 + 0.3 * Math.sin((t - T.dunno) * 3) : 0.6);
-  const push = easeInOut(between(t, T.whoLast - 0.5, T.dunno + 3));
+// ───────── S34–S35 放映厅：那颗光坐在台下 → 惊醒 → 空座位 ─────────
+/** 银幕上一部又一部的梦。换片像胶片过片：下一格从下面顶上来，中间一道黑片框，带一下放映机的闪 */
+const REELS: [string, number][] = [["plate_L214.jpg", -99], ["plate_L213.jpg", T.seat + 0.4], ["plate_L215.jpg", T.cut + 0.3], ["plate_L212.jpg", T.untestable + 0.2], ["EXAM", T.next + 0.3]];
+const ADV = 0.6;
+const ReelFrame: React.FC<{ src: string; at: number; t: number; y: number }> = ({ src, at, t, y }) => {
+  const z = 1 + 0.035 * clamp((t - at) / 3.5);
+  return src === "EXAM" ? (
+    <AbsoluteFill style={{ transform: `translateY(${y}px)`, background: "radial-gradient(ellipse at 50% 45%, #13224a 0%, #050916 100%)" }}>
+      <ExamPaper x={960} y={540} w={520} rot={-5 + 2 * Math.sin(t)} />
+    </AbsoluteFill>
+  ) : (
+    <Img src={P7(src)} style={{ position: "absolute", left: 0, top: y, width: 1920, height: 1080, transform: `scale(${z})` }} />
+  );
+};
+const Reel: React.FC<{ t: number }> = ({ t }) => {
+  let i = 0;
+  REELS.forEach(([, a], j) => { if (t >= a) i = j; });
+  const p = i > 0 ? easeInOut(clamp((t - REELS[i][1]) / ADV)) : 1;
+  const H = 1180; // 一格 + 片框
   return (
-    <AbsoluteFill style={{ background: "#040509" }}>
-      <Focus k={push} s={1.6} cx={SEAT.x} cy={SEAT.y - 60}>
-        <Theater k={1} on={off} seatGlow={orb * between(t, T.seat, T.seat + 0.8)}
-          extra={<>
-            {/* 结尾：放映厅慢慢沉进黑里，只剩那一粒光 */}
-            <div style={{ position: "absolute", left: -400, top: -400, width: 2720, height: 1880, background: "#000", opacity: easeInOut(between(t, T.whoLast + 1.5, T.dunno + 2.4)) }} />
-            <Orb x={ox} y={oy} r={12} on={orb} cool={land < 0.6} />
-            <Orb x={SEAT.x} y={SEAT.y - 8} r={3} on={ember} />
-          </>}>
-          {exam ? (
-            <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #13224a 0%, #050916 100%)" }}>
-              <ExamPaper x={960} y={540} w={520} rot={-5 + 2 * Math.sin(t)} />
-            </AbsoluteFill>
-          ) : (
-            <Img src={P7(REELS[reel][1])} style={{ width: 1920, height: 1080, transform: `scale(${1 + 0.03 * ((t - reelT[reel]) % 3)})` }} />
-          )}
-        </Theater>
-      </Focus>
-      <Say text="猜想 · 今天还无法检验" y={60} size={32} spacing={8} color="rgba(242,207,138,0.85)" o={fade(t, T.untestable + 0.3, T.next + 0.6, 0.5, 0.5)} />
-      <AbsoluteFill style={{ background: "#fffaf0", opacity: flash * 0.85 }} />
+    <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+      {p < 1 && <ReelFrame src={REELS[i - 1][0]} at={REELS[i - 1][1]} t={t} y={-H * p} />}
+      {p < 1 && <div style={{ position: "absolute", left: 0, top: 1080 - H * p, width: 1920, height: 100, background: "#050505" }} />}
+      <ReelFrame src={REELS[i][0]} at={REELS[i][1]} t={t} y={p < 1 ? H * (1 - p) : 0} />
+      {p < 1 && <AbsoluteFill style={{ background: "#fff8ea", opacity: 0.22 * Math.sin(Math.PI * p) }} />}
     </AbsoluteFill>
   );
 };
+export const REEL_TIMES = REELS.slice(1).map(([, a]) => a);
+
+/** 结尾：那粒光从座位上升起，变成 L209 里的月亮 */
+export const MOON = { x: 1118, y: 295 };
+export const END_IRIS = T.dunno + 1.1;
+const PUSH = { s: 1.3, cx: SEAT.x, cy: SEAT.y - 60 };
+const focusPt = (k: number, x: number, y: number) => {
+  const sc = 1 + (PUSH.s - 1) * k;
+  return { x: PUSH.cx + (x - PUSH.cx) * sc + (960 - PUSH.cx) * k, y: PUSH.cy + (y - PUSH.cy) * sc + (540 - PUSH.cy) * k };
+};
+export const S34: S = ({ t }) => {
+  const flash = fade(t, T.jolt + 0.75, T.jolt + 1.35, 0.06, 0.6);
+  const off = 1 - easeOut(between(t, T.jolt + 0.85, T.jolt + 1.6));
+  const land = easeInOut(between(t, T.maybe + 0.1, T.seat + 0.6));
+  const ox = lerp(956, SEAT.x, land), oy = lerp(270, SEAT.y - 8, land);
+  const orb = 1 - between(t, T.jolt + 0.85, T.jolt + 1.3);
+  const push = easeInOut(between(t, T.whoLast - 0.5, T.dunno + 1.0));
+  const dark = easeInOut(between(t, T.whoLast + 1.6, T.dunno + 0.6));
+  // 空座位上那一点余光：问“是谁”时慢慢亮起；“继续探索”时升起来，飞到月亮的位置
+  const ember = between(t, T.whoLast + 0.6, T.whoLast + 2.0) * (0.75 + 0.25 * Math.sin((t - T.whoLast) * 3));
+  const rise = easeInOut(between(t, T.dunno + 0.05, END_IRIS + 0.1));
+  const seat = focusPt(push, SEAT.x, SEAT.y - 8);
+  const ex = lerp(seat.x, MOON.x, rise), ey = lerp(seat.y, MOON.y, rise);
+  return (
+    <AbsoluteFill style={{ background: "#040509" }}>
+      <Focus k={push} s={PUSH.s} cx={PUSH.cx} cy={PUSH.cy}>
+        <Theater k={1} on={off} seatGlow={orb * between(t, T.seat, T.seat + 0.8)}
+          extra={<>
+            <div style={{ position: "absolute", left: -400, top: -400, width: 2720, height: 1880, background: "#000", opacity: 0.88 * dark }} />
+            <Orb x={ox} y={oy} r={12} on={orb} cool={land < 0.6} />
+          </>}>
+          <Reel t={t} />
+        </Theater>
+      </Focus>
+      <Orb x={ex} y={ey} r={lerp(4, 11, rise)} on={ember} />
+      <Say text="猜想 · 今天还无法检验" y={60} size={32} spacing={8} color="rgba(242,207,138,0.85)" o={fade(t, T.untestable + 0.3, T.next + 0.6, 0.5, 0.5)} />
+      <AbsoluteFill style={{ background: "#fffaf0", opacity: flash * 0.8 }} />
+    </AbsoluteFill>
+  );
+};
+
+// ───────── S36 不知道，所以继续探索：月光照进夜海（L209），慢慢推近，最后一秒半沉入黑 ─────────
+export const S36: S = ({ t }) => (
+  <AbsoluteFill style={{ background: "#05070c" }}>
+    <Plate7 src="plate_L209.jpg" t={t} t0={END_IRIS} t1={T_END + 1} zoom={[1.0, 1.1]} ox={MOON.x} oy={MOON.y + 160} />
+    <Orb x={MOON.x} y={MOON.y} r={11} on={1 - between(t, END_IRIS + 0.6, END_IRIS + 2.4)} />
+    <AbsoluteFill style={{ background: "#000", opacity: easeInOut(between(t, T_END - 0.5, T_END + 0.95)) }} />
+  </AbsoluteFill>
+);

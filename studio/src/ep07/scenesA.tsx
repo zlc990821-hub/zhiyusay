@@ -192,16 +192,18 @@ export const S10: S = ({ t }) => {
 };
 
 // ───────── S11 睡着的猫（L239）→ 匹配剪辑 → 扑出去的猫（L241）；前面一只虚线老鼠 ─────────
+/** 睡猫 → 扑猫的切点：“站了起来”说完一半就扑出去，扑猫留足 3 秒 */
+export const LEAP = T.stand + 1.2;
 export const S11: S = ({ t }) => {
-  const leap = t >= T.pounce - 0.12;
+  const leap = t >= LEAP;
   return (
     <AbsoluteFill style={{ background: "#14100b" }}>
       {leap
-        ? <Plate7 src="plate_L241.jpg" t={t} t0={T.pounce - 0.12} t1={T.pounce + 0.6} zoom={[1.42, 1.25]} ox={990} oy={640} />
-        : <Plate7 src="plate_L239.jpg" t={t} t0={T.cat} t1={T.pounce} zoom={[1.0, 1.12]} ox={885} oy={640} />}
+        ? <Plate7 src="plate_L241.jpg" t={t} t0={LEAP} t1={T.out1 + 1.2} zoom={[1.4, 1.22]} ox={990} oy={640} />
+        : <Plate7 src="plate_L239.jpg" t={t} t0={T.cat} t1={LEAP} zoom={[1.0, 1.1]} ox={885} oy={640} />}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 70% at 50% 55%, rgba(0,0,0,0) 55%, rgba(6,4,2,0.55) 100%)" }} />
       {leap && (
-        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: between(t, T.pounce + 0.3, T.pounce + 0.9) }}>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: between(t, T.pounce, T.pounce + 0.6) }}>
           <g fill="none" stroke={GOLD} strokeWidth={5} strokeDasharray="10 9" strokeLinecap="round" style={{ filter: "drop-shadow(0 0 8px rgba(255,200,110,0.8)) drop-shadow(0 0 2px rgba(0,0,0,0.9))" }}>
             <ellipse cx={560} cy={840} rx={50} ry={25} />
             <circle cx={506} cy={826} r={17} />
@@ -210,7 +212,7 @@ export const S11: S = ({ t }) => {
           </g>
         </svg>
       )}
-      <Aside7 text="（老鼠：我不存在，谢谢）" x={360} y={720} o={fade(t, T.pounce + 1.0, T.out1 + 1, 0.4, 0.3)} />
+      <Aside7 text="（老鼠：我不存在，谢谢）" x={360} y={720} o={fade(t, T.pounce + 0.6, T.out1 + 1.2, 0.4, 0.3)} />
       <Src text="Jouvet & Delorme 1965（示意）" o={fade(t, T.cat + 0.4, T.out1 + 1, 0.5, 0.4) * (leap ? 0 : 1)} />
       <Src text="Jouvet & Delorme 1965（示意）" o={fade(t, T.cat + 0.4, T.out1 + 1, 0.5, 0.4) * (leap ? 1 : 0)} dark />
     </AbsoluteFill>
@@ -223,7 +225,7 @@ export const S12: S = ({ t }) => {
   return (
     <AbsoluteFill>
       <Focus k={k} s={1.9} cx={CARD_X[1]} cy={CARD_Y + 80}>
-        <Board t={t} x={[T.out1 + 0.4]} notes={[["锁在门外", T.door + 0.3]]} />
+        <Board t={t} x={[T.out1 + 1.6]} notes={[["锁在门外", T.door + 0.5]]} />
       </Focus>
     </AbsoluteFill>
   );
@@ -277,7 +279,7 @@ export const S17: S = ({ t }) => {
   return (
     <AbsoluteFill>
       <Focus k={k} s={1.9} cx={CARD_X[2]} cy={CARD_Y + 80}>
-        <Board t={t} x={[-99, T.out2 + 0.4]} notes={[["锁在门外", -99], ["下班了", T.out2 + 1.4]]} />
+        <Board t={t} x={[-99, T.out2 + 1.1]} notes={[["锁在门外", -99], ["下班了", T.out2 + 1.9]]} />
       </Focus>
     </AbsoluteFill>
   );
