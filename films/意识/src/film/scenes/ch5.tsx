@@ -270,13 +270,49 @@ function source(g: G, t: number) {
   // ---- 只剩一缕光，往上看不到头 ----
   const a0 = 1 - ramp(t, B(45) - 0.05, B(45) + 0.3);
   if (a0 > 0) {
-    drawStrand(g, 960, -60, 960, 1140, a0 * ramp(t, B(42) - 0.3, B(42) + 0.6), t, 1, 2.4);
-    // 往上走的感觉：光尘往下落
-    for (let i = 0; i < 40; i++) {
-      const y = ((t - B(42)) * 160 + hash(i * 3.1) * 1200) % 1200 - 60;
-      dot(g, 960 + (hash(i * 7.7) - 0.5) * 1400, y, 3 + hash(i) * 4, MOONC, 0.35 * a0);
+    const aIn = a0 * ramp(t, B(42) - 0.3, B(42) + 0.6);
+    // 镜头顺着这缕光往上走，越走越快
+    const tau = Math.max(0, t - B(42) + 0.3);
+    const climb = 180 * tau + 70 * tau * tau;
+    const speed = 180 + 140 * tau;
+    // 顶上越来越亮：在靠近源头
+    const near = ramp(t, B(42) + 0.4, B(45), ease.in2);
+    dot(g, 960, -60, 380 + 420 * near, MOONC, (0.08 + 0.3 * near) * aIn);
+    // 穿过一层又一层的光环
+    g.save();
+    for (let k = 0; k < 6; k++) {
+      const y = ((climb * 0.9 + k * 260) % 1560) - 240;
+      const d = (y + 240) / 1560; // 0 顶上远处 → 1 下面近处
+      const rx = 120 + 760 * d * d;
+      const ry = 14 + 70 * d * d;
+      g.strokeStyle = `rgba(${MOONC},${0.38 * aIn * Math.sin(Math.PI * d)})`;
+      g.lineWidth = 1 + 2 * d;
+      g.beginPath();
+      g.ellipse(960, y, rx, ry, 0, 0, Math.PI * 2);
+      g.stroke();
     }
-    dot(g, 960, -40, 500, MOONC, 0.25 * ramp(t, B(44, 2), B(45)) * a0);
+    g.restore();
+    drawStrand(g, 960, -60, 960, 1140, aIn, t, 1, 2.4);
+    // 光沿着这一缕往上跑
+    for (let k = 0; k < 5; k++) {
+      const y = 1140 - ((tau * 520 + k * 260) % 1300);
+      dot(g, 960, y, 26, '235,245,255', 0.85 * aIn);
+    }
+    // 光尘往下掠过，速度越快拖得越长
+    g.save();
+    g.lineCap = 'round';
+    for (let i = 0; i < 70; i++) {
+      const x = 960 + (hash(i * 7.7) - 0.5) * 1700;
+      const y = ((climb * (0.6 + hash(i * 2.9) * 0.8) + hash(i * 3.1) * 1300) % 1300) - 80;
+      const len = Math.min(90, speed * (0.03 + 0.05 * hash(i * 4.4)));
+      g.strokeStyle = `rgba(${MOONC},${(0.25 + 0.35 * hash(i)) * aIn})`;
+      g.lineWidth = 1.5 + 2 * hash(i * 9.1);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x, y - len);
+      g.stroke();
+    }
+    g.restore();
   }
   // ---- 光球整个亮起，千万缕光垂向无数个人，其中一缕连到眼前这一个 ----
   const a1 = ramp(t, B(45) - 0.05, B(45) + 0.25) * (1 - ramp(t, B(47) - 0.3, B(47) + 0.3, ease.inOut2));
