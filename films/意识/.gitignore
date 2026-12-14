@@ -1,0 +1,7 @@
+node_modules/
+out/
+public/audio.wav
+*.done
+public/sat/
+public/terrain/
+public/world/
