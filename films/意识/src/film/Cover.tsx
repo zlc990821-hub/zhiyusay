@@ -38,7 +38,8 @@ function art(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillRect(0, 0, w, h);
   g.setTransform(1, 0, 0, 1, (w - 1920) / 2, (h - 1080) / 2);
   dot(g, 960, 160, 760, MOONC, 0.16);
-  drawPlane(g, PS, 0.7, T);
+  // 地面往近处多铺一截：竖版封面下面多出来的部分也有地面（两条边和 PS 在同一直线上）
+  drawPlane(g, {cx: 960, yn: 1480, yf: 780, wn: 2647, wf: 640}, 0.7, T, 18);
   g.save();
   g.globalCompositeOperation = 'lighter';
   CROWD.forEach(({ex, ey}) => {
@@ -68,7 +69,7 @@ function art(g: CanvasRenderingContext2D, w: number, h: number) {
   sh.addColorStop(0, 'rgba(11,10,8,0.7)');
   sh.addColorStop(1, 'rgba(11,10,8,0)');
   g.fillStyle = sh;
-  g.fillRect(500, 250, 920, 440);
+  g.fillRect(0, 0, 1920, 1080);
 }
 
 const Art: React.FC<{w: number; h: number}> = ({w, h}) => {
