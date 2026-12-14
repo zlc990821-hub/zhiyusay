@@ -1,0 +1,529 @@
+{
+ "_说明": "第 06 期「意识」vibe 版的字幕表。at 写 [小节, 拍]（霓虹兔《Vibe知识大赏》，4/4，见 bars.ts），或 {\"t\": 秒}。每句停到下一句开始前 0.12 秒；quote 是引文卡，底部不出字幕。音乐从成片 0 秒开始（pre = 0）。",
+ "pre": 0,
+ "subs": [
+  {
+   "id": "h1",
+   "at": {
+    "t": 0.3
+   },
+   "zh": "每天晚上，你都会消失一会儿。",
+   "en": "Every night, you disappear for a while.",
+   "hl": "消失"
+  },
+  {
+   "id": "h2",
+   "at": [
+    2,
+    2
+   ],
+   "zh": "没有梦的深睡里，没有「你」在经历任何事。",
+   "en": "In deep, dreamless sleep, there is no \"you\" experiencing anything."
+  },
+  {
+   "id": "h3",
+   "at": [
+    4,
+    0
+   ],
+   "zh": "早上醒来，它又回来了。",
+   "en": "In the morning, it comes back."
+  },
+  {
+   "id": "h4",
+   "at": [
+    5,
+    2
+   ],
+   "zh": "它去了哪里？",
+   "en": "Where did it go?"
+  },
+  {
+   "id": "h5",
+   "at": [
+    6,
+    2
+   ],
+   "zh": "或者说：它本来，在哪里？",
+   "en": "Or rather: where was it in the first place?"
+  },
+  {
+   "id": "h6",
+   "at": [
+    8,
+    0
+   ],
+   "zh": "它有个名字。",
+   "en": "It has a name.",
+   "end": [
+    9,
+    0
+   ]
+  },
+  {
+   "id": "title",
+   "at": [
+    9,
+    0
+   ],
+   "zh": "",
+   "en": "",
+   "end": [
+    11,
+    0
+   ]
+  },
+  {
+   "id": "n1",
+   "at": [
+    11,
+    0
+   ],
+   "zh": "1998 年，神经科学家和哲学家打了个赌。",
+   "en": "In 1998, a neuroscientist and a philosopher made a bet."
+  },
+  {
+   "id": "n2",
+   "at": [
+    12,
+    2
+   ],
+   "zh": "赌 25 年内，找到大脑产生意识的机制。",
+   "en": "That within 25 years, we'd find how the brain produces consciousness."
+  },
+  {
+   "id": "n3",
+   "at": [
+    14,
+    0
+   ],
+   "zh": "赌注：一箱好酒。",
+   "en": "The stake: a case of fine wine.",
+   "hl": "一箱好酒"
+  },
+  {
+   "id": "n4",
+   "at": [
+    15,
+    0
+   ],
+   "zh": "大脑里约有 860 亿个神经元。",
+   "en": "The brain holds about 86 billion neurons.",
+   "hl": "860 亿"
+  },
+  {
+   "id": "n5",
+   "at": [
+    16,
+    2
+   ],
+   "zh": "其中约 690 亿个，在后脑的小脑里。",
+   "en": "About 69 billion of them sit in the cerebellum.",
+   "hl": "690 亿"
+  },
+  {
+   "id": "n6",
+   "at": [
+    18,
+    0
+   ],
+   "zh": "可有一位女子，天生没有小脑。",
+   "en": "Yet one woman was born without a cerebellum."
+  },
+  {
+   "id": "n7",
+   "at": [
+    19,
+    2
+   ],
+   "zh": "她走路不稳，可意识清清楚楚。",
+   "en": "She walks unsteadily, but she is fully conscious."
+  },
+  {
+   "id": "n8",
+   "at": [
+    21,
+    0
+   ],
+   "zh": "笛卡尔说：灵魂的主座，在松果体。",
+   "en": "Descartes: the soul's principal seat is the pineal gland."
+  },
+  {
+   "id": "n9",
+   "at": [
+    22,
+    2
+   ],
+   "zh": "后来发现，它主要管的是：你什么时候犯困。",
+   "en": "It turned out it mostly decides when you feel sleepy.",
+   "hl": "犯困"
+  },
+  {
+   "id": "n10",
+   "at": [
+    24,
+    0
+   ],
+   "zh": "1960 年代，为治癫痫，有人的左右脑被切开。",
+   "en": "In the 1960s, to treat epilepsy, surgeons split patients' brains in two."
+  },
+  {
+   "id": "n11",
+   "at": [
+    25,
+    2
+   ],
+   "zh": "只给右脑看「钥匙」，嘴说：什么也没看见。",
+   "en": "Show \"key\" to the right brain only, and the mouth says: I saw nothing."
+  },
+  {
+   "id": "n12",
+   "at": [
+    27,
+    0
+   ],
+   "zh": "左手却把钥匙摸了出来。",
+   "en": "Yet the left hand picks out the key."
+  },
+  {
+   "id": "n13",
+   "at": [
+    28,
+    0
+   ],
+   "zh": "那么，哪一个才是「他」？",
+   "en": "So which one is \"him\"?"
+  },
+  {
+   "id": "n14",
+   "at": [
+    29,
+    2
+   ],
+   "zh": "2023 年，赌约到期，神经科学家认输。",
+   "en": "In 2023, the bet came due. The neuroscientist conceded.",
+   "hl": "认输"
+  },
+  {
+   "id": "n15",
+   "at": [
+    31,
+    0
+   ],
+   "zh": "2025 年，两大理论正面对决，谁也没赢。",
+   "en": "In 2025, two leading theories went head to head. Neither won."
+  },
+  {
+   "id": "p1",
+   "at": [
+    33,
+    0
+   ],
+   "zh": "赢了酒的哲学家说：难的不是找位置。",
+   "en": "The philosopher who won says the hard part isn't finding the place."
+  },
+  {
+   "id": "p2",
+   "at": [
+    34,
+    2
+   ],
+   "zh": "你能测出红光的波长：约 700 纳米。",
+   "en": "You can measure red light: about 700 nanometres.",
+   "hl": "700 纳米"
+  },
+  {
+   "id": "p3",
+   "at": [
+    36,
+    0
+   ],
+   "zh": "却测不出，「红」在你眼里是什么样子。",
+   "en": "But not what red looks like to you."
+  },
+  {
+   "id": "p4",
+   "at": [
+    37,
+    0
+   ],
+   "zh": "1995 年，他把这叫作「困难问题」。",
+   "en": "In 1995, he called this \"the hard problem\".",
+   "hl": "困难问题"
+  },
+  {
+   "id": "b1",
+   "at": [
+    38,
+    2
+   ],
+   "zh": "《楞严经》里，阿难也找过它。",
+   "en": "In the Śūraṅgama Sūtra, Ānanda searched for it too."
+  },
+  {
+   "id": "b2",
+   "at": [
+    40,
+    0
+   ],
+   "zh": "在身内？身外？眼睛里？闭眼的黑暗里？……",
+   "en": "Inside the body? Outside? In the eyes? In the dark behind closed eyes?"
+  },
+  {
+   "id": "b3",
+   "at": [
+    41,
+    2
+   ],
+   "zh": "七个地方，佛陀一一说：不对。",
+   "en": "Seven places. The Buddha rejected every one."
+  },
+  {
+   "id": "x1",
+   "at": [
+    43,
+    0
+   ],
+   "zh": "会不会，它根本不在任何一处？",
+   "en": "What if it isn't in any place at all?",
+   "end": [
+    44,
+    3.4
+   ]
+  },
+  {
+   "id": "r1",
+   "at": [
+    45,
+    0
+   ],
+   "zh": "一根灯条，转得够快，",
+   "en": "Spin a single strip of light fast enough,"
+  },
+  {
+   "id": "r2",
+   "at": [
+    46,
+    2
+   ],
+   "zh": "空中就浮出一整幅画。",
+   "en": "and a whole picture floats in the air."
+  },
+  {
+   "id": "r3",
+   "at": [
+    48,
+    0
+   ],
+   "zh": "你看到的世界，就是这样一幅画。",
+   "en": "The world you see is a picture like this."
+  },
+  {
+   "id": "r4",
+   "at": [
+    49,
+    2
+   ],
+   "zh": "画后面，是一颗更高维的球，在高速激荡。",
+   "en": "Behind it, a higher-dimensional sphere, vibrating at speed."
+  },
+  {
+   "id": "r5",
+   "at": [
+    51,
+    0
+   ],
+   "zh": "身体、时间、万物，都是它投在低维的光影。",
+   "en": "Body, time, all things: its light cast into lower dimensions."
+  },
+  {
+   "id": "r6",
+   "at": [
+    52,
+    2
+   ],
+   "zh": "意识不在画里。",
+   "en": "Consciousness is not in the picture."
+  },
+  {
+   "id": "r7",
+   "at": [
+    53,
+    2
+   ],
+   "zh": "它在画外，是看着这幅画的那一个。",
+   "en": "It is outside: the one watching the picture.",
+   "hl": "看着这幅画"
+  },
+  {
+   "id": "r8",
+   "at": [
+    55,
+    0
+   ],
+   "zh": "大脑不制造它。大脑是那块屏。",
+   "en": "The brain doesn't make it. The brain is the screen."
+  },
+  {
+   "id": "r9",
+   "at": [
+    56,
+    2
+   ],
+   "zh": "1898 年，詹姆斯说：大脑也许像彩色玻璃。",
+   "en": "In 1898, William James suggested the brain may be like coloured glass."
+  },
+  {
+   "id": "r10",
+   "at": [
+    58,
+    0
+   ],
+   "zh": "光不是玻璃造的，玻璃只是让它透过来。",
+   "en": "The glass doesn't make the light. It only lets it through."
+  },
+  {
+   "id": "r11",
+   "at": [
+    59,
+    2
+   ],
+   "zh": "睡着、麻醉时，暗下去的是玻璃，",
+   "en": "In sleep or anaesthesia, it's the glass that goes dark,"
+  },
+  {
+   "id": "r12",
+   "at": [
+    61,
+    0
+   ],
+   "zh": "光，一直都在。",
+   "en": "The light never left."
+  },
+  {
+   "id": "o1",
+   "at": [
+    62,
+    2
+   ],
+   "zh": "《楞严经》里，佛陀问六十二岁的国王：",
+   "en": "In the same sutra, the Buddha asks a king of sixty-two:"
+  },
+  {
+   "id": "o2",
+   "at": [
+    64,
+    0
+   ],
+   "zh": "你三岁就看恒河，今天这个「看」老了吗？",
+   "en": "You've watched the Ganges since you were three. Has the seeing grown old?"
+  },
+  {
+   "id": "o3",
+   "at": [
+    65,
+    2
+   ],
+   "zh": "国王说：没有。",
+   "en": "The king says: it has not."
+  },
+  {
+   "id": "q1",
+   "at": [
+    66,
+    2
+   ],
+   "zh": "汝面虽皱|而此见精|性未曾皱",
+   "en": "Your face has wrinkled. This seeing never has.",
+   "quote": true,
+   "end": [
+    69,
+    0
+   ]
+  },
+  {
+   "id": "o4",
+   "at": [
+    69,
+    0
+   ],
+   "zh": "向内去找这个「看的人」，就叫修真。",
+   "en": "Turning inward to find this watcher: that is called cultivating the true."
+  },
+  {
+   "id": "o5",
+   "at": [
+    70,
+    2
+   ],
+   "zh": "从三岁到此刻，你看见的东西全变了。",
+   "en": "From three until now, everything you've seen has changed."
+  },
+  {
+   "id": "o6",
+   "at": [
+    72,
+    0
+   ],
+   "zh": "那个一直在看的，是谁？",
+   "en": "Who is the one who has been watching all along?",
+   "end": [
+    74,
+    0
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "at": [
+    11,
+    0
+   ],
+   "n": "一",
+   "zh": "脑科学",
+   "en": "NEUROSCIENCE"
+  },
+  {
+   "at": [
+    33,
+    0
+   ],
+   "n": "二",
+   "zh": "哲学",
+   "en": "PHILOSOPHY"
+  },
+  {
+   "at": [
+    38,
+    2
+   ],
+   "n": "三",
+   "zh": "佛经",
+   "en": "BUDDHIST SUTRA"
+  },
+  {
+   "at": [
+    45,
+    0
+   ],
+   "n": "四",
+   "zh": "维度",
+   "en": "DIMENSIONS"
+  },
+  {
+   "at": [
+    62,
+    2
+   ],
+   "n": "五",
+   "zh": "观察者",
+   "en": "THE OBSERVER"
+  }
+ ],
+ "refsAt": [
+  74,
+  0
+ ],
+ "refsDur": 6.5,
+ "outroDur": 8
+}

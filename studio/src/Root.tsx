@@ -4,6 +4,7 @@ import { FontSpecimen } from "./FontSpecimen";
 import { Intro } from "./brand/Intro";
 import { Death, DEATH_FRAMES } from "./ep05/Death";
 import { Vibe, VIBE_FRAMES } from "./ep05v/Vibe";
+import { Vibe as Vibe06, VIBE_FRAMES as VIBE06_FRAMES } from "./ep06v/Vibe";
 import { Outro } from "./brand/Outro";
 import { Opening, OPENING_FRAMES } from "./ep01/Opening";
 import { GlassRoot, GLASS_FRAMES } from "./ep01/Glass";
@@ -49,6 +50,7 @@ export const Root: React.FC = () => (
     <Composition id="Ep02" component={Ep02} durationInFrames={EP02_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Ep05Death" component={Death} durationInFrames={DEATH_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Ep05Vibe" component={Vibe} durationInFrames={VIBE_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="Ep06Vibe" component={Vibe06} durationInFrames={VIBE06_FRAMES} fps={30} width={1920} height={1080} />
     <Composition id="Ep01Souls" component={SoulsRoot} durationInFrames={SOULS_FRAMES} fps={30} width={1920} height={1080} />
   </>
 );
