@@ -11,6 +11,14 @@ src = sys.argv[1] if len(sys.argv) > 1 else "out/score.wav"
 dst = sys.argv[2] if len(sys.argv) > 2 else "public/audio.wav"
 target = "I=-14:TP=-1.5:LRA=11"
 
+import os
+info_path = src.replace(".wav", "_info.json")
+if os.path.exists(info_path) and not json.load(open(info_path)).get("song", True):
+    # 配的是现成的歌、但这次找不到歌（只有音效）：不拉到 -14，保持音效在歌底下时的音量
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", "aresample=48000", "-ar", "48000", "-c:a", "pcm_s16le", dst], check=True)
+    print(f"响度：{dst}  只有音效，不调到 -14 LUFS（歌在发布时另加）")
+    sys.exit(0)
+
 r = subprocess.run(["ffmpeg", "-nostats", "-i", src, "-af", f"loudnorm={target}:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
 m = json.loads(re.findall(r"\{[^{}]+\}", r.stderr)[-1])
 af = (

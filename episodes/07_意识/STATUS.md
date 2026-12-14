@@ -12,6 +12,8 @@
   - `src/film/scenes/ch1.tsx`–`ch5.tsx`：五章 19 个场景＋出处页、片尾。
   - 声音：`npm run audio` 出带歌预览的 `public/audio.wav`；`python3 scripts/nomusic.py` 出只有音效的 `public/audio_nomusic.wav`（发布版用，响度和带歌版一致）。
   - 片长 4:48.5。
+  - 封面 `src/film/Cover.tsx`（`npm run covers`）；发布文案草稿 `episodes/07_意识/发布文案.md`。
+- **霓虹兔的 mp3 不入库**（有版权），放在 `studio/media_src/ep06/霓虹兔 - Vibe知识大赏.mp3`。2026-12-14 会话换了容器，这个文件丢了：现在 `npm run audio` 找不到歌时只出音效（音量按它在歌底下时的大小，约 -33 LUFS），发布版照常能做；要带歌的预览，请用户把这首歌重新发来，放回原位置再跑 `npm run audio && python3 scripts/nomusic.py && node scripts/render.mjs --remux`。
 
 ## 方向（用户 2026-12-14 定）
 - 以天元纪元的世界观为主线直接讲；大纲没写满的地方顺着原说法补全，补了什么列在文档最后一节「这期对世界观的补充」，等用户改。经典和科学只当旁证。

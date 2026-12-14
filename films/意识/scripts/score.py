@@ -332,7 +332,14 @@ def reverb(x, secs=2.4, mix=0.22):
     return out
 
 
-if music_cfg.get("file"):
+import os
+SONG = music_cfg.get("file")
+HAVE_SONG = bool(SONG) and os.path.exists(SONG)
+if SONG and not HAVE_SONG:
+    # 歌有版权、不入库，换了机器就没有这个文件：这时只出音效，音量按它在歌底下时的大小放
+    print(f"找不到 {SONG}：这次只出音效（发布版用），带歌的预览要把这首歌放回这个位置再跑")
+    music = np.zeros((N, 2))
+elif SONG:
     # 用现成的曲子当配乐：从 offset 秒开始截取，和画面同一条时间轴（第 0 帧 = 曲子的 offset 秒）
     import subprocess
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(music_cfg.get("offset", 0)), "-i", music_cfg["file"],
@@ -364,10 +371,17 @@ def finish(x):
 
 
 mix = finish(music + sfx)
-peak = np.abs(mix).max() + 1e-9
-mix = mix / peak * 0.89
-# 只有音效的一轨（发布版：歌有版权，用户在平台里自己加），和带歌的那一版音效一样响
-sfx_only = finish(sfx.copy()) / peak * 0.89
+if SONG and not HAVE_SONG:
+    # 有歌时，整片峰值由歌决定，音效最后净变化约 -1.2 dB（0.89 / 歌的峰值，再加 master 的增益）。
+    # 没有歌就直接按这个数放，nomusic.py 不再另加增益。
+    sfx_only = finish(sfx.copy()) * 10 ** (-1.2 / 20)
+    mix = sfx_only
+else:
+    peak = np.abs(mix).max() + 1e-9
+    mix = mix / peak * 0.89
+    # 只有音效的一轨（发布版：歌有版权，用户在平台里自己加），和带歌的那一版音效一样响
+    sfx_only = finish(sfx.copy()) / peak * 0.89
+json.dump({"song": bool(HAVE_SONG)}, open(OUT.replace(".wav", "_info.json"), "w"))
 with wave.open(OUT.replace(".wav", "_sfx.wav"), "wb") as w:
     w.setnchannels(2)
     w.setsampwidth(2)
