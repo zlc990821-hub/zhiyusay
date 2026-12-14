@@ -1,0 +1,4 @@
+film/assets/audio/bgm.mp3
+film/exports/
+film/qa/*
+!film/qa/final-sheet.jpg

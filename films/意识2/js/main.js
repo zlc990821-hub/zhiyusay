@@ -1,0 +1,780 @@
+// 《意识》 — 确定性的粒子片。window.renderAt(t) 画出第 t 秒那一帧。引擎沿用《生命》（两万个金色粒子连续变形 + 文字层）。
+import * as THREE from 'three';
+import { TEXT, bar, beat, PER, B0, DUR, DROPS, FILLS, energy } from './script.js';
+
+// ---------------------------------------------------------------- utils
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const frac = (x) => x - Math.floor(x);
+const TAU = Math.PI * 2;
+const E = {
+  lin: (t) => t,
+  inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  sine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
+  out: (t) => 1 - Math.pow(1 - t, 3),
+  in: (t) => t * t * t,
+  in2: (t) => t * t,
+  expo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+  back: (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+};
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const rnd = mulberry32(20261214);
+const gauss = () => { let u = 0; while (u === 0) u = rnd(); const v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); };
+
+// ---------------------------------------------------------------- palette (sRGB 0..1)
+const GOLD = [0.902, 0.784, 0.549], BGOLD = [0.953, 0.882, 0.714], DGOLD = [0.541, 0.416, 0.235];
+const IVORY = [0.933, 0.906, 0.855], WHITE = [1.0, 0.965, 0.9], AMBER = [0.86, 0.62, 0.34], WARN = [0.878, 0.392, 0.298];
+const GREY = [0.62, 0.58, 0.52];
+
+// ---------------------------------------------------------------- per-particle seeds
+const N = 20000;
+const S1 = new Float32Array(N), S2 = new Float32Array(N), S3 = new Float32Array(N), S4 = new Float32Array(N);
+const G1 = new Float32Array(N), G2 = new Float32Array(N), G3 = new Float32Array(N);
+const DIR = new Float32Array(N * 3), BASE = new Float32Array(N * 3), SIZE = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  S1[i] = rnd(); S2[i] = rnd(); S3[i] = rnd(); S4[i] = rnd();
+  G1[i] = gauss(); G2[i] = gauss(); G3[i] = gauss();
+  const l = Math.hypot(G1[i], G2[i], G3[i]) || 1;
+  DIR[i * 3] = G1[i] / l; DIR[i * 3 + 1] = G2[i] / l; DIR[i * 3 + 2] = G3[i] / l;
+  const q = rnd(); const c = q < 0.55 ? GOLD : q < 0.8 ? BGOLD : q < 0.93 ? DGOLD : IVORY;
+  const v = 0.9 + 0.2 * rnd();
+  BASE[i * 3] = c[0] * v; BASE[i * 3 + 1] = c[1] * v; BASE[i * 3 + 2] = c[2] * v;
+  SIZE[i] = 0.65 + 1.25 * Math.pow(rnd(), 4);
+}
+
+// ---------------------------------------------------------------- human figure (SDF capsules, smooth union)
+const CAPS = [
+  [0, 1.80, 0, 0, 1.93, 0, 0.27], [0, 1.44, 0, 0, 1.62, 0, 0.11],
+  [-0.25, 1.12, 0, 0.25, 1.12, 0, 0.25], [0, 1.05, 0, 0, 0.25, 0, 0.33], [-0.16, 0.05, 0, 0.16, 0.05, 0, 0.27],
+  [0.5, 1.13, 0, 0.6, 0.38, 0.02, 0.105], [-0.5, 1.13, 0, -0.6, 0.38, 0.02, 0.105],
+  [0.6, 0.38, 0.02, 0.66, -0.35, 0.08, 0.085], [-0.6, 0.38, 0.02, -0.66, -0.35, 0.08, 0.085],
+  [0.66, -0.38, 0.08, 0.68, -0.58, 0.08, 0.075], [-0.66, -0.38, 0.08, -0.68, -0.58, 0.08, 0.075],
+  [0.19, -0.05, 0, 0.22, -1.05, 0, 0.155], [-0.19, -0.05, 0, -0.22, -1.05, 0, 0.155],
+  [0.22, -1.05, 0, 0.24, -1.98, 0, 0.11], [-0.22, -1.05, 0, -0.24, -1.98, 0, 0.11],
+  [0.24, -2.06, 0.02, 0.27, -2.08, 0.2, 0.06], [-0.24, -2.06, 0.02, -0.27, -2.08, 0.2, 0.06],
+];
+function capD(px, py, pz, c) {
+  const pax = px - c[0], pay = py - c[1], paz = pz - c[2], bax = c[3] - c[0], bay = c[4] - c[1], baz = c[5] - c[2];
+  const h = clamp((pax * bax + pay * bay + paz * baz) / (bax * bax + bay * bay + baz * baz));
+  return Math.hypot(pax - bax * h, pay - bay * h, paz - baz * h) - c[6];
+}
+function smin(a, b, k) { const h = clamp(0.5 + (0.5 * (b - a)) / k); return lerp(b, a, h) - k * h * (1 - h); }
+function humanSDF(x, y, z) { let d = 1e9; const zz = z * 1.45; for (const c of CAPS) d = smin(d, capD(x, y, zz, c), 0.06); return d; }
+const HUM = new Float32Array(N * 3);
+{
+  let n = 0;
+  while (n < N) {
+    const x = (rnd() * 2 - 1) * 0.86, y = -2.2 + rnd() * 4.45, z = (rnd() * 2 - 1) * 0.32;
+    const d = humanSDF(x, y, z);
+    if (d < 0 && (d > -0.032 || rnd() < 0.1)) { HUM[n * 3] = x; HUM[n * 3 + 1] = y; HUM[n * 3 + 2] = z; n++; }
+  }
+}
+
+// ---------------------------------------------------------------- beat helpers
+const HEART = [];
+for (let n = 0; beat(n) < bar(4); n++) HEART.push([beat(n), (n % 4 === 1) ? 1 : 0.45]);
+for (let n = 0; bar(72, n) < DUR; n++) HEART.push([bar(72, n), n % 2 === 0 ? 1 : 0.6]);
+function heart(t) {
+  let v = 0;
+  for (const [tb, s] of HEART) { const d = t - tb; if (d >= 0 && d < 0.7) v = Math.max(v, s * Math.exp(-d * 8)); const d2 = d - 0.19; if (d2 >= 0 && d2 < 0.6) v = Math.max(v, 0.55 * s * Math.exp(-d2 * 10)); }
+  return v;
+}
+function beatEnv(t) {
+  const n = Math.floor((t - B0) / PER); if (n < 0) return 0; const d = t - (B0 + n * PER);
+  const down = (((n - 3) % 4) + 4) % 4 === 0;
+  return Math.exp(-d * 7) * (down ? 1 : 0.55);
+}
+function hitEnv(t) {
+  let v = 0;
+  for (const h of DROPS) { const d = t - h; if (d >= 0 && d < 2) v = Math.max(v, Math.exp(-d * 3.2)); }
+  for (const h of FILLS) { const d = t - h; if (d >= 0 && d < 0.6) v = Math.max(v, 0.55 * Math.exp(-d * 8)); }
+  return v;
+}
+// 某一个 4 拍 fill 里的逐拍脉冲（k = 小节号）
+function fillPulse(t, k) { let v = 0; for (let j = 0; j < 4; j++) { const d = t - bar(k, j); if (d >= 0 && d < 0.7) v = Math.max(v, Math.exp(-d * 6)); } return v; }
+const SOFTFLASH = [bar(0), bar(3), bar(9), bar(11), bar(15), bar(17), bar(19), bar(23), bar(25), bar(33), bar(35), bar(39), bar(51), bar(53), bar(63), bar(65), bar(66), bar(70), bar(73)];
+function flashAmt(t) {
+  let v = 0;
+  for (const h of DROPS) { const d = t - h; if (d >= 0 && d < 1.0) v = Math.max(v, 0.5 * Math.exp(-d * 7.5)); }
+  for (const h of FILLS) { const d = t - h; if (d >= 0 && d < 0.4) v = Math.max(v, 0.12 * Math.exp(-d * 12)); }
+  for (const h of SOFTFLASH) { const d = t - h; if (d >= 0 && d < 0.5) v = Math.max(v, 0.08 * Math.exp(-d * 10)); }
+  return v;
+}
+
+// ---------------------------------------------------------------- formation helpers
+function setC(o, c, a, s = 1) { o[3] = c[0]; o[4] = c[1]; o[5] = c[2]; o[6] = a; o[7] = s; }
+function setBase(o, i, a, s = 1) { o[3] = BASE[i * 3]; o[4] = BASE[i * 3 + 1]; o[5] = BASE[i * 3 + 2]; o[6] = a; o[7] = s; }
+function mixC(o, c, m) { o[3] = lerp(o[3], c[0], m); o[4] = lerp(o[4], c[1], m); o[5] = lerp(o[5], c[2], m); }
+function rotY(o, a) { const c = Math.cos(a), s = Math.sin(a), x = o[0], z = o[2]; o[0] = x * c + z * s; o[2] = -x * s + z * c; }
+function rotX(o, a) { const c = Math.cos(a), s = Math.sin(a), y = o[1], z = o[2]; o[1] = y * c - z * s; o[2] = y * s + z * c; }
+function rotZ(o, a) { const c = Math.cos(a), s = Math.sin(a), x = o[0], y = o[1]; o[0] = x * c - y * s; o[1] = x * s + y * c; }
+function humanAt(i, t, o, k = i) {
+  const sw = 0.13 * Math.sin(t * 0.33), br = 1 + 0.012 * Math.sin(t * 2.1);
+  o[0] = HUM[k * 3] * br; o[1] = HUM[k * 3 + 1]; o[2] = HUM[k * 3 + 2] * br; rotY(o, sw);
+  o[0] += 0.006 * Math.sin(t * 3 + S1[i] * 40); o[1] += 0.006 * Math.cos(t * 2.7 + S2[i] * 40);
+}
+// 一颗亮点（「看的那一个」）：核心 + 一圈淡光
+function seerAt(i, t, o, cx, cy, cz, a = 1, pulse = 0) {
+  if (i % 3 === 0) { const th = S1[i] * TAU + 0.3 * t, r = 0.34 + 0.04 * G1[i]; o[0] = cx + Math.cos(th) * r; o[1] = cy + Math.sin(th) * r; o[2] = cz + G2[i] * 0.02; setC(o, BGOLD, 0.14 * a, 0.8); return; }
+  const r = 0.05 * (1 + 0.8 * beatEnv(t) + pulse); o[0] = cx + G1[i] * r; o[1] = cy + G2[i] * r; o[2] = cz + G3[i] * r;
+  setC(o, WHITE, (0.5 + 0.25 * beatEnv(t) + 0.4 * pulse) * a, 1);
+}
+// 以 DIR 为法向的一个倾斜圆上的点
+const _u = new Float32Array(3), _w = new Float32Array(3);
+function tiltCircle(i, r, ang, o, cx, cy, cz) {
+  const nx = DIR[i * 3], ny = DIR[i * 3 + 1], nz = DIR[i * 3 + 2];
+  // u = normalize(n × a)，a 取 y 轴（n 太接近 y 轴时取 x 轴）
+  let ax = 0, ay = 1, az = 0; if (Math.abs(ny) > 0.9) { ax = 1; ay = 0; }
+  _u[0] = ny * az - nz * ay; _u[1] = nz * ax - nx * az; _u[2] = nx * ay - ny * ax;
+  const l = Math.hypot(_u[0], _u[1], _u[2]) || 1; _u[0] /= l; _u[1] /= l; _u[2] /= l;
+  _w[0] = ny * _u[2] - nz * _u[1]; _w[1] = nz * _u[0] - nx * _u[2]; _w[2] = nx * _u[1] - ny * _u[0];
+  const c = Math.cos(ang) * r, s = Math.sin(ang) * r;
+  o[0] = cx + _u[0] * c + _w[0] * s; o[1] = cy + _u[1] * c + _w[1] * s; o[2] = cz + _u[2] * c + _w[2] * s;
+}
+
+// ---------------------------------------------------------------- 场景常量
+const HEAD = [0, 1.86, 0];                 // 人的头
+const SEER = [0, 2.6, 0];                  // 「看的那一个」（纸外的眼睛）
+const PAPER_Y = -1.2, PW = 4.6, PD = 2.6;  // 纸
+const SUN = [0, 5.6, 0], SUN_R = 0.95;     // 更高处的光
+const FIGX = [-3.4, -2.0, -0.6, 0.9, 2.4, 3.6, -2.8, 0.2, 2.9], FIGZ = [1.6, 0.4, 1.9, 0.7, 1.7, 0.2, -1.0, -0.9, -0.7];
+const PROBES = [[0, 0.95, 0.25], [1.75, 0.7, 0], [0, 1.9, 0.32], [-1.6, 1.5, 0], [0.55, -0.1, 0.4], [-0.95, -0.7, 0], [1.1, -1.5, 0]];
+// 更高处的光：一层亮壳 + 发光的核心
+function sunAt(i, t, o, a) {
+  if (i % 3 === 0) { o[0] = SUN[0] + G1[i] * 0.32; o[1] = SUN[1] + G2[i] * 0.32; o[2] = SUN[2] + G3[i] * 0.32; setC(o, WHITE, 0.6 * a, 1.4); return; }
+  const R = SUN_R * (1 + 0.02 * Math.sin(t * 31 + S3[i] * 9)); o[0] = SUN[0] + DIR[i * 3] * R; o[1] = SUN[1] + DIR[i * 3 + 1] * R; o[2] = SUN[2] + DIR[i * 3 + 2] * R;
+  setC(o, S1[i] < 0.3 ? WHITE : BGOLD, 0.5 * a, 1.1);
+}
+// 接口（大脑）亮度：第 28 小节 fill 一拍暗一格，第 33 小节早上亮回来
+function iface(t) {
+  if (t >= bar(33)) return lerp(0.05, 1, sstep(bar(33), bar(33) + 0.6, t));
+  let lv = 1; for (let j = 0; j < 4; j++) if (t >= bar(28, j)) lv = 1 - ((j + 1) / 4) * 0.95;
+  return lv;
+}
+// 第 50 小节 fill：四个「怕」一拍撞一下，环一下比一下收紧
+function squeeze(t) { let n = 0; for (let j = 0; j < 4; j++) if (t >= bar(50, j)) n++; return Math.pow(0.86, n); }
+
+// ---------------------------------------------------------------- formations: f(i, t, o) -> o = [x,y,z, r,g,b, a, size]
+function F_seed(i, t, o) {
+  const h = heart(t);
+  if (i < 700) { const r = 0.05 * (1 + 1.3 * h); o[0] = G1[i] * r; o[1] = G2[i] * r; o[2] = G3[i] * r; setC(o, i % 3 === 0 ? WHITE : BGOLD, 0.5 + 0.5 * h, 1); return; }
+  if (i < 1100) { const r = 0.32 + 0.35 * S2[i] + 0.12 * h, a = S1[i] * TAU + t * (0.6 + S3[i]); o[0] = Math.cos(a) * r; o[1] = Math.sin(a) * r * 0.9; o[2] = G3[i] * 0.1; setC(o, GOLD, 0.16 + 0.25 * h, 0.8); return; }
+  o[0] = G1[i] * 0.03; o[1] = G2[i] * 0.03; o[2] = G3[i] * 0.03; setC(o, GOLD, 0, 1);
+}
+// 躺着睡觉的人，慢慢淡下去、散开一点（「你都会消失一会儿」）
+function F_sleep(i, t, o) {
+  humanAt(i, t, o); rotZ(o, Math.PI / 2); o[1] -= 1.75;
+  const g = sstep(1.5, bar(0) - 0.12, t);
+  o[0] += DIR[i * 3] * 0.35 * g * S4[i]; o[1] += DIR[i * 3 + 1] * 0.35 * g * S4[i]; o[2] += DIR[i * 3 + 2] * 0.35 * g * S4[i];
+  setBase(o, i, 0.27 * (1 - 0.8 * g), 1);
+}
+function F_human(i, t, o) {
+  humanAt(i, t, o);
+  setBase(o, i, 0.27 * (0.78 + 0.22 * Math.sin(t * 2 + S3[i] * 30)), 1);
+}
+// 人散成一片（「消失的那几个小时，你去了哪里？」）
+function F_scatter(i, t, o) {
+  humanAt(i, t, o);
+  const g = E.out(clamp((t - bar(2)) / 1.8)), r = (0.3 + 4.2 * S4[i]) * g;
+  o[0] += DIR[i * 3] * r; o[1] += DIR[i * 3 + 1] * r * 0.8 + 0.5 * g * S2[i]; o[2] += DIR[i * 3 + 2] * r;
+  setBase(o, i, 0.27 * (1 - 0.45 * g), 1);
+}
+function F_titleRing(i, t, o) {
+  const th = S1[i] * TAU + 0.22 * (t - bar(3)), r = 3.9 + G1[i] * 0.16 + (S2[i] < 0.18 ? G2[i] * 0.55 : 0);
+  o[0] = Math.cos(th) * r; o[1] = G3[i] * 0.05; o[2] = Math.sin(th) * r; rotX(o, -1.32); o[1] -= 0.15;
+  setBase(o, i, 0.2 + 0.12 * Math.sin(th * 3 + t), 1);
+}
+// 大脑：两个半球的皮层（有沟回）+ 小脑 + 脑干；第 4 小节一道扫描面上下扫
+const scanY = (t) => (t < bar(4) || t > bar(6) ? -99 : lerp(-1.4, 1.7, frac((t - bar(4)) / (PER * 4))));
+function F_brain(i, t, o) {
+  if (i < 15500) {
+    const dx = DIR[i * 3], dy = DIR[i * 3 + 1], dz = DIR[i * 3 + 2];
+    const fold = 0.075 * Math.sin(dx * 14 + 3 * Math.sin(dz * 9)) * Math.sin(dy * 12 + dz * 8) + 0.03 * Math.sin(dz * 23 + dy * 5);
+    const k = (1 + fold) * (Math.abs(dx) < 0.05 ? 0.86 : 1) * (S2[i] < 0.12 ? 0.55 + 0.4 * S3[i] : 1);
+    o[0] = dx * 1.55 * k; o[1] = dy * 1.3 * k + 0.2; o[2] = dz * 1.95 * k;
+    if (o[1] < -0.5) o[1] = -0.5 + (o[1] + 0.5) * 0.35;
+    setBase(o, i, S2[i] < 0.12 ? 0.08 : 0.28, 0.9);
+  } else if (i < 18000) {
+    o[0] = DIR[i * 3] * 0.75; o[1] = -0.62 + DIR[i * 3 + 1] * 0.4 * (1 + 0.06 * Math.sin(DIR[i * 3 + 1] * 30)); o[2] = -1.35 + DIR[i * 3 + 2] * 0.55;
+    setBase(o, i, 0.24, 0.85);
+  } else {
+    o[0] = G1[i] * 0.1; o[1] = -0.6 - S1[i] * 1.4; o[2] = -0.7 - S1[i] * 0.25 + G2[i] * 0.1; setBase(o, i, 0.2, 0.85);
+  }
+  rotY(o, -1.25 + 0.16 * (t - bar(4)));
+  // 神经信号：零星的亮点
+  const sp = Math.pow(Math.max(0, Math.sin(t * 5.3 + S3[i] * 90)), 40);
+  o[6] += 0.45 * sp; mixC(o, WHITE, sp);
+  // 扫描面经过的地方亮起来
+  const ys = scanY(t); if (i < 15500 && Math.abs(o[1] - ys) < 0.07) { mixC(o, WHITE, 0.8); o[6] = 0.6; }
+  // 赌输了：整颗脑暗一点
+  o[6] *= 1 - 0.3 * sstep(bar(5), bar(5) + 0.6, t);
+}
+function F_seek(i, t, o) { humanAt(i, t, o); setBase(o, i, 0.2, 1); }
+const burstAt = (t0) => (i, t, o) => {
+  const r = (1.6 + 11.5 * Math.pow(S4[i], 0.75)) * (1 + 0.035 * (t - t0));
+  o[0] = DIR[i * 3] * r; o[1] = DIR[i * 3 + 1] * r * 0.8; o[2] = DIR[i * 3 + 2] * r; rotY(o, 0.05 * (t - t0));
+  const hot = Math.exp(-(t - t0) * 0.9);
+  setC(o, S4[i] < 0.3 ? WHITE : BGOLD, 0.3 + 0.12 * hot, 1);
+  mixC(o, WHITE, 0.5 * hot);
+};
+// 画面：球、波、山、小人，一小节换一个（中心在 c）
+function shapeAt(i, t, s, o, cx, cy, sc = 1) {
+  if (s === 0) { o[0] = DIR[i * 3] * 1.5; o[1] = DIR[i * 3 + 1] * 1.5; o[2] = DIR[i * 3 + 2] * 1.5; rotY(o, 0.3 * t); }
+  else if (s === 1) { const x = (S1[i] * 2 - 1) * 3.6, z = (S2[i] * 2 - 1) * 1.4; o[0] = x; o[1] = 0.45 * Math.sin(x * 2.0 - t * 3.0) * Math.cos(z * 1.6); o[2] = z; }
+  else if (s === 2) { const x = (S1[i] * 2 - 1) * 3.8, z = (S2[i] * 2 - 1) * 1.6; const h = 1.7 * Math.exp(-((x + 0.8) ** 2) / 1.1) + 1.0 * Math.exp(-((x - 1.7) ** 2) / 0.6) + 0.55 * Math.exp(-((x + 2.8) ** 2) / 0.5);
+    o[0] = x; o[1] = -0.9 + h * (1 - Math.abs(z) / 1.7) * (0.25 + 0.75 * Math.sqrt(S3[i])); o[2] = z; }
+  else { humanAt(i, t, o); o[0] *= 0.7; o[1] *= 0.7; o[2] *= 0.7; }
+  o[0] = cx + o[0] * sc; o[1] = cy + o[1] * sc; o[2] *= sc;
+}
+// 一颗不动的亮点在上面；下面的画面一小节换一个（「画面一直在换，看的那个，没换过」）
+function F_seer(i, t, o) {
+  if (i < 1500) { seerAt(i, t, o, SEER[0], SEER[1], SEER[2], E.out(clamp((t - bar(8)) / 0.8))); return; }
+  const m = (t - bar(9)) / (PER * 4), k = Math.floor(m), p = sstep(0, 0.4, m - k);
+  const s0 = clamp(k, -1, 2) + 1, sp = clamp(k - 1, -1, 2) + 1;
+  shapeAt(i, t, s0, o, 0, -1.0, 0.9);
+  if (p < 1 && sp !== s0) { const x = o[0], y = o[1], z = o[2]; shapeAt(i, t, sp, o, 0, -1.0, 0.9); o[0] = lerp(o[0], x, p); o[1] = lerp(o[1], y, p); o[2] = lerp(o[2], z, p); }
+  setBase(o, i, 0.2, 0.9);
+}
+// 纸：一张斜放的纸，纸上画着小人；纸外上方是那颗亮点
+function F_paper(i, t, o) {
+  const fp = fillPulse(t, 14);
+  if (i < 1500) { seerAt(i, t, o, SEER[0], SEER[1], SEER[2], 1, 0.5 * fp); return; }
+  if (i < 3500) {
+    const u = S1[i] * 4, e = Math.min(3, u | 0), s = u - e;
+    const C = [[-PW, -PD], [PW, -PD], [PW, PD], [-PW, PD]], A = C[e], B = C[(e + 1) % 4];
+    o[0] = lerp(A[0], B[0], s); o[1] = PAPER_Y; o[2] = lerp(A[1], B[1], s); setC(o, BGOLD, 0.32, 0.8); return;
+  }
+  const content = sstep(bar(17), bar(17) + 0.6, t), change = sstep(bar(18), bar(18) + 0.3, t) * (1 - sstep(bar(19), bar(19) + 0.5, t));
+  if (i >= 17200 && content > 0) {
+    // 纸上画的山和波（「身体、物质、念头，都画在这张纸上」）
+    let x, z;
+    if (i < 18600) { x = -4.1 + S1[i] * 3.6; z = -1.55 - 0.95 * Math.exp(-((x + 2.6) ** 2) / 0.35) - 0.6 * Math.exp(-((x + 1.3) ** 2) / 0.22); }
+    else { x = 0.9 + S1[i] * 3.4; z = -1.45 + 0.2 * Math.sin(x * 6 - t * 3); }
+    const flick = 1 - change * (0.5 + 0.5 * Math.sin(t * 9 + S1[i] * 30));
+    o[0] = x; o[1] = PAPER_Y + 0.02; o[2] = z + G1[i] * 0.02; setC(o, BGOLD, 0.34 * content * flick, 0.75);
+    if (content < 1) { o[0] = lerp((S1[i] * 2 - 1) * PW, o[0], content); o[2] = lerp((S2[i] * 2 - 1) * PD, o[2], content); o[6] = lerp(0.06, o[6], content); }
+    return;
+  }
+  if (i < 10000 || i >= 17200) { o[0] = (S1[i] * 2 - 1) * PW; o[1] = PAPER_Y + 0.01 * G1[i]; o[2] = (S2[i] * 2 - 1) * PD; setC(o, GOLD, 0.06, 0.7); return; }
+  // 纸上的小人：平躺在纸面上（画在纸上），慢慢走动，前面一小团光在找
+  const f = ((i - 10000) / 800) | 0, j = (i - 10000) % 800, kk = (i * 7) % N;
+  const fx = FIGX[f] + 0.35 * Math.sin(t * 0.5 + f), fz = FIGZ[f] + 0.22 * Math.cos(t * 0.4 + f * 2);
+  const flick = 1 - change * (0.5 + 0.5 * Math.sin(t * 7 + f));
+  if (j < 70) {
+    o[0] = fx + 0.42 * Math.cos(t * 1.3 + f) + G1[i] * 0.05; o[1] = PAPER_Y + 0.03; o[2] = fz - 1.0 + 0.25 * Math.sin(t * 1.1 + f) + G2[i] * 0.05;
+    setC(o, WHITE, (0.28 + 0.6 * fp) * flick, 0.8); return;
+  }
+  o[0] = fx + HUM[kk * 3] * 0.2; o[1] = PAPER_Y + 0.02; o[2] = fz - (HUM[kk * 3 + 1] + 2.2) * 0.2; setBase(o, i, 0.32 * flick, 0.8);
+}
+// 更高处的光分出一缕，落进一具身体；大脑是接口，深夜一格一格暗下去
+function F_strand(i, t, o) {
+  const lv = iface(t), reach = E.out(clamp((t - bar(23, 1)) / (PER * 3)));
+  if (i < 1800) { sunAt(i, t, o, 1); return; }
+  if (i < 3600) {
+    const p = frac(S1[i] + (t - bar(23)) * 0.35); if (p > reach) { o[0] = SUN[0]; o[1] = SUN[1] - SUN_R; o[2] = 0; setC(o, WHITE, 0, 1); return; }
+    o[0] = G1[i] * 0.015; o[1] = lerp(SUN[1] - SUN_R, HEAD[1] + 0.32, p); o[2] = G2[i] * 0.015; setC(o, WHITE, 0.55, 0.8); return;
+  }
+  if (i < 5200) { o[0] = HEAD[0] + G1[i] * 0.15; o[1] = HEAD[1] + 0.04 + G2[i] * 0.12; o[2] = HEAD[2] + G3[i] * 0.13; setC(o, i % 4 === 0 ? WHITE : BGOLD, (0.04 + 0.2 * lv) * reach, 0.75); return; }
+  humanAt(i, t, o);
+  setBase(o, i, 0.26 * (0.3 + 0.7 * sstep(bar(25) - 0.3, bar(25) + 0.5, t)) * (0.3 + 0.7 * lv), 1);
+}
+// 观河：小孩长成大人、变老；河一直在流；看河的那一点一直亮着
+const RIVX = -3.0;
+function F_river(i, t, o) {
+  const sc = lerp(0.45, 0.78, sstep(bar(36) - 0.2, bar(36) + 0.8, t)), base = -1.0 + 2.1 * sc, ag = sstep(bar(37), bar(37) + 1.2, t);
+  if (i < 700) {
+    const p = Math.exp(-Math.max(0, t - bar(39)) * 1.5) * (t >= bar(39) ? 1 : 0);
+    const ex = RIVX + 0.05 * sc + 0.12 * ag * 1.3 * sc, ey = base + 1.9 * sc, r = 0.035 * (1 + 0.6 * beatEnv(t) + 1.2 * p);
+    o[0] = ex + G1[i] * r; o[1] = ey + G2[i] * r; o[2] = 0.15 + G3[i] * r; setC(o, WHITE, 0.6 + 0.4 * p, 1); return;
+  }
+  if (i < 7000) {
+    const k = i * 3 % N; humanAt(i, t, o, k);
+    const hy = o[1]; o[0] *= sc; o[1] *= sc; o[2] *= sc;
+    if (hy > 0.6) o[0] += 0.12 * ag * (hy - 0.6) * sc;
+    o[0] += RIVX; o[1] += base;
+    setBase(o, k, 0.3 * (1 - 0.3 * ag), 1); mixC(o, GREY, 0.6 * ag); return;
+  }
+  const x = -7.5 + frac(S1[i] + t * 0.05) * 15;
+  o[0] = x; o[1] = -1.75 + 0.05 * Math.sin(x * 2 + t * 2 + S2[i] * 6); o[2] = 0.6 + (S2[i] * 2 - 1) * 1.0 + 0.4 * Math.sin(x * 0.45);
+  setC(o, S3[i] < 0.3 ? IVORY : BGOLD, 0.24 + 0.1 * Math.max(0, Math.sin(x * 3 - t * 4 + S2[i] * 5)), 0.85);
+}
+// 故事：念头绕着头越转越多、越转越快（第二次铺垫）
+function F_story(i, t, o) {
+  const g = sstep(bar(40), bar(43), t);
+  if (i < 800) { seerAt(i, t, o, HEAD[0], HEAD[1] + 0.05, 0.25, 1 - 0.7 * g); return; }
+  if (i < 12000) { humanAt(i, t, o); setBase(o, i, 0.26, 1); return; }
+  const r = 0.55 + 2.1 * S1[i], ang = S2[i] * TAU + (t - bar(40)) * (0.7 + 1.4 * S3[i]) * (1 + 2.5 * g);
+  tiltCircle(i, r, ang, o, HEAD[0], HEAD[1], HEAD[2]);
+  setBase(o, i, S4[i] < 0.12 + 0.88 * g ? 0.24 : 0, 0.85);
+}
+// 「我」的环：念头收成三道紧紧的环，罩住头；第 50 小节四个「怕」一拍一收
+const LOOP_T = [[0.35, 0], [1.25, 0.8], [-0.95, 1.9]];
+function loopAt(i, t, o, R, a, loosen = 0) {
+  const q = i % 3, ang = S1[i] * TAU + t * (2.2 + q * 0.5) * (1 - 0.6 * loosen), rr = R * (1 + 0.05 * G1[i]);
+  o[0] = Math.cos(ang) * rr; o[1] = Math.sin(ang) * rr * 0.42; o[2] = G2[i] * 0.03;
+  rotX(o, LOOP_T[q][0]); rotY(o, LOOP_T[q][1] + 0.2 * t);
+  o[0] += HEAD[0]; o[1] += HEAD[1] + 0.05; o[2] += HEAD[2];
+  setC(o, BGOLD, a, 0.85);
+  const hit = fillPulse(t, 50); if (hit > 0) { mixC(o, WARN, 0.8 * hit); o[6] *= 1 + hit; }
+}
+function F_loop(i, t, o) {
+  if (i < 800) { seerAt(i, t, o, HEAD[0], HEAD[1] + 0.05, 0.25, 0.25); return; }
+  if (i < 12000) { humanAt(i, t, o); setBase(o, i, 0.25, 1); return; }
+  loopAt(i, t, o, 0.95 * squeeze(t), 0.34);
+}
+// 回头：环松开、淡掉；念头一团一团从右边飘来，经过，飘走；那一点一直亮着；光沿着那一缕往上
+function F_turn(i, t, o) {
+  const loosen = sstep(bar(51), bar(53), t), quiet = 1 - sstep(bar(57), bar(58) + 1, t);
+  if (i < 800) { seerAt(i, t, o, HEAD[0], HEAD[1] + 0.05, 0.25, 0.25 + 0.75 * loosen); return; }
+  if (i < 2600) {
+    const p = frac(S1[i] - (t - bar(51)) * 0.3); o[0] = G1[i] * 0.015; o[1] = lerp(HEAD[1] + 0.32, SUN[1] - SUN_R, p); o[2] = G2[i] * 0.015;
+    setC(o, WHITE, 0.5 * sstep(bar(51) + 0.4, bar(53), t), 0.8); return;
+  }
+  if (i < 3400) { sunAt(i, t, o, sstep(bar(52), bar(54), t)); return; }
+  if (i < 12000) { humanAt(i, t, o); setBase(o, i, 0.25, 1); return; }
+  if (i >= 14000 && i < 17000) {
+    const c = ((i - 14000) / 600) | 0, tc = bar(54) + c * PER * 2.2, x = 6.5 - (t - tc) * 3.2;
+    o[0] = x + G1[i] * 0.28; o[1] = HEAD[1] + 0.25 + 0.45 * Math.sin(c * 2.1) + G2[i] * 0.2; o[2] = 0.8 + G3[i] * 0.2;
+    setC(o, BGOLD, x > -7 && x < 7 && t < bar(57, 2) ? 0.3 : 0, 0.8); return;
+  }
+  loopAt(i, t, o, 0.95 * squeeze(t) * (1 + 2.4 * loosen), 0.34 * (1 - 0.6 * loosen) * quiet, loosen);
+}
+// 剥落：身体、念头、情绪、「我」，一拍掉一层，只剩那一点
+function peelDrop(t, k) { const p = clamp((t - bar(64, k)) / 0.9); return p; }
+function F_peel(i, t, o) {
+  if (i < 800) { seerAt(i, t, o, HEAD[0], HEAD[1] + 0.05, 0.25, 1, 0.3 * fillPulse(t, 64)); return; }
+  let k, a;
+  if (i < 9000) { k = 0; humanAt(i, t, o); setBase(o, i, 0.24, 1); }
+  else if (i < 12500) { k = 1; const c = (i % 14), th = (c / 14) * TAU + 0.15 * t; o[0] = Math.cos(th) * 2.0 + G1[i] * 0.16; o[1] = HEAD[1] + 0.3 + Math.sin(th) * 0.9 + G2[i] * 0.16; o[2] = Math.sin(th) * 0.8 + G3[i] * 0.16; setBase(o, i, 0.24, 0.8); }
+  else if (i < 16000) { k = 2; const th = S1[i] * TAU + 0.2 * t, r = 2.6 + 0.18 * Math.sin(th * 7 + t * 2); o[0] = Math.cos(th) * r; o[1] = 0.4 + Math.sin(th) * r * 0.55 + G1[i] * 0.03; o[2] = Math.sin(th) * 0.6; setC(o, AMBER, 0.24, 0.8); }
+  else { k = 3; loopAt(i, t, o, 0.95, 0.3); }
+  const p = peelDrop(t, k); o[1] -= 6 * E.in2(p); o[6] *= 1 - p;
+}
+// 收尾：那一点，一缕光连到更高处；画面在它周围来来去去；最后画面回来，又是一个醒来的人
+function F_final(i, t, o) {
+  if (i < 800) { seerAt(i, t, o, HEAD[0], HEAD[1] + 0.05, 0.25, 1); return; }
+  const reach = E.out(clamp((t - bar(67)) / (PER * 3)));
+  if (i < 2600) {
+    const p = frac(S1[i] + (t - bar(67)) * 0.3); if (p > reach) { o[0] = 0; o[1] = HEAD[1] + 0.3; o[2] = 0; setC(o, WHITE, 0, 1); return; }
+    o[0] = G1[i] * 0.015; o[1] = lerp(HEAD[1] + 0.32, SUN[1] - SUN_R, p); o[2] = G2[i] * 0.015; setC(o, WHITE, 0.5, 0.8); return;
+  }
+  if (i < 3800) { sunAt(i, t, o, sstep(bar(67) + 0.8, bar(68), t)); return; }
+  // 画面：一拍换一个形状（第 68 小节起），第 70 小节流回人形
+  const m = Math.max(0, (t - bar(68)) / PER), k = Math.floor(m) % 3, p = sstep(0, 0.5, m - Math.floor(m));
+  shapeAt(i, t, k, o, 0, -1.2, 0.85);
+  if (t > bar(68) && p < 1) { const x = o[0], y = o[1], z = o[2]; shapeAt(i, t, (k + 2) % 3, o, 0, -1.2, 0.85); o[0] = lerp(o[0], x, p); o[1] = lerp(o[1], y, p); o[2] = lerp(o[2], z, p); }
+  const vis = sstep(bar(68) - 0.3, bar(68) + 0.3, t);
+  setBase(o, i, 0.2 * vis, 0.85);
+  const w = E.inOut(clamp((t - bar(70) - S4[i] * 0.6) / 1.2));
+  if (w > 0) { const x = o[0], y = o[1], z = o[2], a = o[6]; humanAt(i, t, o); o[0] = lerp(x, o[0], w); o[1] = lerp(y, o[1], w); o[2] = lerp(z, o[2], w); o[6] = lerp(a, 0.26, w); }
+}
+
+const FORMS = [
+  { t: 0, f: F_seed, md: 0 },
+  { t: 0.75, f: F_sleep, md: 0.9, st: 0.3, ease: E.out },
+  { t: bar(0), f: F_human, md: 1.0, st: 0.3, ease: E.expo },
+  { t: bar(2), f: F_scatter, md: 0.2, st: 0.05, ease: E.out },
+  { t: bar(3), f: F_titleRing, md: 1.1, st: 0.45, ease: E.inOut },
+  { t: bar(4), f: F_brain, md: 1.3, st: 0.45, ease: E.inOut },
+  { t: bar(6), f: F_seek, md: 0.9, st: 0.3, ease: E.inOut },
+  { t: bar(7), f: burstAt(bar(7)), md: 1.1, st: 0.12, ease: E.expo },
+  { t: bar(8), f: F_seer, md: 1.6, st: 0.6, ease: E.inOut },
+  { t: bar(11), f: F_paper, md: 1.6, st: 0.5, ease: E.inOut },
+  { t: bar(23), f: F_strand, md: 1.6, st: 0.5, ease: E.inOut },
+  { t: bar(35), f: F_river, md: 1.6, st: 0.5, ease: E.inOut },
+  { t: bar(40), f: F_story, md: 1.4, st: 0.5, ease: E.inOut },
+  { t: bar(43), f: burstAt(bar(43)), md: 0.9, st: 0.15, ease: E.expo },
+  { t: bar(44), f: F_loop, md: 1.4, st: 0.5, ease: E.inOut },
+  { t: bar(51), f: F_turn, md: 0.6, st: 0.2, ease: E.inOut },
+  { t: bar(63), f: F_peel, md: 0.8, st: 0.3, ease: E.inOut },
+  { t: bar(65), f: F_final, md: 1.2, st: 0.4, ease: E.inOut },
+  { t: bar(72), f: F_seed, md: 1.5, st: 0.55, ease: E.inOut },
+];
+
+// ---------------------------------------------------------------- camera
+// [t, pos, look, fov, ease-to-next]
+const CAM = [
+  [0.0, [0, 0, 7.2], [0, 0, 0], 38, 'sine'],
+  [0.9, [0, -0.3, 8.4], [0, -0.6, 0], 40, 'sine'],
+  [bar(0) - 0.08, [0, -0.2, 8.0], [0, -0.4, 0], 40, 'expo'],
+  [bar(0) + 1.1, [0, 0.15, 9.4], [0, 0.05, 0], 40, 'sine'],
+  [bar(1) + 0.6, [0.5, 0.6, 7.6], [0, 0.6, 0], 40, 'inOut'],
+  [bar(2) + 0.3, [0, 1.2, 5.2], [0, 1.3, 0], 44, 'inOut'],
+  [bar(3) - 0.35, [0, 0.4, 9.0], [0, 0, 0], 44, 'expo'],
+  [bar(3) + 0.7, [0, 0.1, 10.8], [0, 0, 0], 38, 'sine'],
+  [bar(4) - 0.05, [0, 0.3, 9.6], [0, 0, 0], 38, 'inOut'],
+  [bar(4) + 1.2, [1.0, 0.8, 7.2], [0, 0.1, 0], 40, 'sine'],
+  [bar(6) - 0.2, [-0.6, 0.5, 6.8], [0, 0.1, 0], 40, 'inOut'],
+  [bar(6) + 0.5, [0, 0.2, 9.6], [0, 0.1, 0], 40, 'sine'],
+  [bar(7) - 0.1, [0, 0.2, 6.4], [0, 0, 0], 42, 'expo'],
+  [bar(7) + 1.0, [0, 0.6, 13.5], [0, 0.6, 0], 48, 'sine'],
+  [bar(8) + 0.6, [0, 0.8, 11.2], [0, 0.5, 0], 42, 'sine'],
+  [bar(10) + 1.6, [0.9, 1.0, 10.4], [0, 0.5, 0], 42, 'inOut'],
+  [bar(11) + 0.4, [0, 3.6, 10.2], [0, 0.2, 0], 42, 'inOut'],
+  [bar(13), [1.6, 2.4, 7.8], [0, -0.7, 0.4], 42, 'sine'],
+  [bar(14) - 0.1, [0.4, 1.9, 7.0], [0, -0.8, 0.4], 42, 'inOut'],
+  [bar(15) + 0.6, [0, 4.4, 11.8], [0, 0.5, 0], 42, 'sine'],
+  [bar(19), [-2.0, 3.2, 11.2], [0, 0.7, 0], 42, 'sine'],
+  [bar(22), [0, 2.4, 12.4], [0, 0.7, 0], 42, 'inOut'],
+  [bar(23) - 0.1, [0, 2.6, 13.4], [0, 2.4, 0], 40, 'inOut'],
+  [bar(24) + 1.0, [0, 2.6, 14.2], [0, 2.2, 0], 40, 'sine'],
+  [bar(26), [1.1, 1.95, 5.6], [0, 1.75, 0], 40, 'sine'],
+  [bar(28) - 0.1, [0.6, 1.5, 8.4], [0, 1.1, 0], 40, 'inOut'],
+  [bar(30), [0, 2.4, 14.0], [0, 2.2, 0], 40, 'sine'],
+  [bar(33) - 0.1, [0, 1.4, 10.2], [0, 1.0, 0], 40, 'inOut'],
+  [bar(35) - 0.05, [0, 0.4, 10.4], [-0.6, -0.5, 0], 40, 'sine'],
+  [bar(37), [-0.8, 0.3, 8.2], [-1.9, -0.3, 0], 40, 'sine'],
+  [bar(39), [-1.9, 0.3, 6.0], [-2.8, 0.0, 0], 40, 'inOut'],
+  [bar(40) - 0.1, [0, 0.6, 10.6], [0, 0.4, 0], 40, 'inOut'],
+  [bar(43) - 0.1, [0, 1.6, 6.0], [0, 1.4, 0], 42, 'expo'],
+  [bar(43) + 1.0, [0, 0.8, 11.0], [0, 0.6, 0], 44, 'sine'],
+  [bar(46), [-1.2, 1.0, 9.8], [0, 0.8, 0], 42, 'sine'],
+  [bar(49), [0.8, 1.4, 8.0], [0, 1.3, 0], 42, 'inOut'],
+  [bar(51), [0, 0.8, 10.6], [0, 0.7, 0], 40, 'sine'],
+  [bar(54), [0, 1.4, 8.6], [0, 1.3, 0], 40, 'sine'],
+  [bar(57), [1.4, 1.8, 11.0], [0, 1.7, 0], 40, 'sine'],
+  [bar(61), [0, 2.6, 14.6], [0, 2.4, 0], 40, 'inOut'],
+  [bar(63) - 0.1, [0, 0.5, 11.0], [0, 0.4, 0], 40, 'inOut'],
+  [bar(65) - 0.1, [0, 0.4, 9.4], [0, 0.4, 0], 40, 'inOut'],
+  [bar(66), [3.4, 1.6, 14.0], [3.2, 1.6, 0], 40, 'sine'],
+  [bar(70) - 0.1, [0, 0.6, 11.0], [0, 0.4, 0], 40, 'inOut'],
+  [bar(72) - 0.1, [0, 0, 9.0], [0, 0, 0], 40, 'inOut'],
+  [bar(73) - 0.1, [0, 0, 7.0], [0, 0, 0], 40, 'sine'],
+  [DUR, [0, 0, 5.8], [0, 0, 0], 38, 'sine'],
+];
+
+const camera = new THREE.PerspectiveCamera(40, 1920 / 1080, 0.05, 200);
+const _p = new THREE.Vector3(), _l = new THREE.Vector3();
+function camAt(t) {
+  let k = 0; while (k < CAM.length - 2 && CAM[k + 1][0] <= t) k++;
+  const A = CAM[k], B = CAM[k + 1], u = clamp((t - A[0]) / (B[0] - A[0])), e = E[A[4]](u);
+  _p.set(lerp(A[1][0], B[1][0], e), lerp(A[1][1], B[1][1], e), lerp(A[1][2], B[1][2], e));
+  _l.set(lerp(A[2][0], B[2][0], e), lerp(A[2][1], B[2][1], e), lerp(A[2][2], B[2][2], e));
+  const fov = lerp(A[3], B[3], e);
+  // slow drift + beat punch
+  const dx = 0.14 * Math.sin(t * 0.21), dy = 0.08 * Math.sin(t * 0.17 + 1);
+  _p.x += dx; _p.y += dy;
+  const punch = 1 - 0.016 * beatEnv(t) * energy(t) - 0.045 * hitEnv(t);
+  _p.sub(_l).multiplyScalar(punch).add(_l);
+  camera.position.copy(_p); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(_l);
+  const sh = 0.004 * hitEnv(t); camera.rotation.z += sh * Math.sin(t * 90);
+}
+
+// ---------------------------------------------------------------- three setup
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false); renderer.autoClear = false;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+const scene = new THREE.Scene();
+
+const VERT = `
+attribute vec4 aCol; attribute float aSize; uniform float uPx; uniform float uSize; uniform float uGain; varying vec4 vCol;
+void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); float dz = max(-mv.z, 0.05);
+  float ps = aSize * uSize * uPx / dz; vCol = aCol; vCol.a *= uGain * smoothstep(0.25, 1.4, dz);
+  if (ps > 70.0) { vCol.a *= (70.0/ps)*(70.0/ps); ps = 70.0; } if (ps < 1.3) { vCol.a *= ps/1.3; ps = 1.3; }
+  gl_PointSize = ps; gl_Position = projectionMatrix * mv; if (vCol.a < 0.002) gl_Position = vec4(2.0,2.0,2.0,1.0); }`;
+const FRAG = `
+varying vec4 vCol; void main(){ vec2 d = gl_PointCoord*2.0-1.0; float r2 = dot(d,d); if (r2 > 1.0) discard;
+  float k = (exp(-r2*13.0) + exp(-r2*3.2)*0.2) * vCol.a; gl_FragColor = vec4(vCol.rgb*k, 1.0); }`;
+const ADD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true, depthTest: false, depthWrite: false };
+const ptMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uPx: { value: 1 }, uSize: { value: 1 }, uGain: { value: 1 } }, ...ADD });
+
+const pos = new Float32Array(N * 3), colA = new Float32Array(N * 4), sizeA = new Float32Array(N);
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+geo.setAttribute('aCol', new THREE.BufferAttribute(colA, 4).setUsage(THREE.DynamicDrawUsage));
+geo.setAttribute('aSize', new THREE.BufferAttribute(sizeA, 1).setUsage(THREE.DynamicDrawUsage));
+const points = new THREE.Points(geo, ptMat); points.frustumCulled = false; scene.add(points);
+
+// dust
+const ND = 2600, dpos = new Float32Array(ND * 3), dcol = new Float32Array(ND * 4), dsz = new Float32Array(ND);
+for (let k = 0; k < ND; k++) {
+  const r = 9 + 34 * Math.pow(rnd(), 0.8), th = rnd() * TAU, u = rnd() * 2 - 1, s = Math.sqrt(1 - u * u);
+  dpos[k * 3] = Math.cos(th) * s * r; dpos[k * 3 + 1] = u * r * 0.7; dpos[k * 3 + 2] = Math.sin(th) * s * r;
+  const c = rnd() < 0.7 ? GOLD : DGOLD; const a = 0.1 + 0.22 * Math.pow(rnd(), 2);
+  dcol.set([c[0], c[1], c[2], a], k * 4); dsz[k] = 0.8 + 1.6 * Math.pow(rnd(), 3);
+}
+const dgeo = new THREE.BufferGeometry();
+dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dgeo.setAttribute('aCol', new THREE.BufferAttribute(dcol, 4)); dgeo.setAttribute('aSize', new THREE.BufferAttribute(dsz, 1));
+const dust = new THREE.Points(dgeo, ptMat); dust.frustumCulled = false; scene.add(dust);
+
+// lines
+const MAXSEG = 24000, lpos = new Float32Array(MAXSEG * 6), lcol = new Float32Array(MAXSEG * 6);
+const lgeo = new THREE.BufferGeometry();
+lgeo.setAttribute('position', new THREE.BufferAttribute(lpos, 3).setUsage(THREE.DynamicDrawUsage));
+lgeo.setAttribute('color', new THREE.BufferAttribute(lcol, 3).setUsage(THREE.DynamicDrawUsage));
+const lmat = new THREE.LineBasicMaterial({ vertexColors: true, ...ADD });
+const lines = new THREE.LineSegments(lgeo, lmat); lines.frustumCulled = false; scene.add(lines);
+let nseg = 0;
+function seg(ax, ay, az, bx, by, bz, c, a, c2 = c, a2 = a) {
+  if (nseg >= MAXSEG || (a <= 0.002 && a2 <= 0.002)) return;
+  const k = nseg * 6; lpos[k] = ax; lpos[k + 1] = ay; lpos[k + 2] = az; lpos[k + 3] = bx; lpos[k + 4] = by; lpos[k + 5] = bz;
+  lcol[k] = c[0] * a; lcol[k + 1] = c[1] * a; lcol[k + 2] = c[2] * a; lcol[k + 3] = c2[0] * a2; lcol[k + 4] = c2[1] * a2; lcol[k + 5] = c2[2] * a2; nseg++;
+}
+const _a = new Float32Array(8), _b = new Float32Array(8);
+function circle(cx, cy, cz, r, n, c, a, plane = 'xy', prog = 1, startAng = Math.PI / 2, tilt = 0) {
+  const m = Math.max(1, Math.round(n * prog));
+  for (let k = 0; k < m; k++) {
+    const t0 = startAng + (k / n) * TAU, t1 = startAng + ((k + 1) / n) * TAU;
+    if (plane === 'xy') { _a[0] = Math.cos(t0) * r; _a[1] = Math.sin(t0) * r; _a[2] = 0; _b[0] = Math.cos(t1) * r; _b[1] = Math.sin(t1) * r; _b[2] = 0; }
+    else { _a[0] = Math.cos(t0) * r; _a[1] = 0; _a[2] = Math.sin(t0) * r; _b[0] = Math.cos(t1) * r; _b[1] = 0; _b[2] = Math.sin(t1) * r; }
+    if (tilt) { rotX(_a, tilt); rotX(_b, tilt); }
+    seg(cx + _a[0], cy + _a[1], cz + _a[2], cx + _b[0], cy + _b[1], cz + _b[2], c, a);
+  }
+}
+
+function buildLines(t) {
+  nseg = 0;
+  const win = (s, e, fi = 0.4, fo = 0.4) => clamp((t - s) / fi) * (1 - clamp((t - (e - fo)) / fo));
+  // 扫描大脑的那一圈
+  let w = win(bar(4) + 0.2, bar(5) + PER * 2, 0.3, 0.3);
+  if (w > 0) { const ys = scanY(t), q = clamp((ys - 0.2) / 1.35, -1, 1), r = 1.95 * Math.sqrt(Math.max(0, 1 - q * q)) + 0.05; if (r > 0.1) circle(0, ys, 0, r, 90, WHITE, 0.4 * w, 'xz'); }
+  // 七处找心：七个小圈一个个亮起又暗下去
+  w = win(bar(6), bar(7) - 0.05, 0.1, 0.3);
+  if (w > 0) for (let k = 0; k < 7; k++) {
+    const tk = bar(6) + k * PER * 0.5, on = clamp((t - tk) / 0.12), off = sstep(tk + 0.3, tk + 0.75, t), a = 0.65 * on * (1 - 0.7 * off) * w;
+    if (a > 0) { const P = PROBES[k]; circle(P[0], P[1], P[2], 0.16 + 0.05 * (1 - on), 40, k % 2 ? BGOLD : WHITE, a); }
+  }
+  // 纸外的眼睛看着整张纸
+  w = win(bar(11) + 0.5, bar(23) + 0.6, 0.8, 0.8);
+  if (w > 0) { const a = (0.06 + 0.08 * sstep(bar(15), bar(15) + 1, t)) * w; for (const [x, z] of [[-PW, -PD], [PW, -PD], [PW, PD], [-PW, PD]]) seg(SEER[0], SEER[1], SEER[2], x, PAPER_Y, z, BGOLD, a * 2.2, GOLD, a * 0.5); }
+  // 一缕光：从更高处落到头顶
+  w = win(bar(23) + 0.3, bar(35) + 0.2, 0.4, 0.6);
+  if (w > 0) { const reach = E.out(clamp((t - bar(23, 1)) / (PER * 3))); seg(0, SUN[1] - SUN_R, 0, 0, lerp(SUN[1] - SUN_R, HEAD[1] + 0.32, reach), 0, WHITE, 0.4 * w, BGOLD, 0.5 * w); }
+  // 看河
+  w = win(bar(38), bar(40) - 0.1, 0.5, 0.5);
+  if (w > 0) { const sc = 0.78, ex = RIVX + 0.05 * sc + 0.12 * 1.3 * sc, ey = -1.0 + 2.1 * sc + 1.9 * sc; seg(ex, ey, 0.15, 0.6, -1.7, 0.7, WHITE, 0.22 * w, BGOLD, 0); }
+  // 回头：光沿着这一缕往上
+  w = win(bar(51) + 0.4, bar(63) + 0.2, 1.0, 0.6);
+  if (w > 0) seg(0, HEAD[1] + 0.32, 0, 0, SUN[1] - SUN_R, 0, BGOLD, 0.45 * w, WHITE, 0.3 * w);
+  // 收尾的那一缕
+  w = win(bar(67), bar(72) + 0.2, 0.3, 0.8);
+  if (w > 0) { const reach = E.out(clamp((t - bar(67)) / (PER * 3))); seg(0, HEAD[1] + 0.32, 0, 0, lerp(HEAD[1] + 0.32, SUN[1] - SUN_R, reach), 0, BGOLD, 0.45 * w, WHITE, 0.3 * w); }
+  lgeo.setDrawRange(0, nseg * 2); lgeo.attributes.position.needsUpdate = true; lgeo.attributes.color.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- bloom (low-res blur, additive composite)
+const BW = 480, BH = 270;
+const rtA = new THREE.WebGLRenderTarget(BW, BH, { depthBuffer: false }), rtB = new THREE.WebGLRenderTarget(BW, BH, { depthBuffer: false });
+const quadGeo = new THREE.BufferGeometry(); quadGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+const QV = `varying vec2 vUv; void main(){ vUv = position.xy*0.5+0.5; gl_Position = vec4(position.xy,0.0,1.0); }`;
+const blurMat = new THREE.ShaderMaterial({ vertexShader: QV, depthTest: false, depthWrite: false, uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } },
+  fragmentShader: `uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c = texture2D(tex,vUv).rgb*0.2270;
+    c += (texture2D(tex,vUv+dir*1.3846).rgb + texture2D(tex,vUv-dir*1.3846).rgb)*0.3162; c += (texture2D(tex,vUv+dir*3.2308).rgb + texture2D(tex,vUv-dir*3.2308).rgb)*0.0703; gl_FragColor = vec4(c,1.0); }` });
+const compMat = new THREE.ShaderMaterial({ vertexShader: QV, depthTest: false, depthWrite: false, uniforms: { tex: { value: null }, k: { value: 0.7 } }, ...ADD,
+  fragmentShader: `uniform sampler2D tex; uniform float k; varying vec2 vUv; void main(){ vec3 c = texture2D(tex,vUv).rgb; gl_FragColor = vec4(c*k,1.0); }` });
+// post: multiplicative grade (vignette, subtitle shade, end fade) + additive grain/flash
+const MUL = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, transparent: true, depthTest: false, depthWrite: false };
+const gradeMat = new THREE.ShaderMaterial({ vertexShader: QV, uniforms: { fade: { value: 0 } }, ...MUL,
+  fragmentShader: `uniform float fade; varying vec2 vUv; void main(){ vec2 d = (vUv-vec2(0.5,0.52))*vec2(1.0/0.75,1.0/0.70); float r = length(d);
+    float vig = 1.0 - 0.5*smoothstep(0.55,0.88,r) - 0.22*smoothstep(0.88,1.0,r);
+    float sh = 1.0 - 0.42*smoothstep(0.30,0.0,vUv.y) ; gl_FragColor = vec4(vec3(vig*sh*(1.0-fade)),1.0); }` });
+const fxMat = new THREE.ShaderMaterial({ vertexShader: QV, uniforms: { flash: { value: 0 }, seed: { value: 0 }, grain: { value: 0.03 } }, ...ADD,
+  fragmentShader: `uniform float flash; uniform float seed; uniform float grain; varying vec2 vUv;
+    float h(vec2 p){ p = fract(p*vec2(123.34, 456.21)+seed); p += dot(p, p+45.32); return fract(p.x*p.y); }
+    void main(){ float r = length((vUv-0.5)*vec2(1.0,0.5625))*2.0; vec3 fl = mix(vec3(1.0,0.965,0.886), vec3(0.902,0.784,0.549), clamp(r,0.0,1.0)) * flash * (1.0-0.4*r);
+      float g = h(floor(vUv*vec2(1920.0,1080.0))) * grain; gl_FragColor = vec4(fl + vec3(g*0.95,g*0.9,g*0.8), 1.0); }` });
+const quad = new THREE.Mesh(quadGeo, blurMat); quad.frustumCulled = false; const qscene = new THREE.Scene(); qscene.add(quad); const qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+function blur(src, dst, dx, dy) { blurMat.uniforms.tex.value = src.texture; blurMat.uniforms.dir.value.set(dx / BW, dy / BH); quad.material = blurMat; renderer.setRenderTarget(dst); renderer.render(qscene, qcam); }
+
+// ---------------------------------------------------------------- particles update
+const O = new Float32Array(8), P = new Float32Array(8);
+function updateParticles(t) {
+  let k = 0; while (k < FORMS.length - 1 && FORMS[k + 1].t <= t) k++;
+  const F = FORMS[k], Fp = k > 0 ? FORMS[k - 1] : null;
+  for (let i = 0; i < N; i++) {
+    F.f(i, t, O);
+    if (Fp && F.md > 0) {
+      const p = clamp((t - F.t - S4[i] * F.st) / F.md);
+      if (p < 1) { Fp.f(i, t, P); const e = F.ease(p); for (let q = 0; q < 8; q++) O[q] = lerp(P[q], O[q], e); }
+    }
+    pos[i * 3] = O[0]; pos[i * 3 + 1] = O[1]; pos[i * 3 + 2] = O[2];
+    colA[i * 4] = O[3]; colA[i * 4 + 1] = O[4]; colA[i * 4 + 2] = O[5]; colA[i * 4 + 3] = O[6];
+    sizeA[i] = SIZE[i] * O[7];
+  }
+  geo.attributes.position.needsUpdate = true; geo.attributes.aCol.needsUpdate = true; geo.attributes.aSize.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- text
+const layer = document.getElementById('texts'), subEl = document.getElementById('sub');
+const subWrap = document.getElementById('subwrap');
+const NUMRE = /([0-9][0-9,.]*)/g;
+function spanify(el, text, cls = '') {
+  el.innerHTML = '';
+  const spans = [];
+  for (const ch of [...text]) { const s = document.createElement('span'); s.textContent = ch; if (/[0-9]/.test(ch)) s.className = 'gold'; if (cls) s.classList.add(cls); el.appendChild(s); spans.push(s); }
+  return spans;
+}
+const ITEMS = [];
+for (const it of TEXT) {
+  if (it.type === 'sub') { ITEMS.push(it); continue; }
+  const el = document.createElement('div'); el.style.opacity = 0; layer.appendChild(el); it.el = el; ITEMS.push(it);
+  if (it.type === 'big') {
+    el.className = 'blk big' + (it.noback ? ' nob' : '');
+    if (it.top) { const tp = document.createElement('div'); tp.className = 'top'; tp.textContent = it.top; el.appendChild(tp); it.topEl = tp; }
+    const mn = document.createElement('div'); mn.className = 'main'; const nch = [...it.main].length; mn.style.fontSize = Math.min(it.size || 168, Math.floor(1240 / (nch * 1.07))) + 'px'; el.appendChild(mn); it.spans = spanify(mn, it.main);
+  } else if (it.type === 'title') {
+    el.className = 'blk title';
+    const mn = document.createElement('div'); mn.className = 'main'; el.appendChild(mn); it.spans = spanify(mn, '意识');
+    const en = document.createElement('div'); en.className = 'en'; en.textContent = 'What is Consciousness'; el.appendChild(en); it.en = en;
+    const ru = document.createElement('div'); ru.className = 'rule'; el.appendChild(ru); it.rule = ru;
+  } else if (it.type === 'count') {
+    el.className = 'blk count';
+    el.innerHTML = `<div class="top">${it.top}</div><div><span class="num"></span>${it.unit ? `<span class="unit">${it.unit}</span>` : ''}${it.after ? `<span class="after">${it.after}</span>` : ''}</div>`;
+    it.num = el.querySelector('.num');
+  } else if (it.type === 'chap') {
+    el.className = 'chap'; el.innerHTML = `<span class="n">${it.num}</span><span class="t">${it.text}</span>`;
+  } else if (it.type === 'label') {
+    el.className = 'label' + (it.dim ? ' dim' : ''); el.textContent = it.text; if (it.size) el.style.fontSize = it.size + 'px';
+  } else if (it.type === 'tag') {
+    el.className = 'tag'; el.textContent = it.text;
+  } else if (it.type === 'stack') {
+    el.className = 'ov'; it.lineEls = it.lines.map((ln, j) => { const d = document.createElement('div'); d.className = 'stack'; d.style.top = (390 + j * 100) + 'px'; d.textContent = ln.text; d.style.opacity = 0; el.appendChild(d); return d; });
+  } else if (it.type === 'peel') {
+    el.className = 'tag peel'; el.textContent = it.text;
+  } else if (it.type === 'final') {
+    el.className = 'final'; it.spans = spanify(el, it.text);
+  }
+}
+const _v = new THREE.Vector3();
+function project(x, y, z) { _v.set(x, y, z).project(camera); return [(_v.x + 1) * 960, (1 - _v.y) * 540, _v.z]; }
+function anchor(name, t) {
+  switch (name) {
+    case 'seer': return project(SEER[0] + 0.45, SEER[1], SEER[2]);
+    case 'iface': return project(HEAD[0] + 0.32, HEAD[1] + 0.1, 0);
+    case 'strand': return project(-0.14, 3.9, 0);
+    case 'rivereye': { const sc = 0.78; return project(RIVX + 0.05 * sc + 0.12 * 1.3 * sc, -1.0 + 2.1 * sc + 1.9 * sc + 0.25, 0.15); }
+    case 'peel0': return project(-0.95, 0.2, 0);
+    case 'peel1': return project(2.1, 2.9, 0);
+    case 'peel2': return project(-2.7, -0.6, 0);
+    case 'peel3': return project(1.15, 1.6, 0);
+  }
+  return [960, 540, 0];
+}
+const SIDE = { u: 'translate(-50%,-100%)', d: 'translate(-50%,0)', l: 'translate(-100%,-50%)', r: 'translate(0,-50%)', c: 'translate(-50%,-50%)' };
+function envIO(t, s, e, fi = 0.35, fo = 0.35) { return clamp((t - s) / fi) * (1 - clamp((t - (e - fo)) / fo)); }
+function revealSpans(spans, t, at, step = 0.05, dur = 0.42, drop = 26) {
+  spans.forEach((sp, k) => {
+    const u = clamp((t - (at + k * step)) / dur), e = E.out(u);
+    sp.style.opacity = u; sp.style.transform = `translateY(${(-drop * (1 - e)).toFixed(1)}px) scale(${(1.22 - 0.22 * e).toFixed(3)})`; sp.style.filter = u < 1 ? `blur(${(10 * (1 - e)).toFixed(1)}px)` : 'none';
+  });
+}
+let lastSub = null;
+let FOCUS = 0;
+function updateText(t) {
+  let activeSub = null; FOCUS = 0;
+  for (const it of ITEMS) {
+    const on = t >= it.s - 0.05 && t <= it.e + 0.05;
+    if (it.type === 'sub') { if (on) activeSub = it; continue; }
+    const el = it.el;
+    if (!on) { if (el.style.opacity !== '0') el.style.opacity = 0; continue; }
+    const fo = 1 - clamp((t - (it.e - 0.32)) / 0.32);
+    if (it.type === 'big' || it.type === 'count' || it.type === 'title') FOCUS = Math.max(FOCUS, clamp((t - it.s) / 0.4) * fo);
+    switch (it.type) {
+      case 'big': {
+        const ti = it.topEl ? clamp((t - it.s) / 0.35) : 1;
+        el.style.opacity = fo; el.style.filter = fo < 1 ? `blur(${(8 * (1 - fo)).toFixed(1)}px)` : 'none';
+        if (it.topEl) { it.topEl.style.opacity = ti; it.topEl.style.transform = `translateY(${(14 * (1 - E.out(ti))).toFixed(1)}px)`; }
+        revealSpans(it.spans, t, it.at);
+        break;
+      }
+      case 'title': {
+        el.style.opacity = fo; el.style.filter = fo < 1 ? `blur(${(8 * (1 - fo)).toFixed(1)}px)` : 'none';
+        revealSpans(it.spans, t, it.s + 0.05, 0.16, 0.6, 30);
+        const ue = E.out(clamp((t - it.s - 0.45) / 0.6)); it.en.style.opacity = ue; it.en.style.letterSpacing = (0.3 - 0.22 * ue).toFixed(3) + 'em';
+        it.rule.style.width = (420 * E.inOut(clamp((t - it.s - 0.3) / 0.9))).toFixed(0) + 'px';
+        break;
+      }
+      case 'count': {
+        const fi = clamp((t - it.s) / 0.3); el.style.opacity = fi * fo; el.style.transform = `translate(-50%,-50%) scale(${(1 + 0.04 * beatEnv(t)).toFixed(3)})`;
+        const v = it.from + (it.to - it.from) * E.out(clamp((t - it.s - 0.1) / it.dur));
+        it.num.textContent = it.dec ? v.toFixed(it.dec) : Math.round(v).toLocaleString('en-US');
+        break;
+      }
+      case 'chap': { const fi = clamp((t - it.s) / 0.35); el.style.opacity = fi * fo; el.style.transform = `translateX(${(-18 * (1 - E.out(fi))).toFixed(1)}px)`; break; }
+      case 'label': {
+        const fi = clamp((t - it.s) / 0.3), [x, y] = anchor(it.anchor, t), side = it.side || 'c';
+        const m = side === 'u' ? [0, -14] : side === 'd' ? [0, 14] : side === 'l' ? [-18, 0] : side === 'r' ? [18, 0] : [0, 0];
+        el.style.left = (x + m[0]).toFixed(1) + 'px'; el.style.top = (y + m[1]).toFixed(1) + 'px';
+        const zone = (1 - sstep(840, 880, y)) * sstep(40, 90, y) * sstep(40, 120, x) * (1 - sstep(1800, 1880, x));
+        el.style.transform = SIDE[side]; el.style.opacity = fi * fo * zone; el.style.filter = fi < 1 ? `blur(${(6 * (1 - fi)).toFixed(1)}px)` : 'none';
+        break;
+      }
+      case 'tag': {
+        const [cx, cy] = project(0, 0.05, 0); const fx = it.from[0] * 1920, fy = it.from[1] * 1080;
+        const p = clamp((t - it.s) / (it.hit - it.s)), e = E.in2(p), post = clamp((t - it.hit) / 0.45);
+        const x = lerp(fx, lerp(fx, cx, 0.72), e), y = lerp(fy, lerp(fy, cy, 0.72), e);
+        el.style.left = x.toFixed(1) + 'px'; el.style.top = y.toFixed(1) + 'px';
+        el.style.transform = `translate(-50%,-50%) scale(${(1 + 0.7 * E.out(post)).toFixed(3)})`;
+        el.style.opacity = clamp(p * 4) * (1 - post); el.style.filter = post > 0 ? `blur(${(16 * post).toFixed(1)}px)` : 'none';
+        el.style.color = post > 0 ? '#e0644c' : '#9a9284';
+        break;
+      }
+      case 'stack': {
+        el.style.opacity = fo;
+        it.lines.forEach((ln, j) => { const u = clamp((t - ln.at) / 0.45), d = it.lineEls[j]; d.style.opacity = u; d.style.transform = `translateY(${(16 * (1 - E.out(u))).toFixed(1)}px)`; d.style.filter = u < 1 ? `blur(${(8 * (1 - u)).toFixed(1)}px)` : 'none';
+          d.style.color = j === Math.floor(clamp((t - it.lines[0].at) / (it.lines[1].at - it.lines[0].at), 0, 2)) ? '#eee7da' : '#b9b0a0'; });
+        break;
+      }
+      case 'peel': {
+        const [x, y] = anchor('peel' + it.k, t), side = it.k % 2 ? 'r' : 'l', pin = clamp((t - it.s) / 0.12), p = clamp((t - it.s - 0.05) / 0.85);
+        el.style.left = (x + (side === 'r' ? 18 : -18)).toFixed(1) + 'px'; el.style.top = (y + 260 * E.in2(p)).toFixed(1) + 'px';
+        el.style.transform = SIDE[side] + ` scale(${(1.25 - 0.25 * E.out(pin)).toFixed(3)})`; el.style.opacity = pin * (1 - p); el.style.color = '#e6c88c';
+        break;
+      }
+      case 'final': { el.style.opacity = 1; revealSpans(it.spans, t, it.s + 0.1, 0.07, 0.6, 18); break; }
+    }
+  }
+  if (activeSub) {
+    if (lastSub !== activeSub) { subEl.textContent = activeSub.text; lastSub = activeSub; }
+    const op = envIO(t, activeSub.s, activeSub.e, 0.25, 0.25); subEl.style.opacity = op; subEl.style.transform = `translateY(${(8 * (1 - E.out(clamp((t - activeSub.s) / 0.3)))).toFixed(1)}px)`;
+  } else subEl.style.opacity = 0;
+}
+
+// ---------------------------------------------------------------- frame
+let lastT = -1;
+function renderAt(t) {
+  t = clamp(t, 0, DUR);
+  lastT = t;
+  camAt(t);
+  updateText(t);
+  const gain = 1 - 0.42 * FOCUS; ptMat.uniforms.uGain.value = gain; lmat.color.setScalar(gain);
+  updateParticles(t);
+  buildLines(t);
+  dust.rotation.y = 0.012 * t; dust.rotation.x = 0.004 * t;
+  const pxBase = (540 / Math.tan((camera.fov * Math.PI) / 360)) * 0.045;
+  const sz = 1 + 0.2 * beatEnv(t) * energy(t) + 0.35 * hitEnv(t);
+  // bloom pass (low res)
+  ptMat.uniforms.uPx.value = pxBase * (BW / 1920); ptMat.uniforms.uSize.value = sz * 1.6;
+  renderer.setRenderTarget(rtA); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
+  blur(rtA, rtB, 1, 0); blur(rtB, rtA, 0, 1); blur(rtA, rtB, 2, 0); blur(rtB, rtA, 0, 2);
+  // main pass
+  ptMat.uniforms.uPx.value = pxBase; ptMat.uniforms.uSize.value = sz;
+  renderer.setRenderTarget(null); renderer.setClearColor(0x050404, 1); renderer.clear(); renderer.render(scene, camera);
+  compMat.uniforms.tex.value = rtA.texture; compMat.uniforms.k.value = 0.75 + 0.3 * hitEnv(t); quad.material = compMat; renderer.render(qscene, qcam);
+  const fade = sstep(DUR - 1.5, DUR - 0.05, t);
+  fxMat.uniforms.flash.value = flashAmt(t); fxMat.uniforms.seed.value = frac(t * 7.31); quad.material = fxMat; renderer.render(qscene, qcam);
+  gradeMat.uniforms.fade.value = fade; quad.material = gradeMat; renderer.render(qscene, qcam);
+  layer.style.opacity = subWrap.style.opacity = (1 - fade).toFixed(3);
+  document.documentElement.style.setProperty('--bk', clamp(1 - flashAmt(t) * 2.4).toFixed(3));
+}
+window.renderAt = renderAt;
+window.DUR = DUR;
+window.MARKS = { bar: (k, b) => bar(k, b) };
+
+// ---------------------------------------------------------------- boot
+(async () => {
+  try {
+    const ALL = '意识What is Consciousness' + TEXT.map((it) => [it.top, it.main, it.text, ...(it.lines || []).map((l) => l.text)].filter(Boolean).join('')).join('') + '0123456789.%';
+    await Promise.all([
+      document.fonts.load('300 100px "Noto Serif SC"', ALL), document.fonts.load('500 46px "Noto Serif SC"', ALL),
+      document.fonts.load('400 100px EBG', '0123456789.%'), document.fonts.load('italic 400 40px EBG', 'What is Consciousness'),
+    ]);
+    await document.fonts.ready;
+  } catch (e) { console.warn('font load', e); }
+  renderAt(0);
+  window.__ready = true;
+  // live preview when opened in a browser without the renderer driving it
+  if (!navigator.webdriver) { const t0 = performance.now(); const loop = () => { renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+})();
