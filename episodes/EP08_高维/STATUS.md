@@ -24,3 +24,18 @@
 - 用户同意新方向，写出 v2：`SCRIPT.md` / `narration.txt`（1322 字，预计约 4:20）。片名建议《四维空间，到底是什么样？》。
 - 《平面国》情节已对照 Project Gutenberg 原文核实（球碰正方形肚子；“Would you have me turn my stomach inside out”）。
 - 下一步：等用户审稿 → 用户配音。
+
+## 2026-12-14 配音 → 制作
+- 用户发来 v2 配音（豆包录屏 .mov，只取音频）→ `audio/vo_raw.m4a`。ASR 与 v2 逐句一致（只有识别错字），视为 v2 定稿。
+- 片名按推荐用《四维空间，到底是什么样？》；片尾小字“第一季 · 完”。用户未回复这两点，交付时说明可改。
+- 剪辑：`audio/edit.json`（66 处停顿，共 +35.4 s）→ `vo_edit.wav` 264.3 s，−16 LUFS；字幕 107 行（`subtitles.txt/json/srt`）。
+- 素材包：`tools/ep08_pack.py` → `assets/pack/`（L191 眼睛、L122、L181、L203、L224、L188、L038、白纸 / 宣纸）。
+- 画面：`studio/src/ep08/`（kit / poly4 / scenesA–D / EP08.tsx / Cover08）。分镜 `SHOTLIST.md`。CSS 3D 纸面（倾斜 + translateZ）在无头 Chrome 里验证可用。
+- 多胞体：六种正多胞体按真实坐标生成（顶点 + 最短边），已校验顶点 / 棱数。
+- 两轮静帧检查后修正：纸上字幕加深色底；平面国镜头推近；正方形被拎起时与球错开；手的剪影去掉黑框；躯干加头；绳结加上下压线；“第一季 · 完”加压暗。
+- 音效：`tools/ep08_audio.py`（无配乐）→ `audio/mix.wav`。
+- 封面：`cover/EP08_cover_{16x9,4x3,3x4,9x16}.jpg`（发光的超立方体影子 + 抬头的小人）。
+- 发布文案：`PUBLISH.md`。
+
+## 下一步唯一可执行任务
+- 渲染 `tools/render_chunks.sh EP08 7959 deliver/work/ep08`（可续跑）→ `tools/assemble.sh` → 抽帧检查 → 交付。
