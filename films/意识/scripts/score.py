@@ -339,24 +339,40 @@ if music_cfg.get("file"):
                           "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     ext = np.frombuffer(raw, dtype="<f4").reshape(-1, 2).astype(np.float64)
     music = np.zeros((N, 2))
-    music[: min(N, len(ext))] = ext[:N] * music_cfg.get("gain", 1.0)
+    # plays：这首歌在片子里从哪几秒开始放（可以放两遍）
+    for st in music_cfg.get("plays", [0]):
+        i0 = int(round(st * SR))
+        n = min(N - i0, len(ext))
+        if n > 0:
+            music[i0 : i0 + n] += ext[:n] * music_cfg.get("gain", 1.0)
 else:
     music = reverb(music, 2.6, 0.28)
 sfx = reverb(sfx, 1.6, 0.15)
 music *= duck[:, None]
-mix = music + sfx
-# 手机外放听不到 40Hz 以下，留着只会吃掉响度余量
-for c in range(2):
-    mix[:, c] = fft_filter(mix[:, c], lo=40)
-# 结尾 2 秒淡出到无声，开头不淡入（第一帧就要有声音）
 fade = int((1.2 if music_cfg.get("file") else 2.0) * SR)
 end = int(TOTAL * SR)
-mix[end - fade : end] *= np.linspace(1, 0, fade)[:, None] ** 1.5
-mix[end:] = 0
-mix = np.tanh(mix * 1.2) / 1.2
-mix = mix[:end]
+
+
+def finish(x):
+    # 手机外放听不到 40Hz 以下，留着只会吃掉响度余量
+    for c in range(2):
+        x[:, c] = fft_filter(x[:, c], lo=40)
+    # 结尾淡出到无声，开头不淡入（第一帧就要有声音）
+    x[end - fade : end] *= np.linspace(1, 0, fade)[:, None] ** 1.5
+    x[end:] = 0
+    return (np.tanh(x * 1.2) / 1.2)[:end]
+
+
+mix = finish(music + sfx)
 peak = np.abs(mix).max() + 1e-9
 mix = mix / peak * 0.89
+# 只有音效的一轨（发布版：歌有版权，用户在平台里自己加），和带歌的那一版音效一样响
+sfx_only = finish(sfx.copy()) / peak * 0.89
+with wave.open(OUT.replace(".wav", "_sfx.wav"), "wb") as w:
+    w.setnchannels(2)
+    w.setsampwidth(2)
+    w.setframerate(SR)
+    w.writeframes((np.clip(sfx_only, -1, 1) * 32767).astype("<i2").tobytes())
 
 with wave.open(OUT, "wb") as w:
     w.setnchannels(2)

@@ -18,7 +18,7 @@ export type FilmConfig = {
   credit?: string; // 右下角署名，留空不显示
   // 配乐（scripts/score.py 读）：mood = wonder 好奇宏大 / warm 温暖 / tense 悬疑 / bright 轻快 / calm 沉思
   music?: {mood?: 'wonder' | 'warm' | 'tense' | 'bright' | 'calm'; bpm?: number; drums?: boolean; seed?: number;
-    file?: string; offset?: number; gain?: number}; // file：用一首现成的曲子代替合成配乐（从 offset 秒开始放）
+    file?: string; offset?: number; gain?: number; plays?: number[]}; // plays：从哪几秒开始放（可以放两遍）；file：用一首现成的曲子代替合成配乐（从 offset 秒开始放）
   light?: {x: number; y: number}; // 背景那团光的位置
 };
 
@@ -110,7 +110,7 @@ export const FilmShell: React.FC<{
           <Vignette />
           <Grain />
           <Captions tl={tl} />
-          <Overlay tl={tl} credit={config.credit} />
+          <Overlay tl={tl} credit={config.credit} hideAfter={tl.scenes.find((s) => s.props?.hideOverlay)?.from} />
           {qa ? <QA /> : null}
           {withAudio ? <Audio src={staticFile('audio.wav')} /> : null}
         </AbsoluteFill>
