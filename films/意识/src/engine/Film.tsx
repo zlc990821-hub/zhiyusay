@@ -17,7 +17,8 @@ export type FilmConfig = {
   look: LookName;
   credit?: string; // 右下角署名，留空不显示
   // 配乐（scripts/score.py 读）：mood = wonder 好奇宏大 / warm 温暖 / tense 悬疑 / bright 轻快 / calm 沉思
-  music?: {mood?: 'wonder' | 'warm' | 'tense' | 'bright' | 'calm'; bpm?: number; drums?: boolean; seed?: number};
+  music?: {mood?: 'wonder' | 'warm' | 'tense' | 'bright' | 'calm'; bpm?: number; drums?: boolean; seed?: number;
+    file?: string; offset?: number; gain?: number}; // file：用一首现成的曲子代替合成配乐（从 offset 秒开始放）
   light?: {x: number; y: number}; // 背景那团光的位置
 };
 
@@ -31,6 +32,7 @@ export const useScene = () => {
   const {sc, f} = ctx;
   return {
     f,
+    from: sc.from, // 场景在全片里从第几帧开始
     dur: sc.dur,
     index: sc.index,
     props: (sc.props ?? {}) as Record<string, any>,
@@ -73,7 +75,7 @@ const Captions: React.FC<{tl: Timeline}> = ({tl}) => {
       <CaptionBand opacity={bottomOn ? 1 : 0.35} />
       {tl.lines.map((l, i) => (
         <Sequence key={i} from={l.from} durationInFrames={l.dur} layout="none">
-          <Caption text={l.text} f={f - l.from + (l.from === 0 ? 12 : 0)} dur={l.dur + (l.from === 0 ? 12 : 0)} pos={l.pos} />
+          <Caption text={l.text} en={l.en} f={f - l.from + (l.from === 0 ? 12 : 0)} dur={l.dur + (l.from === 0 ? 12 : 0)} pos={l.pos} />
         </Sequence>
       ))}
     </>

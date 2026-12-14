@@ -332,7 +332,16 @@ def reverb(x, secs=2.4, mix=0.22):
     return out
 
 
-music = reverb(music, 2.6, 0.28)
+if music_cfg.get("file"):
+    # 用现成的曲子当配乐：从 offset 秒开始截取，和画面同一条时间轴（第 0 帧 = 曲子的 offset 秒）
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(music_cfg.get("offset", 0)), "-i", music_cfg["file"],
+                          "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    ext = np.frombuffer(raw, dtype="<f4").reshape(-1, 2).astype(np.float64)
+    music = np.zeros((N, 2))
+    music[: min(N, len(ext))] = ext[:N] * music_cfg.get("gain", 1.0)
+else:
+    music = reverb(music, 2.6, 0.28)
 sfx = reverb(sfx, 1.6, 0.15)
 music *= duck[:, None]
 mix = music + sfx
@@ -340,7 +349,7 @@ mix = music + sfx
 for c in range(2):
     mix[:, c] = fft_filter(mix[:, c], lo=40)
 # 结尾 2 秒淡出到无声，开头不淡入（第一帧就要有声音）
-fade = int(2.0 * SR)
+fade = int((1.2 if music_cfg.get("file") else 2.0) * SR)
 end = int(TOTAL * SR)
 mix[end - fade : end] *= np.linspace(1, 0, fade)[:, None] ** 1.5
 mix[end:] = 0

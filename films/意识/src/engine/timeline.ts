@@ -12,6 +12,7 @@ export type Line =
       dur?: number; // 直接指定这句的帧数（不按字数算）
       pos?: CapPos; // 字幕放哪；默认底部居中
       src?: string; // 这句出现时右上角显示的出处
+      en?: string; // 英文对照，显示在中文下面一行
     };
 
 export type SfxKind =
@@ -35,7 +36,7 @@ export type SceneSpec = {
   props?: Record<string, unknown>; // 传给场景组件
 };
 
-export type BuiltLine = {text: string; from: number; dur: number; pos: CapPos; src?: string; scene: number};
+export type BuiltLine = {text: string; from: number; dur: number; pos: CapPos; src?: string; en?: string; scene: number};
 export type BuiltScene = SceneSpec & {
   index: number;
   from: number; // 场景画面的起止（绝对帧）
@@ -68,7 +69,7 @@ export function build(script: SceneSpec[]) {
       const dur = l.dur ?? (l.t ? readFrames(l.t) : 30) + (l.hold ?? 0);
       cues.push(c - from);
       cueEnds.push(c - from + dur);
-      if (l.t) lines.push({text: l.t, from: c, dur, pos: l.pos ?? 'bottom', src: l.src, scene: i});
+      if (l.t) lines.push({text: l.t, from: c, dur, pos: l.pos ?? 'bottom', src: l.src, en: l.en, scene: i});
       c += dur;
     });
     const end = c + (s.tail ?? 14);

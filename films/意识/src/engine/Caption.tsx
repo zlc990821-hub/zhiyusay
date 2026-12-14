@@ -48,8 +48,9 @@ export const wrap = (s: string, maxChars = 15): Tok[][] => {
   return rows.map((r) => (r.length && '，。、'.includes(r[r.length - 1].ch) ? r.slice(0, -1) : r));
 };
 
-export const Caption: React.FC<{text: string; f: number; dur: number; pos?: CapPos; size?: number}> = ({
+export const Caption: React.FC<{text: string; f: number; dur: number; pos?: CapPos; size?: number; en?: string}> = ({
   text,
+  en,
   f,
   dur,
   pos = 'bottom',
@@ -68,7 +69,7 @@ export const Caption: React.FC<{text: string; f: number; dur: number; pos?: CapP
         ? {left: 160, right: 160, top: 120, textAlign: 'center'}
         : pos === 'center'
           ? {left: 160, right: 160, top: 540, transform: 'translateY(-50%)', textAlign: 'center'}
-          : {left: 140, right: 140, bottom: rows.length > 1 ? 70 : 92, textAlign: 'center'};
+          : {left: 140, right: 140, bottom: (rows.length > 1 ? 70 : 92) - (en ? 34 : 0), textAlign: 'center'};
   return (
     <div
       data-qa="caption"
@@ -111,6 +112,24 @@ export const Caption: React.FC<{text: string; f: number; dur: number; pos?: CapP
           })}
         </div>
       ))}
+      {en ? (
+        <div
+          style={{
+            fontFamily: L.font.latin,
+            fontStyle: 'italic',
+            fontWeight: 500,
+            fontSize: 34,
+            lineHeight: 1.2,
+            letterSpacing: '0.01em',
+            marginTop: 8,
+            color: L.dim,
+            whiteSpace: 'nowrap',
+            opacity: ramp(f, 6, 22),
+          }}
+        >
+          {en}
+        </div>
+      ) : null}
     </div>
   );
 };
