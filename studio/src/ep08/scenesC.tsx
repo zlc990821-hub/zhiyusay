@@ -126,7 +126,8 @@ const Torso: React.FC<{ x: number; y: number; s: number; side: number; p: number
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", filter: "drop-shadow(0 0 8px rgba(255,200,110,0.5))" }}>
       <g opacity={p}>
-        <path d={`M ${x - 40 * s} ${y - 270 * s} Q ${x} ${y - 300 * s} ${x + 40 * s} ${y - 270 * s} M ${x - 150 * s} ${y - 220 * s} Q ${x - 160 * s} ${y - 100 * s} ${x - 120 * s} ${y + 60 * s} L ${x - 100 * s} ${y + 160 * s} M ${x + 150 * s} ${y - 220 * s} Q ${x + 160 * s} ${y - 100 * s} ${x + 120 * s} ${y + 60 * s} L ${x + 100 * s} ${y + 160 * s} M ${x - 150 * s} ${y - 220 * s} Q ${x - 80 * s} ${y - 250 * s} ${x - 40 * s} ${y - 270 * s} M ${x + 150 * s} ${y - 220 * s} Q ${x + 80 * s} ${y - 250 * s} ${x + 40 * s} ${y - 270 * s}`}
+        <circle cx={x} cy={y - 340 * s} r={50 * s} fill="none" stroke={GOLD} strokeWidth={3} />
+        <path d={`M ${x - 22 * s} ${y - 292 * s} L ${x - 40 * s} ${y - 270 * s} M ${x + 22 * s} ${y - 292 * s} L ${x + 40 * s} ${y - 270 * s} M ${x - 150 * s} ${y - 220 * s} Q ${x - 160 * s} ${y - 100 * s} ${x - 120 * s} ${y + 60 * s} L ${x - 100 * s} ${y + 160 * s} M ${x + 150 * s} ${y - 220 * s} Q ${x + 160 * s} ${y - 100 * s} ${x + 120 * s} ${y + 60 * s} L ${x + 100 * s} ${y + 160 * s} M ${x - 150 * s} ${y - 220 * s} Q ${x - 80 * s} ${y - 250 * s} ${x - 40 * s} ${y - 270 * s} M ${x + 150 * s} ${y - 220 * s} Q ${x + 80 * s} ${y - 250 * s} ${x + 40 * s} ${y - 270 * s}`}
           fill="none" stroke={GOLD} strokeWidth={3} strokeLinecap="round" />
         <path d={heartPath(hx, y - 140 * s, 22 * s)} fill="rgba(200,48,40,0.9)" />
         <path d={heartPath(x - side * 34 * s, y - 140 * s, 22 * s)} fill="none" stroke="rgba(242,207,138,0.55)" strokeWidth={2} strokeDasharray="6 6" />
@@ -142,7 +143,7 @@ export const S13: S = ({ t }) => {
   const torso = between(t, T.wake + 0.2, T.wake + 1.0);
   const sx = Math.cos(turn * Math.PI);
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 70% at 50% 40%, #16120d 0%, #060505 70%, #020202 100%)" }}>
+    <AbsoluteFill style={{ background: "#000" }}>
       <div style={{ position: "absolute", left: 960, top: lerp(600, 520, k) - 200 * (1 - hand), transform: `translate(-50%,-50%) scale(${lerp(0.9, 1.0, k)}) rotateY(0deg)`, opacity: hand }}>
         <div style={{ transform: `scaleX(${Math.abs(sx) < 0.04 ? 0.04 : sx})`, transformOrigin: "50% 50%" }}>
           <Img src={P8("print_L038.jpg")} style={{ height: 900 }} />

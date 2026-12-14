@@ -54,7 +54,8 @@ export const S07: S = ({ t }) => {
   // 去碰正方形：移到正方形正上方，往下沉，截面出现在方块里面
   const go = easeInOut(between(t, T.poke + 0.0, T.poke + 1.6));
   const dip = easeInOut(between(t, T.inside - 0.5, T.inside + 0.3)) * (1 - easeInOut(between(t, T.inside + 0.6, T.scream + 0.6)));
-  const bx = lerp(BALL.x, SQ.x, go), by = lerp(BALL.y, SQ.y, go);
+  const lift0 = easeInOut(between(t, T.lifted, T.lifted + 2.0));
+  const bx = lerp(BALL.x, SQ.x, go) + 330 * lift0, by = lerp(BALL.y, SQ.y, go) - 60 * lift0;
   let z = t < T.fromAbove - 0.2 ? zPass : zBack + bob;
   z = lerp(z, BALL.R - 40, dip);
   const ballOn = between(t, T.ball - 0.2, T.ball + 0.8);
@@ -74,7 +75,7 @@ export const S07: S = ({ t }) => {
   const focus = ease(t, T.up - 0.4, T.up + 0.8) * (1 - ease(t, T.poke - 0.3, T.poke + 0.9));
   const wide = ease(t, T.lifted + 0.4, T.look + 1.0);
   const tilt = lerp(lerp(56, 50, focus), 26, wide);
-  const s = lerp(lerp(1.0, 1.28, focus), 0.82, wide);
+  const s = lerp(lerp(1.22, 1.55, focus), 0.9, wide);
   const cx = lerp(lerp(1030, SQ.x + 60, focus), 960, wide), cy = lerp(580, 560, wide);
   const dirs = between(t, T.dirs + 0.2, T.dirs + 0.9) * (1 - between(t, T.ball - 0.4, T.ball + 0.2));
   const noUp = between(t, T.dirs + 1.2, T.dirs + 1.8);
@@ -146,8 +147,8 @@ export const S07: S = ({ t }) => {
           <Pencil d={tri(lerp(1700, SQ.x + 190, rush), SQ.y + 30, 44, -90)} w={4} p={1} />
         </g>
       )}
-      <foreignObject x={SQ.x - 420} y={SQ.y + 120} width={840} height={60}>
-        <div style={{ textAlign: "center", fontFamily: '"Noto Sans SC", sans-serif', fontSize: 30, letterSpacing: 2, color: "rgba(52,46,38,0.8)", opacity: between(t, T.scream + 0.2, T.scream + 0.7) * (1 - between(t, T.lifted - 0.3, T.lifted + 0.2)) }}>（正方形：救命！有妖怪在我肚子里）</div>
+      <foreignObject x={SQ.x - 520} y={SQ.y + 150} width={1040} height={70}>
+        <div style={{ textAlign: "center", fontFamily: '"Noto Sans SC", sans-serif', fontSize: 40, letterSpacing: 2, color: "rgba(52,46,38,0.85)", opacity: between(t, T.scream + 0.2, T.scream + 0.7) * (1 - between(t, T.lifted - 0.3, T.lifted + 0.2)) }}>（正方形：救命！有妖怪在我肚子里）</div>
       </foreignObject>
     </Sheet>
   );

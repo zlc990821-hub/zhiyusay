@@ -42,15 +42,18 @@ export const S17: S = ({ t }) => {
 };
 
 // ───────── S18 绳结：三维里打得住，四维里一拉就开 ─────────
-const knotPath = (m: number, cx: number, cy: number, R: number, t: number) => {
+const knotPath = (m: number, cx: number, cy: number, R: number, t: number, over = false) => {
   const N = 220;
-  let d = "";
+  let d = "", pen = false;
   for (let i = 0; i <= N; i++) {
     const s = (i / N) * Math.PI * 2;
     const kx = (Math.sin(s) + 2 * Math.sin(2 * s)) / 3, ky = (Math.cos(s) - 2 * Math.cos(2 * s)) / 3;
     const ux = Math.cos(s + t * 0.2), uy = Math.sin(s + t * 0.2);
     const x = cx + R * lerp(kx, ux, m), y = cy + R * lerp(ky, uy, m) * lerp(1, 0.94, m);
-    d += `${i ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)} `;
+    const top = -Math.sin(3 * s) > 0.15;
+    if (over && !top) { pen = false; continue; }
+    d += `${pen ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)} `;
+    pen = true;
   }
   return d;
 };
@@ -59,15 +62,22 @@ export const S18: S = ({ t }) => {
   const draw = easeOut(between(t, T.knot - 0.4, T.knot + 1.6));
   const m = easeInOut(between(t, T.undo + 0.4, T.undo + 2.2));
   const d = knotPath(m, 960, 520, 300, t);
+  const dOver = knotPath(m, 960, 520, 300, t, true);
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 70% at 50% 50%, #17130e 0%, #080706 70%, #020202 100%)" }}>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
         <path d={d} fill="none" stroke="rgba(0,0,0,0.9)" strokeWidth={30} strokeDasharray={4000} strokeDashoffset={4000 * (1 - draw)} strokeLinejoin="round" />
         <path d={d} fill="none" stroke={GOLD} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={4000} strokeDashoffset={4000 * (1 - draw)} style={{ filter: "drop-shadow(0 0 10px rgba(255,200,110,0.55))" }} />
         <path d={d} fill="none" stroke="rgba(255,250,235,0.55)" strokeWidth={4} strokeDasharray={4000} strokeDashoffset={4000 * (1 - draw)} transform="translate(-3 -4)" />
+        {/* 上面那一股：压过下面那一股（交叉处留出缝） */}
+        <g opacity={(1 - m) * clamp(draw * 3 - 2)}>
+          <path d={dOver} fill="none" stroke="rgba(8,7,6,1)" strokeWidth={30} strokeLinecap="butt" />
+          <path d={dOver} fill="none" stroke={GOLD} strokeWidth={16} strokeLinecap="butt" />
+          <path d={dOver} fill="none" stroke="rgba(255,250,235,0.55)" strokeWidth={4} transform="translate(-3 -4)" />
+        </g>
       </svg>
-      <Say text="三维：系得住" y={900} size={40} spacing={8} color="rgba(242,207,138,0.9)" o={between(t, T.knot + 0.6, T.knot + 1.2) * (1 - between(t, T.undo, T.undo + 0.4))} />
-      <Say text="四维：一拉就开" y={900} size={40} spacing={8} color="rgba(242,207,138,0.9)" o={between(t, T.undo + 1.4, T.undo + 2.0) * (1 - between(t, T.small - 0.6, T.small))} />
+      <Say text="三维：系得住" y={850} size={40} spacing={8} color="rgba(242,207,138,0.9)" o={between(t, T.knot + 0.6, T.knot + 1.2) * (1 - between(t, T.undo, T.undo + 0.4))} />
+      <Say text="四维：一拉就开" y={850} size={40} spacing={8} color="rgba(242,207,138,0.9)" o={between(t, T.undo + 1.4, T.undo + 2.0) * (1 - between(t, T.small - 0.6, T.small))} />
       <Aside8 text="（四维鞋店：只卖魔术贴）" x={1240} y={760} o={between(t, T.lace + 1.0, T.lace + 1.5)} />
       <Src text="数学上：一维的绳圈只有在三维空间里才能打结" o={between(t, t0 + 0.8, t0 + 1.6)} />
     </AbsoluteFill>
@@ -83,7 +93,7 @@ export const S19: S = ({ t }) => {
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 80% at 50% 50%, #1b1814 0%, #0a0908 70%, #030303 100%)" }}>
       <AbsoluteFill style={{ transform: `scale(${lerp(1.0, 1.1, k)}) rotate(-14deg)`, transformOrigin: "960px 540px" }}>
         {/* 显微镜下的一根头发：粗粗的一条，表面有鳞片 */}
-        <div style={{ position: "absolute", left: -200, right: -200, top: 430, height: 220, borderRadius: 110,
+        <div style={{ position: "absolute", left: -900, right: -900, top: 430, height: 220, borderRadius: 110,
           background: "linear-gradient(180deg, #120d09 0%, #4a3423 18%, #8a6646 34%, #6b4c33 52%, #3a2818 78%, #0e0a07 100%)", boxShadow: "0 30px 60px rgba(0,0,0,0.7)" }}>
           <div style={{ position: "absolute", inset: 0, borderRadius: 110, opacity: 0.35, background: "repeating-linear-gradient(100deg, rgba(255,230,190,0) 0 70px, rgba(255,230,190,0.35) 72px, rgba(255,230,190,0) 80px)" }} />
           <div style={{ position: "absolute", left: 0, right: 0, top: 46, height: 18, borderRadius: 9, background: "linear-gradient(90deg, rgba(255,240,215,0), rgba(255,240,215,0.45), rgba(255,240,215,0))" }} />
@@ -98,7 +108,7 @@ export const S19: S = ({ t }) => {
         </g>
       </svg>
       <div style={{ position: "absolute", left: 1410, top: 500, fontFamily: FONT_KAI, fontSize: 44, color: "rgba(242,207,138,0.95)", opacity: bar, textShadow: "0 2px 12px rgba(0,0,0,0.6)" }}>约 0.05 毫米</div>
-      <Say text="测到这么近，引力还守着三维的规矩" y={880} size={38} spacing={6} color="rgba(250,246,236,0.9)" o={between(t, T.still3 - 0.2, T.still3 + 0.5)} />
+      <Say text="测到这么近，引力还守着三维的规矩" y={810} size={38} spacing={6} color="rgba(250,246,236,0.9)" o={between(t, T.still3 - 0.2, T.still3 + 0.5)} />
       <Src text="Lee et al., Phys. Rev. Lett. 124, 101101 (2020)：扭秤实验，间距小到 52 微米" o={between(t, T.hair, T.hair + 0.8)} />
     </AbsoluteFill>
   );
@@ -155,7 +165,7 @@ export const S20b: S = ({ t }) => {
               <circle cx={494} cy={868} r={4.5} fill="#3b3a38" />
             </g>
           </svg>
-          <div style={{ position: "absolute", left: 1500, top: 940, fontFamily: FONT_NOTE, fontSize: 22, color: "rgba(60,48,32,0.75)", opacity: big }}>超立方体在三维里的影子，再画到纸上</div>
+          <div style={{ position: "absolute", left: 1300, top: 880, fontFamily: FONT_NOTE, fontSize: 22, color: "rgba(60,48,32,0.75)", opacity: big }}>超立方体在三维里的影子，再画到纸上</div>
         </div>
       </foreignObject>
     </Sheet>
@@ -179,7 +189,8 @@ export const S21b: S = ({ t }) => {
   return (
     <AbsoluteFill style={{ background: "#020308" }}>
       <Plate8 src="plate_L191.jpg" t={t} t0={T.lookDown - 0.6} t1={T_END} zoom={[1.0, 1.1]} ox={960} oy={235} filter={`brightness(${lerp(1, 0.7, between(t, T.dunno, T.dunno + 4))})`} />
-      <Say text="第一季 · 完" y={760} size={34} spacing={16} color="rgba(242,207,138,0.92)" o={end} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(2,3,8,0) 50%, rgba(2,3,8,0.92) 100%)", opacity: end }} />
+      <Say text="第一季 · 完" y={890} size={46} spacing={20} color="rgba(248,220,160,1)" shadow="0 0 18px rgba(0,0,0,0.95), 0 2px 6px rgba(0,0,0,0.9)" o={end} />
     </AbsoluteFill>
   );
 };

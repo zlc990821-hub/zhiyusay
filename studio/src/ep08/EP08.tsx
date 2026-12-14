@@ -79,7 +79,8 @@ const SubLine: React.FC<{ t: number }> = ({ t }) => {
   const o = Math.min(1, (t - s.start) / 0.15, (s.end - t) / 0.15);
   return (
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 70 }}>
-      <div style={{ fontFamily: FONT_SANS, fontWeight: 500, fontSize: 46, letterSpacing: 2, color: "#fbf8f1", opacity: o, textShadow: "0 0 14px rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.6)", maxWidth: 1600, textAlign: "center", lineHeight: 1.4 }}>{s.text}</div>
+      <div style={{ fontFamily: FONT_SANS, fontWeight: 500, fontSize: 46, letterSpacing: 2, color: "#fbf8f1", opacity: o, textShadow: "0 0 14px rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.6)", maxWidth: 1600, textAlign: "center", lineHeight: 1.4,
+        padding: "4px 26px", borderRadius: 10, background: "rgba(10,10,12,0.42)", boxShadow: "0 0 30px 10px rgba(10,10,12,0.22)" }}>{s.text}</div>
     </AbsoluteFill>
   );
 };
