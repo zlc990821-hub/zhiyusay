@@ -8,8 +8,8 @@ import {T} from '../script';
 import {BEAT} from '../beats';
 import {G, figurePaths, drawFigure, drawObserver, drawRing} from '../light';
 
-const S = 0.72; // 人的缩放
-const FIG = figurePaths(960, 150, S);
+const S = 0.69; // 人的缩放：全身约 664 像素高
+const FIG = figurePaths(960, 142, S);
 const P0 = FIG.headY - 4; // 「看」的那一点在头里的位置
 const RISE = -420; // 升起的高度（世界坐标）
 const Z_END = 0.72;
@@ -37,7 +37,9 @@ function draw(g: G, t: number) {
   const sleep = clamp((1 - b0) / 0.86);
   const breath = 0.07 * sleep * (0.5 + 0.5 * Math.sin(((t - T.h2) * Math.PI * 2) / 3.4));
   const b = b0 + breath;
-  drawFigure(g, FIG, b, t, 1 - sleep);
+  // 第一秒：人被光一笔画出来，身体随之亮起
+  const drawOn = ramp(t, 0, 1.3, ease.inOut2);
+  drawFigure(g, FIG, b * (0.25 + 0.75 * ramp(t, 0.2, 1.4)), t, (1 - sleep) * ramp(t, 0.6, 1.6), drawOn);
 
   // ---- 醒来那一下：从头顶扩出去的一圈光 ----
   const wk = ramp(t, T.h3 + 0.08, T.h3 + 1.5, ease.out3);
@@ -54,7 +56,8 @@ function draw(g: G, t: number) {
   }
 
   // ---- 「看」的那一点 ----
-  let k = keyed(t, [[T.h2 + 0.3, 1], [T.h2 + 1.4, 0]], ease.in2);
+  let k = Math.min(keyed(t, [[0.25, 0], [0.55, 1.5], [1.1, 1]]), keyed(t, [[T.h2 + 0.3, 1], [T.h2 + 1.4, 0]], ease.in2));
+  if (t < T.h2) k = keyed(t, [[0.25, 0], [0.55, 1.5], [1.1, 1]]);
   if (t > T.h2 + 0.3 && t < T.h2 + 1.4) k *= 0.75 + 0.25 * noise(t * 14, 3); // 熄灭前闪两下
   if (t >= T.h3 + 0.08) k = keyed(t, [[T.h3 + 0.08, 0], [T.h3 + 0.32, 1.5], [T.h3 + 0.9, 1], [T.h6, 1], [T.h6 + 1.2, 1.25]]);
 
@@ -110,7 +113,7 @@ function draw(g: G, t: number) {
       g.strokeStyle = `rgba(244,234,214,${0.25 * a})`;
       g.lineWidth = 1.5;
       g.beginPath();
-      g.moveTo(1090, 212);
+      g.moveTo(1012, 212);
       g.lineTo(1232, 212);
       g.stroke();
       g.fillStyle = `rgba(244,234,214,${0.92 * a})`;
