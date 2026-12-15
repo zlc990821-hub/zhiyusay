@@ -41,5 +41,9 @@
 - 封面：`cover/EP09_cover_{16x9,4x3,3x4,9x16}.jpg`。发布文案：`PUBLISH.md`。
 - 渲染：`tools/render_chunks.sh EP09 5864 deliver/work/ep09`（可续跑）→ `tools/assemble.sh` 出 1080p / 720p / 分段。
 
+## 2026-12-15 已交付
+- `deliver/EP09_1080p.mp4` 27MB、`EP09_720p.mp4` 18MB，3:15，−16.0 LUFS；分段 part1 9.2MB（0–64.4 s）/ part2 11MB（–138.4 s）/ part3 8.1MB，切点都在配音停顿里。
+- 成片抽 24 帧检查（各转场与镜头）无误；分段均可完整解码。
+
 ## 下一步唯一可执行任务
-- 渲染完成 → assemble → 抽帧检查 → 填 PUBLISH 体积 → 交付。
+- 等用户看片反馈；有改动按 `SHOTLIST.md` 改对应镜头，`tools/render_chunks.sh` 只重渲受影响的块。
