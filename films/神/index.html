@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>神</title>
+<link rel="stylesheet" href="fonts/serif/300.css">
+<link rel="stylesheet" href="fonts/serif/500.css">
+<style>
+@font-face { font-family: 'EBG'; src: url('fonts/EBGaramond.ttf') format('truetype'); font-weight: 400 800; font-style: normal; }
+@font-face { font-family: 'EBG'; src: url('fonts/EBGaramond-Italic.ttf') format('truetype'); font-weight: 400 800; font-style: italic; }
+:root {
+  --bg: #050404; --ivory: #eee7da; --gold: #e6c88c; --gold2: #f3e1b6; --gold0: #8a6a3c; --mute: #9a9284; --warn: #e0644c;
+  --serif: 'Noto Serif SC', 'Noto Serif CJK SC', serif;
+}
+html, body { margin: 0; padding: 0; background: var(--bg); overflow: hidden; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+#gl { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.ov { position: absolute; inset: 0; pointer-events: none; }
+#subshade { background: linear-gradient(to top, rgba(0,0,0,.42) 0%, rgba(0,0,0,.18) 14%, rgba(0,0,0,0) 30%); }
+#vignette { background: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 88%, rgba(0,0,0,.72) 100%); }
+#grain { opacity: .05; mix-blend-mode: screen; background-repeat: repeat; }
+#flash { background: radial-gradient(ellipse at center, rgba(255,246,226,1) 0%, rgba(243,225,182,.85) 40%, rgba(230,200,140,.55) 100%); opacity: 0; mix-blend-mode: screen; }
+#fade { background: #000; opacity: 0; }
+#texts { position: absolute; inset: 0; }
+.blk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; }
+.blk::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150%; height: 260%; transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(5,4,4,.72) 0%, rgba(5,4,4,.5) 38%, rgba(5,4,4,0) 70%); z-index: -1;  opacity: var(--bk, 1); }
+.nob::before { display: none; }
+.big .top { font-family: var(--serif); font-weight: 500; font-size: 60px; color: var(--ivory); letter-spacing: .12em; margin-bottom: 14px;
+  text-shadow: 0 2px 18px rgba(0,0,0,.9); }
+.big .main { font-family: var(--serif); font-weight: 300; font-size: 168px; color: var(--ivory); letter-spacing: .06em; line-height: 1.12;
+  text-shadow: 0 3px 14px rgba(0,0,0,.85); }
+.big .main span, .title .main span { display: inline-block; will-change: transform, opacity, filter; }
+.gold { color: var(--gold) !important; }
+.title .main { font-family: var(--serif); font-weight: 300; font-size: 150px; letter-spacing: .24em; color: var(--ivory); margin-right: -.24em;
+  text-shadow: 0 4px 34px rgba(0,0,0,.9); }
+.title .en { font-family: 'EBG'; font-style: italic; font-size: 46px; color: var(--gold); letter-spacing: .08em; margin-top: 10px; }
+.title .rule { width: 0; height: 1px; margin: 22px auto 0; background: linear-gradient(90deg, rgba(230,200,140,0), rgba(230,200,140,.9), rgba(230,200,140,0)); }
+#sub { position: absolute; left: 0; right: 0; top: 930px; text-align: center; font-family: var(--serif); font-weight: 500; font-size: 46px;
+  color: var(--ivory); letter-spacing: .06em; white-space: nowrap;
+  text-shadow: 0 0 5px rgba(0,0,0,.95), 0 2px 14px rgba(0,0,0,.85); }
+.count .num { font-family: 'EBG'; font-weight: 500; font-size: 150px; color: var(--gold); letter-spacing: .02em; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 0 40px rgba(230,200,140,.25), 0 4px 30px rgba(0,0,0,.9); }
+.count .unit { font-family: var(--serif); font-weight: 300; font-size: 110px; color: var(--gold); margin-left: 10px; }
+.count .after { font-family: var(--serif); font-weight: 500; font-size: 46px; color: var(--ivory); margin-left: 18px; letter-spacing: .1em; }
+.count .top { font-family: var(--serif); font-weight: 500; font-size: 46px; color: var(--ivory); letter-spacing: .14em; margin-bottom: 6px; }
+.chap { position: absolute; left: 120px; top: 92px; text-align: left; white-space: nowrap; }
+.chap .n { font-family: 'EBG'; font-size: 112px; color: var(--gold); line-height: 1; }
+.chap .t { font-family: var(--serif); font-weight: 500; font-size: 42px; color: var(--ivory); letter-spacing: .14em; margin-left: 22px; vertical-align: 18px; }
+.label { position: absolute; font-family: var(--serif); font-weight: 500; font-size: 36px; color: var(--ivory); letter-spacing: .14em; white-space: nowrap;
+  text-shadow: 0 0 8px rgba(0,0,0,.95), 0 2px 16px rgba(0,0,0,.9); }
+.label.dim { color: var(--mute); }
+.tag { position: absolute; font-family: var(--serif); font-weight: 500; font-size: 44px; color: var(--mute); letter-spacing: .08em; white-space: nowrap;
+  text-shadow: 0 0 8px rgba(0,0,0,.95); }
+.stack { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--serif); font-weight: 500; font-size: 54px; color: var(--ivory);
+  letter-spacing: .08em; white-space: nowrap; text-shadow: 0 0 10px rgba(0,0,0,.95), 0 3px 26px rgba(0,0,0,.9); }
+.final { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font-family: var(--serif); font-weight: 300; font-size: 86px;
+  color: var(--ivory); letter-spacing: .2em; white-space: nowrap; text-shadow: 0 4px 30px rgba(0,0,0,.9); }
+.final span { display: inline-block; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <div id="texts" class="ov"></div>
+  <div id="subwrap" class="ov"><div id="sub"></div></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
