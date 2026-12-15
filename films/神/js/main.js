@@ -370,6 +370,7 @@ const kMain = (t) => (finale(t) ? 0.85 : sstep(bar(18) + 0.4, bar(20), t));
 const kOth = (t) => (finale(t) ? 0.7 : sstep(bar(22), bar(22) + 0.8, t));
 const kNew = (t) => sstep(bar(71), bar(72) - 0.2, t);
 const fl22 = (t) => (!finale(t) && t >= bar(22) ? Math.exp(-(t - bar(22)) * 2) : 0);
+const globeBoost = (t) => 1 + 0.55 * sstep(bar(16), bar(17), t) * (1 - sstep(bar(18), bar(19), t));
 const frontK = (o) => 0.35 + 0.65 * clamp((o[2] - GLC[2]) / NR * 0.5 + 0.5);
 function tangentRing(k, r, ang, o) {
   const nx = NDIR[k * 3], ny = NDIR[k * 3 + 1], nz = NDIR[k * 3 + 2];
@@ -384,7 +385,7 @@ function F_net(i, t, o) {
     if (i < 3600) { const lon = ((i % 12) / 12) * TAU, lat = -Math.PI / 2 + S1[i] * Math.PI; dx = Math.cos(lat) * Math.cos(lon); dy = Math.sin(lat); dz = Math.cos(lat) * Math.sin(lon); }
     else { const lat = [-1.05, -0.6, -0.2, 0.2, 0.6, 1.05][i % 6], lon = S1[i] * TAU; dx = Math.cos(lat) * Math.cos(lon); dy = Math.sin(lat); dz = Math.cos(lat) * Math.sin(lon); }
     o[0] = dx * GR; o[1] = dy * GR; o[2] = dz * GR; toGlobe(o, t);
-    setC(o, S2[i] < 0.5 ? GOLD : BGOLD, 0.2 * frontK(o), 0.8); return;
+    setC(o, S2[i] < 0.5 ? GOLD : BGOLD, 0.2 * frontK(o) * globeBoost(t), 0.8); return;
   }
   if (i < 8600) {
     const k = (i - 6000) % NN; nodeAt(k, NR, t, o); jit(o, i, 0.025);
@@ -785,7 +786,7 @@ const CAM = [
   [bar(14) + 0.3, [0.6, 1.1, 10.4], [0.4, 0.5, 0], 42, 'sine'],
   [bar(15) - 0.1, [0.2, 1.8, 10.6], [0.4, 1.0, 0], 42, 'inOut'],
   [bar(15) + 1.4, [0, 2.4, 12.6], [0, 0.2, 0], 42, 'sine'],
-  [bar(17), [-1.2, 2.2, 11.4], [0, -0.4, 0], 42, 'sine'],
+  [bar(17), [-1.0, 1.0, 10.6], [0, -1.7, 0], 42, 'sine'],
   [bar(18), [1.4, 1.6, 9.4], [0.6, -0.4, 0.8], 42, 'inOut'],
   [bar(19), [1.6, 0.9, 6.4], [0.9, -0.3, 1.8], 42, 'sine'],
   [bar(20), [-0.2, 0.6, 5.6], [0.9, -0.3, 1.8], 42, 'inOut'],
@@ -935,7 +936,7 @@ function buildLines(t) {
       const fa = KFLAG[a], fb = KFLAG[b];
       const lv = Math.max(fa === 1 || fb === 1 ? km : 0, fa === 2 || fb === 2 ? 0.7 * ko : 0, fa === 3 || fb === 3 ? kn : 0);
       const fr = 0.3 + 0.7 * clamp(((_a[2] + _b[2]) / 2 - GLC[2]) / NR * 0.5 + 0.5);
-      seg(_a[0], _a[1], _a[2], _b[0], _b[1], _b[2], BGOLD, (0.12 + 0.3 * lv) * fr * w);
+      seg(_a[0], _a[1], _a[2], _b[0], _b[1], _b[2], BGOLD, (0.12 * globeBoost(t) + 0.3 * lv) * fr * w);
     }
   }
   // 自己的那道边：门可以开，钥匙在里面
