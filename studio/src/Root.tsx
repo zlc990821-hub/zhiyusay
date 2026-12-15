@@ -25,8 +25,11 @@ import { EP07, EP07_FULL } from "./ep07/EP07";
 import { Stills07, STILL_TIMES_07 } from "./ep07/Stills";
 import { Cover07 } from "./ep07/Cover07";
 import { EP08, EP08_FULL } from "./ep08/EP08";
+import { EP09, EP09_FULL } from "./ep09/EP09";
+import { Stills09, STILL_TIMES_09 } from "./ep09/Stills";
 import { Stills08, STILL_TIMES_08 } from "./ep08/Stills";
 import { Cover08 } from "./ep08/Cover08";
+import { Cover09 } from "./ep09/Cover09";
 import tl01 from "../../episodes/EP01_存在/timeline.json";
 import timeline from "../../episodes/EP00_人类/timeline.json";
 
@@ -58,6 +61,12 @@ export const Root: React.FC = () => (
     <Composition id="EP08-Cover-3x4" component={Cover08} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="EP08-Cover-9x16" component={Cover08} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="EP08" component={EP08} durationInFrames={Math.round(EP08_FULL * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="EP09-Cover-16x9" component={Cover09} durationInFrames={1} fps={30} width={1920} height={1080} />
+    <Composition id="EP09-Cover-4x3" component={Cover09} durationInFrames={1} fps={30} width={1440} height={1080} />
+    <Composition id="EP09-Cover-3x4" component={Cover09} durationInFrames={1} fps={30} width={1080} height={1440} />
+    <Composition id="EP09-Cover-9x16" component={Cover09} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="EP09" component={EP09} durationInFrames={Math.round(EP09_FULL * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="EP09-Stills" component={Stills09} durationInFrames={STILL_TIMES_09.length} fps={30} width={1920} height={1080} />
     <Composition id="EP08-Stills" component={Stills08} durationInFrames={STILL_TIMES_08.length} fps={30} width={1920} height={1080} />
     <Composition id="EP06-Stills" component={Stills06} durationInFrames={STILL_TIMES_06.length} fps={30} width={1920} height={1080} />
     <Composition id="EP05-Stills" component={Stills} durationInFrames={STILL_TIMES.length} fps={30} width={1920} height={1080} />
