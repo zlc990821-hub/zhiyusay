@@ -1,12 +1,12 @@
 #!/bin/bash
-# 给手机看的分段：1080p，每段 ≤ 8MB，按帧切在段落的小节线上（第 15、28、43、57 小节），剪映里按顺序拼回一帧不差。
+# 给手机看的分段：1080p，每段 ≤ 8MB，按帧切在段落的小节线上（第 15、29、43、56 小节），剪映里按顺序拼回一帧不差。
 # 用法：bash tools/parts.sh 输入.mp4 输出前缀
 set -euo pipefail
 in="$1"; pre="$2"
 nf=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 "$in")
 has_a=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$in" | head -1)
 bar() { python3 -c "print(round((0.44 + (3 + 4 * $1) * 60 / 112.91) * 30))"; }
-cuts=(0 $(bar 15) $(bar 28) $(bar 43) $(bar 57) $nf)
+cuts=(0 $(bar 15) $(bar 29) $(bar 43) $(bar 56) $nf)
 for i in $(seq 0 $((${#cuts[@]} - 2))); do
   f0=${cuts[$i]}; f1=${cuts[$((i + 1))]}; out="${pre}_$((i + 1)).mp4"
   vk=$(python3 -c "print(int(7.4 * 8 * 1000 * 30 / ($f1 - $f0) - 128))")
