@@ -1,6 +1,6 @@
 # 项目总 STATUS
 
-更新：2026-12-15
+更新：2026-12-20
 
 - 总纲：`docs/制作总纲_v1.0.md`、`docs/MASTER_OUTLINE_v3.0.md`；协作约定：`CLAUDE.md`
 - 系列策划案：`SERIES_BIBLE.md`
@@ -17,4 +17,5 @@
 - EP07 第7期《人为什么会做梦？》：v5 已配音锁定；画面、音效、封面、发布文案完成；12-12 用户发来 35 张素材（L208–L242），已替换代码画的镜头并重渲；12-13 节奏 / 结尾修订（转场提前加长、胶片过片、月亮结尾）；**已交付**（1080p/720p/分段 + 封面 + 发布文案）（`tools/render_chunks.sh` + `tools/assemble.sh`），详见 `episodes/EP07_梦/STATUS.md`
 - EP08 第8期（第一季季终）《四维空间，到底是什么样？》：已交付（1080p 36MB / 720p 24MB / 分段 4 段 ≤11MB，−16 LUFS），等用户反馈。详见 `episodes/EP08_高维/STATUS.md`
 - EP09 第9期（第二季开篇）《记忆没了，我还是我吗？》：已交付（2026-12-15，3:15，27MB / 18MB + 3 段），详见 `episodes/EP09_记忆/STATUS.md`
+- EP10 第10期《情绪：是谁在替你做决定？》：文字稿 v1 待审（2026-12-20），详见 `episodes/EP10_情绪/STATUS.md`
 - 素材库：L001–L207（L056 起为用户在对话中直接发送，见 `library/README.md` 第三–六批）；Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条）；扩图由用户用豆包做好发来，存 `library/wide/Lxxx_169.jpg`（本地 SD 扩图已停用）
