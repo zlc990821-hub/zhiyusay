@@ -1,6 +1,6 @@
 # 项目总 STATUS
 
-更新：2026-12-21
+更新：2026-12-25
 
 - 总纲：`docs/制作总纲_v1.0.md`、`docs/MASTER_OUTLINE_v3.0.md`；协作约定：`CLAUDE.md`
 - 系列策划案：`SERIES_BIBLE.md`
@@ -18,4 +18,5 @@
 - EP08 第8期（第一季季终）《四维空间，到底是什么样？》：已交付（1080p 36MB / 720p 24MB / 分段 4 段 ≤11MB，−16 LUFS），等用户反馈。详见 `episodes/EP08_高维/STATUS.md`
 - EP09 第9期（第二季开篇）《记忆没了，我还是我吗？》：已交付（2026-12-15，3:15，27MB / 18MB + 3 段），详见 `episodes/EP09_记忆/STATUS.md`
 - EP10 第10期《情绪：是谁在替你做决定？》：已交付（2026-12-21，3:09，全部代码画），详见 `episodes/EP10_情绪/STATUS.md`
+- EP11 第11期《直觉：你真的只是“感觉到了”吗？》：文字稿 v1 待审（2026-12-25），详见 `episodes/EP11_直觉/STATUS.md`
 - 素材库：L001–L207（L056 起为用户在对话中直接发送，见 `library/README.md` 第三–六批）；Pinterest 同步 `tools/pin_sync.py`（CLAUDE.md 第 9 条）；扩图由用户用豆包做好发来，存 `library/wide/Lxxx_169.jpg`（本地 SD 扩图已停用）
